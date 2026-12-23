@@ -1,0 +1,13 @@
+#!/bin/sh
+/usr/sbin/ResetButton 2>/dev/null
+/usr/sbin/PowerButton 2>/dev/null
+/usr/sbin/backup_button 2>/dev/null
+/usr/sbin/do_umount 2>/dev/null
+/usr/sbin/USBButton
+/usr/sbin/DaylightSavingAdjust 2>/dev/null
+/usr/sbin/update_ddns begin 2>/dev/null
+/usr/sbin/init_media 2>/dev/null
+chmod 777 /tmp
+chmod 777 /dev/null
+chmod 777 /dev/ttyS0
+echo "Boot Complete!"

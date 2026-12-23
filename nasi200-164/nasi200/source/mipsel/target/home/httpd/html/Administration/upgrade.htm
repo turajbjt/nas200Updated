@@ -1,0 +1,303 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var showit = "block";
+var hideit = "none";
+var uploadwin_opt="width=640,height=440,resizable,dependent=yes";
+
+function cfileToDownload()
+{
+	var cf=document.upgrade;
+	if(cf.cfile.value.length>0 && cf.cfile.value.length != 7)
+		location.href=cf.cfile.value;
+}
+
+function downCfile()
+{
+	var cf= document.upgrade;
+	
+	cf.do_upgrade.disabled=true;
+	cf.download.disabled=true;
+	cf.restore.disabled=true;
+	location.href = "/Administration/setup.cgi?todo=download&this_file=upgrade.htm";
+}
+function do_refresh_upgrade()
+{
+	location.href="utility.cgi?next_file=upgrade.htm&upg=yes";
+}
+
+var subWin;
+function uploadConfigfile()
+{
+	subWin=window.open("sh_backup.cgi?next_file=util_cfg.htm","upload_win",uploadwin_opt);
+}
+
+function shutSubWin()
+{
+	if ( ((subWin != null) && (subWin.close)) ||
+		((subWin != null) && (subWin.closed==false)) )
+		subWin.close();
+}
+
+function setDisabled(OnOffFlag,formFields)
+{
+	for (var i = 1; i < setDisabled.arguments.length; i++)
+		setDisabled.arguments[i].disabled = OnOffFlag;
+}
+
+function show_hide(el,shownow)  // IE & NS6; shownow = true, false
+{
+	if (document.all)
+		document.all(el).style.display = (shownow) ? showit : hideit ;
+	else if (document.getElementById)
+		document.getElementById(el).style.display = (shownow) ? showit : hideit ;
+}
+
+function checkValue()
+{
+	var cf=document.upgrade;
+	
+	if(cf.upfilename.value.length == 0)
+	{
+		alert("Please select the firmware file.");
+		return;
+	}
+	else if(cf.upfilename.value.length<3)
+		return false;	
+/*	
+	else{
+		if(cf.upfilename.value.charAt(0)=='\\' && cf.upfilename.value.charAt(1)=='\\'){
+			if(cf.upfilename.value.charAt(2)=='\\')
+				return false;
+			else
+				;
+		}
+		else if(cf.upfilename.value.charAt(1)!=':')
+			return false;	
+	}	
+*/	
+	if(!confirm("The upgrade progress will take about 5 minutes.\nClick OK to continue, Cancel to abort."))
+		return;
+	cf.todo.value = "upload";
+	cf.finish.value = "no";
+	cf.download.disabled=true;
+	cf.restore.disabled=true;	
+	cf.do_upgrade.disabled=true;
+	document.getElementById('bar').contentWindow.do_reload();
+	show_hide("uploadStatus", true);
+	cf.submit();
+	return;
+}
+
+function linksys_web()
+{
+	window.open("http://www.linksys.com", "Linksys_Win");
+}
+
+function loadAll()
+{
+	var cf=document.upgrade;
+	
+	cf.do_upgrade.disabled=false;
+	if(cf.finish.value=="yes"){
+		document.getElementById('bar').contentWindow.do_reload100();
+		show_hide("uploadStatus", true);
+		showMsg();						
+		show_hide("uploadStatus", false);
+	}
+	else
+		showMsg();	
+	checkUpgrade();
+}
+
+var the_time;
+var i=1;
+
+function show_stat()
+{
+	var cf=document.upgrade;
+	var cd;
+	var str="Upgrading";
+	
+	cd=cf.upgrade_status;
+	if(i==1){
+		cd.value=str;
+		i++;
+	}
+	else if(i==2){	
+		cd.value=str+".";
+		i++;
+	}
+	else if(i==3){
+		cd.value=str+"..";
+		i++;
+	}
+	else if(i==4){
+		cd.value=str+"...";
+		i++;
+	}
+	else if(i==5){
+		cd.value=str+"....";
+		i++;
+	}	
+	else if(i==6){
+		cd.value=str+".....";
+		i++;
+	}	
+	else if(i==7){
+		cd.value=str+"......";	
+		i=1;
+	}
+	the_time=setTimeout("show_stat()",500);
+}	
+
+function checkUpgrade()
+{
+	var cf=document.upgrade;
+	
+	if(cf.in_upgrade.value=="yes"){
+		cf.download.disabled=true;
+		cf.restore.disabled=true;	
+		cf.do_upgrade.disabled=true;
+		show_hide("upgStatus", true);
+		show_hide("upgStatusTitle", true);
+		show_stat();
+		setTimeout("do_refresh_upgrade()",16000);		
+	}
+}
+
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+<title>Upgrade Settings</title>
+
+</head>
+
+<body onLoad="loadAll(); cfileToDownload();"  LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0" onUnload="shutSubWin();">
+<FORM name="upgrade" method="post" action="upgrade.cgi" ENCTYPE="multipart/form-data">
+<div align="left">
+          
+    <table width="600" height="100%" border="0" cellpadding="0" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+      <tr> 
+        <td width="10"></td>
+        <td width="594" class="note" height="36" colspan="3">Use this screen to 
+          upgrade the Firmware in your Network Storage System.</td>
+      </tr>
+      <tr> 
+        <td width="10"></td>
+        <td width="594" class="subject" height="36" colspan="3">Current Firmware</td>
+      </tr>
+      <tr> 
+      <tr> 
+        <td width="10">&nbsp; </td>
+        <td height="80" colspan="2" valign="top"><table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+            <tr> 
+              <td width="159" nowrap>Current Firmware Version:</td>
+              <td width="384" nowrap>@ds_sw_version# </td>
+            </tr>
+            <tr> 
+              <td nowrap height="30"> <div align="left"> 
+                  <input type="button" class="btstd160" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank160_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank160_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank160.gif)'" name="check_update" value="Check for Upgrade" onClick="linksys_web()">
+                </div></td>
+              <td  nowrap> </td>
+            </tr>
+            <tr> 
+              <td colspan="2" class="note" nowrap> <div align="left">It is recommended 
+                  to back up your system configuration before upgrade firmware.</div></td>
+            </tr>
+            <tr> 
+              <td height="2"> </td>
+            </tr>
+          </table>
+          <BR> </td>
+      </tr>
+      <tr> 
+        <td width="10"></td>
+        <td width="594" class="subject" height="36" colspan="3">Upgrade</td>
+      </tr>
+      <tr> 
+        <td width="10">&nbsp; </td>
+        <td width="444" height="80" colspan="2" valign="top"><table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="540">
+            <tr> 
+              <td nowrap>Firmware File: </td>
+              <td width="500">
+<input type="file" name="upfilename" value="@upfilename#" size="32" maxlength="255" style="width:320px" onKeyDown="this.blur()">
+              </td>
+            </tr>
+            <tr> 
+              <td nowrap class="smsg"><div ID="upgStatusTitle" style="display:none;">Progress:</div></td>
+              <td nowrap class="smsg"><div ID="upgStatus" style="display:none;">
+                  <input name="upgrade_status" type="text" style="background-color: #DDDDDD" value="@upgrade_status#" size="20" maxlength="20">
+                </div>
+            </tr>			
+            <tr> 
+              <td colspan="2" nowrap class="smsg"><font face="Arial" size="2" color="#FF0000">Warning: 
+                Do not power-off the Network Storage System while it is being 
+                upgraded.</font></td>
+            </tr>
+            <tr> 
+              <td colspan="2" nowrap aligh="left"> <div ID="uploadStatus" style="display:none;"> 
+                  <iframe name="bar" id="bar" frameborder="0" scrolling="no" width="400" height="30" src="bar01.htm">Need 
+                  IFRAME Support!</iframe>
+                </div></td>
+            </tr>
+
+            <tr> 
+              <td colspan="2" nowrap class="smsg"><input type="button" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="do_upgrade" value="Start Upgrade" onClick="checkValue()"></td>
+            </tr>
+          </table>
+          <BR> </td>
+      </tr>
+      <tr> 
+        <td width="10"></td>
+        <td width="594" class="subject" height="36" colspan="2">Configuration 
+          Backup</td>
+      </tr>
+      <tr> 
+        <td>&nbsp; </td>
+        <td valign="top" colspan="2"><table class="std" width="536" border="0" cellpadding="2" cellspacing="0">
+            <tr> 
+              <td>You can back up the configuration file to your PC, or restore 
+                a previously saved configuration file.</td>
+            </tr>
+            <tr> 
+                    <td align="left"> <BR> <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="download" value="Back Up" onClick="downCfile()"> 
+                      <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="restore" value="Restore" onClick="uploadConfigfile()"></td>
+            </tr>
+            <tr> 
+              <td width="551" height="1"></td>
+            </tr>
+          </table>
+          <br> </td>
+      </tr>
+      <tr> 
+        <td width="10"></td>
+        <td width="594" class="subject" height="70%" colspan="3">&nbsp;</td>
+      </tr>
+    </table>
+</div>
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="this_file" value="upgrade.htm">
+<input type="Hidden" name="todo" value="@todo#">
+<input type="Hidden" name="cfile" value="@cfile#">
+<input type="Hidden" name="in_upgrade" value="@in_upgrade#">
+<input type="Hidden" name="finish" value="@finish#">
+
+</form>
+</body>
+
+</html>

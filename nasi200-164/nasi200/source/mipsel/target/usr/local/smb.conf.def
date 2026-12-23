@@ -1,0 +1,39 @@
+[global]
+config file=/etc/samba/smb.conf
+os level = 8
+workgroup = workgroup
+unix charset = UTF-8
+dos charset = UTF-8
+server string = 
+printcap name = /etc/cups/printcap
+load printers = no
+max log size = 10
+security = user
+encrypt passwords = yes
+smb passwd file = /etc/samba/smbpasswd
+socket options = TCP_NODELAY SO_KEEPALIVE SO_SNDBUF=16384 SO_RCVBUF=16384
+preferred master = no
+use sendfile = yes
+oplocks = no
+dns proxy = no 
+max connections = 50
+preserve case = yes
+short preserve case = yes
+default case = upper
+disable spoolss = yes
+case sensitive = no
+mangled names = yes 
+null passwords = yes
+dos filetimes = yes
+veto files = /.ShareConfFile/quota.user/quota.user~/lost+found/System Volume Information/
+delete veto files = False
+force directory mode=777
+force create mode=664
+create mask=674
+username map = no
+map system=yes
+map to guest=Bad User
+guest account=guest
+include = /etc/samba/user_smb.conf
+include = /etc/smb/smb.user.%U
+

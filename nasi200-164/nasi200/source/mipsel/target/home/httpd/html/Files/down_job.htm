@@ -1,0 +1,224 @@
+<html>
+<head>
+<LINK REL="stylesheet" TYPE="text/css" HREF="../std.css">
+<title>Download Manager</title>
+<meta http-equiv="Content-Type" content="text/html; charset=@html_charset#">
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var subWin;
+
+function IsHTTPURL(url)
+{
+    var sTemp;
+    
+    if(url.length<10)
+    	return false;
+    sTemp=url.substring(0,7);
+    sTemp=sTemp.toUpperCase();
+    if (sTemp!="HTTP://"){
+       return false;
+    }
+    return true;
+}
+
+function IsFTPURL(url)
+{
+    var sTemp;
+    
+    if(url.length<9)
+    	return false;
+    sTemp=url.substring(0,6);
+    sTemp=sTemp.toUpperCase();
+    if (sTemp!="FTP://"){
+       return false;
+    }
+    return true;
+}
+
+function brShare(index)
+{
+	var archive_sub = "width=800,height=560,scrollbars,menubar,resizable,status,dependent=yes";
+
+	subWin=window.open('/Files/archive.cgi?next_file=sub_folder.htm','Folders_Browser',archive_sub);
+	return;
+}
+
+function shutSubWin()
+{
+	if ( ((subWin != null) && (subWin.close)) ||
+		((subWin != null) && (subWin.closed==false)) )
+		subWin.close();
+}
+
+function saveAll()
+{
+	var cf=document.download;
+	var illegal_url_char="'\"*";
+	var illegal_file_char="'\"*<>?|";
+	var illegal_user_char="\"/\\[]:;|=.,+*?<>'`$%@";
+	
+	if(cf.url.value.length<=0){
+		alert("Please input the URL.");
+		return;
+	}
+	if(!checkInvalid(cf.url, "URL", illegal_url_char)){
+		return;
+	}
+   	if(!IsHTTPURL(cf.url.value) && !IsFTPURL(cf.url.value)){
+		alert("URL must start with 'http://' or 'ftp://'.");
+		return;
+	}	
+   	if(cf.url.value.indexOf('/')<0 || cf.url.value.indexOf('.')<0){
+		alert("Bad URL format.");
+		return;
+	}
+   	if(cf.subdir.value.length<=0){
+		alert("Please specify the Destination.");
+		return;
+	}
+   	if(cf.subdir.value.indexOf('/')<0 || cf.subdir.value.length<=1){
+		alert("Bad Destination.");
+		return;
+	}	
+	if(!checkInvalid(cf.account, "User Name",illegal_user_char)){
+		return;
+	}	
+	cf.todo.value="save";
+	if(cf.auth_enable.checked)
+		cf.h_auth_enable.value="yes";
+	else
+		cf.h_auth_enable.value="no";
+	cf.save_job.disabled=true;
+	cf.do_cancel.disabled=true;
+	cf.submit();
+}
+
+function loadAll()
+{
+	var cf=document.download;
+	var index=0;
+
+	cf.auth_enable.checked=(cf.h_auth_enable.value=="yes")?true:false;
+	setDisable();
+	if(cf.finish.value.length){
+		loadparent();
+		self.close();
+	}	
+}
+
+function doCancel()
+{
+	var cf=document.download;
+	
+	cf.url.value="";
+	cf.dest_file.value="";
+	cf.auth_enable.checked=false;
+	cf.account.value="";
+	cf.password.value="";
+	cf.subdir.value="";
+}
+
+function setDisable()
+{
+	var cf=document.download;
+	
+	if(!cf.auth_enable.checked){
+		cf.account.disabled=true;
+		cf.password.disabled=true;
+		cf.account.style.backgroundColor="#DDDDDD";
+		cf.password.style.backgroundColor="#DDDDDD";
+	}
+	else{
+		cf.account.disabled=false;
+		cf.password.disabled=false;
+		cf.account.style.backgroundColor="#FFFFFF";
+		cf.password.style.backgroundColor="#FFFFFF";		
+	}
+}
+
+function loadparent()
+{
+	if(parent.opener && parent.opener.location){
+		parent.opener.do_refresh_ui();
+		self.close();
+	}
+}
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+<body onLoad="showMsg(); loadAll()" onUnload="shutSubWin()">
+<FORM action="download_job.cgi" method="post" name="download">
+  <div align="center"> 
+    <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="560"  height="320">
+      <tr> 
+        <td colspan="4" align="center" valign="center" height="56" background="../user_share_top.jpg" ><font color="#FFFFFF" size="4" face="Arial, Helvetica, sans-serif"><strong>New 
+          Task</strong></font></td>
+      </tr>
+      <tr> 
+        <td align="left" valign="top"><table class="std" width="100%" border="0" cellspacing="0">
+            <tr> 
+              <td colspan="4"><strong>&nbsp;Source:</strong></td>
+            </tr>
+            <tr> 
+              <td width="19%" height="19" nowrap">&nbsp;URL:&nbsp;</td>
+              <td colspan="2" ><input name="url" type="text" value="@url#" size="48" onBlur="this.value=ignoreSpaces(this.value);"  maxlength="255"></td>
+            </tr>
+            <tr> 
+              <td>&nbsp;Destination:</td>
+              <td width="48"> <input name="subdir" type="text" size="48" value="@subdir#" style="background-color: #DDDDDD" maxlength="255" readonly> 
+              </td>
+              <td width="21%"><input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="br_share_3" value="Browse" onClick="brShare(3)"></td>
+            </tr>
+            <tr> 
+              <td height="27" colspan="4"><div align="left"><strong> 
+                  <input type="checkbox" name="auth_enable" value="" onClick="setDisable()">
+                  The Remote Server Requires Authentication</strong></div></td>
+            </tr>
+            <tr> 
+              <td> <div align="left">&nbsp;User Name:</div></td>
+              <td colspan="3"><input name="account" type="text" value="@account#" size="32" maxlength="64"> 
+              </td>
+            </tr>
+            <tr> 
+              <td> <div align="left">&nbsp;Password: </div></td>
+              <td colspan="3"><input name="password" type="password" value="@password#" size="32" maxlength="64"> 
+              </td>
+            </tr>
+          </table></td>
+      </tr>
+      <tr> 
+        <td align="left" valign="top"><div align="center"> 
+            <p><br>
+            </p>
+            <p> &nbsp; &nbsp; &nbsp; </p>
+            <p>&nbsp;</p>
+          </div></td>
+      </tr>
+      <tr> 
+        <td align="left" valign="top"><div align="center"> &nbsp; &nbsp; &nbsp; 
+          </div></td>
+      </tr>
+      <tr> 
+        <td height="58" background="../user_share_bottom.jpg" > <div align="center"> 
+            <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="save_job" value="Save" onClick="saveAll()">
+            &nbsp;&nbsp;
+            <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="do_cancel" value="Cancel" onClick="self.close()">
+          </div></td>
+      </tr>
+    </table>
+  </div>
+ <input type="hidden" name="this_file" value="down_job.htm">
+ <input type="hidden" name="todo" value="">
+ <input type="hidden" name="message" value="@message#">
+ <input type="hidden" name="h_auth_enable" value="@h_auth_enable#">
+ <input type="hidden" name="h_proto" value="@h_proto#">
+ <input type="hidden" name="h_torrent" value="0">
+ <input type="hidden" name="finish" value="@finish#">
+</form>
+</body>
+</html>

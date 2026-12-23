@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+
+<HTML>
+<HEAD>
+<TITLE>Help - Disk Utility</TITLE>
+
+<STYLE TYPE="text/css" TITLE="small"> 
+BODY, P {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+TABLE, TD {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif; }
+p.h {color:black; font:normal bold 11pt /80% Arial,Helvetica,sans-serif;}
+b {color:black; font:normal bold 9pt Arial,Helvetica,sans-serif;}
+big, ul{color: black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+</STYLE>
+</HEAD>
+
+<BODY onLoad="self.focus()">
+<table width="100%">
+<tr>
+<td valign="bottom">
+<p class="h">Help - Disk Utility</p></td>
+<td align="right" valign="bottom"><a href="http://www.linksys.com/support" target="ts_win">Tech Support</a></td>
+</tr>
+</table>
+<hr size=2>
+
+
+<b>Overview - Disk utility</b>
+
+<ul>
+  <li><b>Format Disk</b> - Use this after installing a new disk. The disk will 
+    be partitioned and formatted. <B>Any data on the disk will be erased!</b> 
+  <li><b>Scandisk </b>- Running the Scandisk (Disk check) program will check the 
+  file system, and correct any errors found. This program should be run 
+  regularly. The Scandisk program will also run automatically if an error 
+  condition is detected, such as an abnormal shutdown due to loss of 
+  power.&nbsp;
+<li><b>S.M.A.R.T.</b> - Self-Monitoring, Analysis, and Reporting Technology, can 
+  warn of impending problems with the Hard Disk, before it actually fails. The 
+  test should be performed regularly.
+<li><b>Standby</b> - Use the &quot;Set Hard Disk to standby mode.. &nbsp;&quot; 
+  setting to determine if and when the hard disk drives should be switched to 
+  &quot;Standby&quot; mode.&nbsp;
+  <li><b>Disk Full</b> - Log and send e-mail alert when disk near full. 
+</ul>
+
+<p><b>Status</b>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+
+<tr>
+<td valign="top" width="100">Format Disk Status</td>
+    <td>This can have any of the following values: 
+      <ul>
+        <li>Not installed - No disk is inserted, or connection or disk has failed. 
+        <li>N/A - Disk has been detected, but it is not ready for use or wrong 
+          disk setting. 
+        <li>Formatting - This message will only be displayed after you have clicked 
+          the &quot;Format Disk&quot; button. (See below for details of this button.) 
+        <li>Formatted - Disk has been Formatted. 
+        <li>Ejected - This message is only for USB device, and it means the USB 
+          devices has been ejected by pushing the eject button, but not removed.
+</ul>
+</td>
+</tr>
+
+<tr>
+<td valign="top" width="100">Scandisk Status&nbsp;</td>
+<td>This can have any of the following values: 
+<ul>
+ <li>N/A - No disk is available. 
+        <li>No Scan Performed - No Scandisk has been performed recently on this 
+          drive. 
+               <li>Scanning - Scandisk operation is in progress. The disk cannot be used 
+          while a Scandisk is in progress. If required, use the &quot;Start/Stop&quot; 
+          button to terminate the Scandisk operation and gain access to data on 
+          the disk. (To see the results of the Scandisk operation, use the &quot;Disk 
+          Log&quot; button.) 
+        <li>Completed - The last Scandisk operation has been completed. You can 
+          use the &quot;Disk Log&quot; button to view the results. 
+<li>Terminated - The last Scandisk operation was cancelled by the Administrator 
+          before it was completed. 
+      </ul>
+</td>
+</tr>
+
+<tr>
+<td valign="top" width="100">S.M.A.R.T. Status</td>
+<td>This can have any of the following values: 
+<ul>
+ <li>N/A - No disk is available. 
+ <li>Not Tested - No S.M.A.R.T. check has been performed on this drive. 
+  <li>Test OK - No errors were found in the last test. 
+ <li>Errors - The S.M.A.R.T. check found errors on the drive. If this happens a few times, the disk should be replaced. 
+</ul>
+</td>
+</tr>
+
+</table>
+
+<p><b>Operations</b>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top" width="100">Format Disk</td>
+    <td>Use this button to start formatting the disk. This will partition and 
+      format the new disk. <BR>
+      <b>WARNING !</B> &nbsp; This will destroy any data on the disk. Once started, 
+      this process can NOT be halted or reversed.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Scandisk</td>
+    <td><UL>
+        <LI><B>Run Scandisk</b> - Select the day and time you wish the Scandisk 
+          to be done. (Select &quot;Never&quot; if you don't wish the Scandisk 
+          to be performed automatically.) 
+        <li><b>Start/Stop</b> - If a Scandisk is in progress, click this button 
+          to terminate the Scandisk immediately. Otherwise, clicking the button 
+          will start the Scandisk. The Scandisk could take a few hours, and the 
+          disk is unavailable to users while the Scandisk is in progress. </ul></td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">S.M.A.R.T.</td>
+    <td><b>Test Now</b> - Click this button to run the S.M.A.R.T. check immediately. 
+      The check will take no more than a few minutes.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Standby</td>
+    <td>Use the &quot;Set Hard Disk to standby mode.. &nbsp;&quot; setting to 
+      determine if and when the hard disk drives should be switched to &quot;Standby&quot; 
+      mode.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Turn off the fan...</td>
+    <td>Select the time after which the fan will be turned off if both hard drives 
+      enter standby mode.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Disk Full</td>
+    <td>Select the ways to notify when disk is near full. The Network Storage 
+      System can send e-mail alerts or beep to do it.</td>
+  </tr>
+</table>
+
+
+<p><b>Other buttons</b>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+<tr>
+	<td valign="top" width="100">Save button</td>
+	<td> Save the settings on this screen. This has no effect on any operations in progress.</td> 
+</tr>
+
+<tr>
+	<td valign="top" width="100">Cancel button</td>
+	<td> Restore the settings on the screen to their values after the last &quot;Save&quot; operation. Clicking &quot;Cancel&quot; has NO EFFECT on any operations in progress.</td> 
+</tr>
+<tr>
+	<td valign="top" width="100">Disk Log button</td>
+	<td> Use this to view the results of a S.M.A.R.T. check and/or Scandisk operation.</td> 
+</tr>
+</table>
+<p><b>Window of Formatting USB Disk</b><br>
+  Use this window to partition USB disk and create FAT32 file system on the partitions. 
+  Four partitions are allowed at most. </p>
+<p><b>Data</b> 
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td nowrap valign="top" width="100">Model</td>
+    <td>Model of the USB disk.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Total Size</td>
+    <td>Total Size of the USB disk.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">New Partitions</td>
+    <td>You can specify up to four partitions for the USB disk. If one partition 
+      is selected, you need specify the size for it or select option &quot;Fill 
+      Up Free Space&quot;. If option &quot;Fill Up Free Space&quot; is selected, 
+      then the partition will occupy all remaining size, and cannot create more 
+      partitions behind it.</td>
+  </tr>
+</table>
+<p><b>Buttons</b> </p>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top" width="100">Apply Button</td>
+    <td> Apply the settings on the page.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Cancel Button</td>
+    <td> Close the window.</td>
+  </tr>
+</table>
+</body>
+</html>

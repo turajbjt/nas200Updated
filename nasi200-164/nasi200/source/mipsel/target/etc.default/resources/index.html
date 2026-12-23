@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Frameset//EN"
+   "http://www.w3.org/TR/html4/frameset.dtd">
+
+
+<head>
+<title>TwonkyVision Configuration</title>
+<meta content="text/html; charset=ISO-8859-1" http-equiv="content-type">
+<meta name="description" content="TwonkyVision Digital Home">
+<meta name="keywords" content="UPnP, UPnP AV, MediaServer, Media Server, SDK, Digital Home">
+</head>
+
+<script src="/configpage/TwonkyMediaConfig.js" type="text/javascript"></script>
+<script src="/configpage/TwonkyMediaConfig_grouping.js" type="text/javascript"></script>
+<script src="/configpage/platform-specific-menu-grouping.js" type="text/javascript"></script>
+
+<SCRIPT type="text/javascript">
+// global variable for option set identification across frame boundaries
+// needed in any case, even if different frameset is used in customized config pages
+statusInfo();
+
+actualPage = 0;
+if (licenseStatus() != 2) actualPage=14;
+	
+</script>
+
+<FRAMESET ROWS="160,*" BORDER="0" FRAMEBORDER="NO" FRAMESPACING="0" scrolling="no">
+  <FRAME SRC="/configpage/config-head.html" NAME="HEAD_FRAME" SCROLLING="NO" noresize>   
+	<FRAMESET COLS="150,*" FRAMEBORDER="NO" BORDER="0" FRAMESPACING="0">  	
+	  <FRAME SRC="/configpage/config-menu.html" NAME="NAV_FRAME_LEFT" marginwidth="10" marginheight="20">
+
+<!-- ATTENTION: if differentname for content frame is used in customized configuration pages, 
+     this has to be adapted throughout the scripts generating the options -->
+
+    <FRAME SRC="/configpage/config-content.html" NAME="CONT_FRAME" marginwidth="40">
+	</FRAMESET> 
+</FRAMESET> 
+
+</HTML>

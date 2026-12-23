@@ -1,0 +1,216 @@
+# make.tmpl.  Generated from make.tmpl.in by configure.
+#
+# Copyright (C) 2001-2004 Sistina Software, Inc. All rights reserved.
+# Copyright (C) 2004 Red Hat, Inc. All rights reserved.
+#
+# This file is part of the LVM2.
+#
+# This copyrighted material is made available to anyone wishing to use,
+# modify, copy, or redistribute it subject to the terms and conditions
+# of the GNU General Public License v.2.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+SHELL = /bin/sh
+
+
+
+#CC = arm-linux-gnueabi-gcc
+#RANLIB = arm-linux-gnueabi-ranlib
+SHELL = /bin/sh
+INSTALL = /usr/bin/ginstall -c
+MSGFMT = 
+LN_S = ln -s
+LIBS = -ldl 
+DEFS += -DHAVE_CONFIG_H
+CFLAGS +=  -I$(COMM_INC_PATH) -L$(COMM_LIB_PATH)
+CLDFLAGS +=  -Wl,--version-script,.export.sym
+LDDEPS +=  .export.sym
+LDFLAGS +=  -Wl,--export-dynamic -L$(COMM_LIB_PATH)
+LIB_SUFFIX = so
+
+# Setup directory variables
+prefix = /usr
+exec_prefix = 
+bindir = $(DESTDIR)${exec_prefix}/bin
+confdir = $(DESTDIR)/etc/lvm
+includedir = $(DESTDIR)${prefix}/include
+libdir = $(DESTDIR)${exec_prefix}/lib
+sbindir = $(DESTDIR)${exec_prefix}/sbin
+infodir = $(DESTDIR)${prefix}/info
+mandir = $(DESTDIR)${prefix}/man
+localedir = $(DESTDIR)
+staticdir = $(DESTDIR)${exec_prefix}/sbin
+
+# setup misc variables
+# define the ownership variables for the binaries and man pages
+OWNER = -o root
+GROUP = -g root
+
+# The number of jobs to run, if blank, defaults to the make standard
+ifndef MAKEFLAGS
+MAKEFLAGS = -j2
+endif
+
+.SUFFIXES: .c .d .o .so .a .po .pot .mo .dylib
+
+CFLAGS += -fPIC -Wall -Wundef -Wshadow -Wcast-align -Wwrite-strings -Wmissing-prototypes -Wmissing-declarations -Wnested-externs -Winline -Wmissing-noreturn
+
+#CFLAGS += -W -Wconversion -Wpointer-arith -Wredundant-decls -Wbad-function-cast -Wcast-qual
+#CFLAGS += -pedantic -std=gnu99
+
+CFLAGS += -O2
+
+ifeq ("no", "yes")
+  CFLAGS += -g -fno-omit-frame-pointer
+  DEFS += -DDEBUG
+  DEFS += -DDEBUG_MEM
+endif
+
+ifeq ("no", "yes")
+  DEFS += -DINTL_PACKAGE=\"\" -DLOCALEDIR=\"\"
+endif
+
+LDFLAGS += -L$(top_srcdir)/lib #-L$(libdir)
+
+#DEFS += -DDEBUG_POOL
+#DEFS += -DBOUNDS_CHECK
+
+#CFLAGS += -pg
+#LDFLAGS += -pg
+
+
+#STRIP = -s
+
+LIB_VERSION := $(shell cat $(top_srcdir)/VERSION | \
+		 awk -F '.' '{printf "%s.%s",$$1,$$2}')
+
+INCLUDES += -I. -I$(top_srcdir)/include
+
+ifdef DESTDIR
+  INCLUDES += -I$(DESTDIR)/usr/include
+endif
+
+INC_LNS = $(top_srcdir)/include/.symlinks_created
+
+DEPS = $(top_srcdir)/make.tmpl $(top_srcdir)/VERSION Makefile $(INC_LNS)
+
+OBJECTS = $(SOURCES:%.c=%.o)
+POTFILES = $(SOURCES:%.c=%.pot)
+
+.PHONY: all install install_cluster pofile distclean clean cflow
+.PHONY: $(SUBDIRS) $(SUBDIRS.install) $(SUBDIRS.clean) $(SUBDIRS.distclean)
+.PHONY: $(SUBDIRS.pofile) $(SUBDIRS.install_cluster) $(SUBDIRS.cflow)
+
+SUBDIRS.install := $(SUBDIRS:=.install)
+SUBDIRS.install_cluster := $(SUBDIRS:=.install_cluster)
+SUBDIRS.pofile := $(SUBDIRS:=.pofile)
+SUBDIRS.cflow := $(SUBDIRS:=.cflow)
+SUBDIRS.clean := $(SUBDIRS:=.clean)
+SUBDIRS.distclean := $(SUBDIRS:=.distclean)
+
+TARGETS += $(LIB_SHARED) $(LIB_STATIC)
+
+all: $(SUBDIRS) $(TARGETS)
+
+install: all $(SUBDIRS.install)
+install_cluster: all $(SUBDIRS.install_cluster)
+
+$(SUBDIRS):
+	$(MAKE) -C $@
+
+$(SUBDIRS.install): $(SUBDIRS)
+	$(MAKE) -C $(@:.install=) install
+
+$(SUBDIRS.install_cluster): $(SUBDIRS)
+	$(MAKE) -C $(@:.install_cluster=) install_cluster
+
+$(SUBDIRS.clean):
+	-$(MAKE) -C $(@:.clean=) clean
+
+$(SUBDIRS.distclean):
+	-$(MAKE) -C $(@:.distclean=) distclean
+
+ifeq ("no", "yes")
+pofile: $(SUBDIRS.pofile) $(POTFILES)
+
+$(SUBDIRS.pofile):
+	$(MAKE) -C $(@:.pofile=) pofile
+endif
+
+ifneq ("", "")
+cflow: $(SUBDIRS.cflow)
+
+$(SUBDIRS.cflow):
+	$(MAKE) -C $(@:.cflow=) cflow
+endif
+
+$(TARGETS): $(OBJECTS)
+
+%.o: %.c
+	$(CC) -c $(INCLUDES) $(DEFS) $(CFLAGS) $< -o $@
+
+%.pot: %.c Makefile
+	$(CC) -E $(INCLUDES) -include $(top_srcdir)/include/pogen.h \
+		$(DEFS) $(CFLAGS) $< > $@
+
+%.so: %.o
+	$(CC) -c $(INCLUDES) $(DEFS) $(CFLAGS) $< -o $@
+
+ifeq ("so","so")
+$(LIB_SHARED): $(OBJECTS) $(LDDEPS)
+	$(CC) -shared -Wl,-soname,$(notdir $@).$(LIB_VERSION) \
+	$(CLDFLAGS) $(OBJECTS) $(LIBS) -o $@
+endif
+
+ifeq ("so","dylib")
+$(LIB_SHARED): $(OBJECTS) $(LDDEPS)
+	$(CC) -dynamiclib -dylib_current_version,$(LIB_VERSION) \
+	$(CLDFLAGS) $(OBJECTS) $(LIBS) -o $@
+endif
+
+%.so: %.a
+	$(CC) -shared -Wl,-soname,$(notdir $@).$(LIB_VERSION) \
+	$(CLDFLAGS) $(LIBS) -o $@ -Wl,-whole-archive $< -Wl,-no-whole-archive
+
+$(LIB_STATIC): $(OBJECTS)
+	$(RM) $@
+	$(AR) rs $@ $(OBJECTS)
+
+%.d: %.c
+	set -e; \
+	FILE=`echo $@ | sed 's/\\//\\\\\\//g;s/\\.d//g'`; \
+	DEPS=`echo $(DEPS) | sed -e 's/\\//\\\\\\//g'`; \
+	$(CC) -MM $(INCLUDES) $(DEFS) $(CFLAGS) $< | \
+	sed "s/\(.*\)\.o[ :]*/$$FILE.o $$FILE.d $$FILE.pot: $$DEPS /g" > $@; \
+	[ -s $@ ] || $(RM) $@
+
+%.mo: %.po
+	$(MSGFMT) -o $@ $<
+
+clean: $(SUBDIRS.clean)
+	$(RM) $(OBJECTS) $(TARGETS) $(CLEAN_TARGETS) $(SOURCES:%.c=%.d) \
+	      $(SOURCES:%.c=%.pot) $(LDDEPS)
+
+distclean: $(SUBDIRS.distclean)
+	$(RM) $(OBJECTS) $(TARGETS) $(CLEAN_TARGETS) $(DISTCLEAN_TARGETS) \
+	      $(SOURCES:%.c=%.d) $(SOURCES:%.c=%.pot) $(LDDEPS) \
+	      config.cache config.log config.status \
+	      Makefile make.tmpl core \
+	      version.h lvm2.po
+
+.export.sym: .exported_symbols
+	set -e; (echo "Base {"; echo "	global:"; \
+		 sed "s/^/		/;s/$$/;/" < $<; \
+		 echo "	local:"; echo "		*;"; echo "};") > $@
+
+ifneq ($(MAKECMDGOALS),clean)
+  ifneq ($(MAKECMDGOALS),distclean)
+    ifdef SOURCES
+       -include $(SOURCES:.c=.d)
+    endif
+  endif
+endif
+

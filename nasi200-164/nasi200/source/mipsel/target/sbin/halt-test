@@ -1,0 +1,30 @@
+#!/bin/sh
+PATH=/sbin:/bin:/usr/bin:/usr/sbin
+/bin/killall nmbd 2>/dev/null
+/bin/killall smbd 2>/dev/null
+/bin/killall bftpd 2>/dev/null
+/bin/killall crond 2>/dev/null
+sleep 2
+for i in 1 2 3 4; do
+        if [ -f /harddisk/volume_$i/conf/.linksys ]; then
+		touch /harddisk/volume_$i/conf/.shut_ok
+                /bin/umount /harddisk/volume_$i/data 2>/dev/null
+                /bin/umount /harddisk/volume_$i/conf_2 2>/dev/null
+                /bin/umount /harddisk/volume_$i/conf 2>/dev/null
+                if [ $? -ne 0 ]; then
+                        /bin/umount -L -f /harddisk/volume_$i/data 2>/dev/null
+                        /bin/umount -L -f /harddisk/volume_$i/conf 2>/dev/null
+                fi
+        fi
+done
+
+/usr/sbin/umount_flash 2>/dev/null
+/sbin/mdadm -S /dev/md0 &>/dev/null
+/sbin/mdadm -S /dev/md1 &>/dev/null
+/usr/sbin/lvm vgchange -a n LVM 2>/dev/null
+/usr/sbin/lvm vgchange -a n LVM1 2>/dev/null
+sync
+sleep 4
+echo "Halting system..."
+/sbin/halt
+Set_Led power_off

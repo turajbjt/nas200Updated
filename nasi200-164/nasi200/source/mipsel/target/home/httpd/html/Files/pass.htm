@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="LCS 3097">
+<title>Network Storage System</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="../std.css">
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+
+function save_pw()
+{
+	var cf=document.password;
+	
+	cf.todo.value="save";
+	parent.document.forms[0].do_save.disabled=true;
+	cf.submit();
+}
+
+function cancle()
+{
+	var cf=document.password;
+	
+	cf.reset();
+}
+
+function loadAll()
+{
+	var cf=document.password;
+	
+
+	parent.document.forms[0].do_save.disabled=false;
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';
+	if(cf.user_name.value=="guest"){
+		cf.old_password.disabled=true;
+		cf.verify_password.disabled=true;
+		cf.new_password.disabled=true;
+		
+		cf.old_password.style.backgroundColor="#DDDDDD";
+		cf.verify_password.style.backgroundColor="#DDDDDD";	
+		cf.new_password.style.backgroundColor="#DDDDDD";
+		parent.document.forms[0].do_save.disabled=true;
+		parent.document.forms[0].do_cancel.disabled=true;
+	}	
+	showMsg();	
+	if(cf.finish.value=="yes"){
+		parent.location.href="files.cgi?next_file=user_pass.htm";
+		return;
+	}	
+}
+// End Script -->
+</script>
+</head><noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+
+<body marginheight="0" marginwidth="0" leftmargin="0" topmargin="60" bgcolor="#e5e5e5" onLoad="loadAll();">
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<form name="password" method="post" action="user_pass.cgi">
+  <tr> 
+	<td align="center"><p><br>
+	  </p><table width="450" border="0" cellspacing="0">
+          <tr> 
+            <td><div align="left"><font color="#6766CC"><strong>User Name:</strong></font></div></td>
+            <td> @user_name#</td>
+          </tr>
+          <tr> 
+            <td width="152"><div align="left"><font color="#6766CC"><strong>Current 
+                Password:</strong></font></div></td>
+            <td width="294"> <input type="password" name="old_password" value="" size=15 maxlength=14></td>
+          </tr>
+          <tr> 
+            <td nowrap> <div align="left"><font color="#6766CC"><strong>New Password:</strong></font></div></td>
+            <td><input type="password" name="new_password" value="" size=15 maxlength=14></td>
+          </tr>
+          <tr> 
+            <td> <div align="left"><font color="#6766CC"><strong>Confirm New Password:</strong></font></div></td>
+            <td><input type="password" name="verify_password" size=15 maxlength=14></td>
+          </tr>
+        </table>
+	  </td>
+  </tr>
+<input type="hidden" name="todo" value="">
+<input type="hidden" name="message" value="@message#">
+<input type="hidden" name="this_file" value="pass.htm">
+<input type="hidden" name="user_name" value="@user_name#">
+<input type="hidden" name="finish" value="@finish#">
+</form>
+</table>
+</body>
+</html>

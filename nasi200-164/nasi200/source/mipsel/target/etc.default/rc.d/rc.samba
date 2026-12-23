@@ -1,0 +1,8 @@
+#!/bin/sh
+killall smbd 2>/dev/null
+sleep 1
+killall nmbd 2>/dev/null
+sleep 1
+/usr/sbin/smbd -D 
+sleep 1
+/usr/sbin/nmbd -D

@@ -1,0 +1,3 @@
+"<tr><td colspan=\"4\"><a href=\"%s\" onMouseOver=\"set_image('upArrow',1)\" onMouseOut=\"set_image('upArrow',0)\"><img src=\"/UpButton_Grey.JPG\" width=\"114\" height=\"25\" alt=\"Up to parent folder\" border=\"0\" name=\"upArrow\"></a></td></tr><tr> \n"
+"<td nowrap colspan=\"4\">Current location:&nbsp; %s</td>\n"
+"</tr>\n"

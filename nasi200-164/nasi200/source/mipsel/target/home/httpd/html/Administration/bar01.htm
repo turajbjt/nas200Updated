@@ -1,0 +1,109 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var pc = 0; 
+var bar_time;
+
+function do_reload()
+{
+	pc=0;
+ 	clearTimeout(bar_time);
+	load();
+}
+
+function do_reload100()
+{
+	pc=99;
+ 	clearTimeout(bar_time);
+	load();
+}
+var bar_time1;
+
+function load() 
+{ 
+	clearTimeout(bar_time1); 
+	pc+=1; 
+	if (pc > 100){ 
+		clearTimeout(bar_time); 
+		return;
+	} 
+	setWidth(self, "lpc", pc+"%");
+	setHTML(self, "percent", pc+"%");
+	bar_time = setTimeout("load()",2000);//unit:0.001 second
+} 
+
+function loadwithoutper() 
+{ 
+	clearTimeout(bar_time); 
+	pc+=1; 
+	if (pc > 100){ 
+		pc=1;
+	} 
+	setWidth(self, "lpc", pc+"%");
+	setHTML(self, "percent", "");
+	bar_time1 = setTimeout("loadwithoutper()",2000);//unit:0.001 second
+} 
+function setHTML(windowObj, el, htmlStr)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).innerHTML = htmlStr;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).innerHTML = htmlStr;
+	}
+}
+
+function setWidth(windowObj, el, newwidth)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).style.width = newwidth ;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).style.width = newwidth;
+	}
+}
+
+function Init()
+{ load(); }
+
+// End Script --> 
+</script>
+</head>
+<body bgcolor="#ffffff" leftmargin="0" rightmargin="0" topmargin="0" bottommargin="0" onLoad="Init()">
+<table width="400" border="0" cellpadding="0" cellspacing="0">
+<tr> 
+  <td width="340" align="left"> <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" style="border-style: solid; border-width: 1px">
+	  <tr> 
+		<td align="left"> <table id="lpc" bgcolor="#999999" height="25">
+			<tr> 
+			  <td></TD>
+			</TR>
+		  </table></TD>
+	  </TR>
+	</table></TD>
+  <td id="percent" width="40" align="center"></TD>
+</TR>
+</table>
+</body>
+</html>
+

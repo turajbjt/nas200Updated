@@ -1,0 +1,26 @@
+src/generic-stub.o.d:  \
+ /opt/ecos/ecos-2.0/packages/hal/common/v2_0/src/generic-stub.c \
+  /opt/ecos/ecos-2.0/packages/hal/common/v2_0/src/board.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_stub.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pcmb.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_arch.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/var_arch.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/plf_arch.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/plf_stub.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/i386_stub.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/generic-stub.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/isoinfra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/libc_string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.inl \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/redboot.h \
+  /opt/ecos/ecos-2.0/packages/hal/common/v2_0/src/thread-pkts.h

@@ -1,0 +1,5 @@
+#!/bin/sh
+/usr/sbin/QuickSet 
+/usr/sbin/USB_Detect
+#/usr/sbin/onetouch_detect; 
+

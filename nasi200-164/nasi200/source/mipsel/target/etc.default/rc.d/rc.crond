@@ -1,0 +1,4 @@
+#!/bin/sh
+
+/bin/killall crond 2>/dev/null
+/usr/sbin/crond

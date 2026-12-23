@@ -1,0 +1,39 @@
+#!/bin/sh
+Set_Led beep1
+Set_Led beep1
+/usr/sbin/stop_upnp 2>/dev/null
+/usr/bin/Set_Led r_blinking &
+/bin/killall nmbd &>/dev/null
+/bin/killall smbd &>/dev/null
+/bin/killall thttpd 2>/dev/null
+/bin/killall bftpd 2>/dev/null
+/bin/killall crond 2>/dev/null
+/bin/killall down_manager 2>/dev/null
+/etc/rc.d/twonkymedia.sh stop 2>/dev/null
+sleep 4
+/usr/sbin/stop_jobs 2>/dev/null
+/usr/sbin/umount_flash 2>/dev/null
+for i in 1 2 3 4; do
+        if [ -f /harddisk/volume_$i/conf/.linksys ]; then
+                touch /harddisk/volume_$i/conf/.shut_ok
+                /bin/umount /harddisk/volume_$i/data 2>/dev/null
+                /bin/umount /harddisk/volume_$i/conf_2 2>/dev/null
+                /bin/umount /harddisk/volume_$i/conf 2>/dev/null
+                if [ $? -ne 0 ]; then
+                        /bin/umount -L -f /harddisk/volume_$i/data 2>/dev/null
+                        /bin/umount -L -f /harddisk/volume_$i/conf 2>/dev/null
+                fi
+        fi
+done
+/sbin/mdadm -S /dev/md0 &>/dev/null
+/sbin/mdadm -S /dev/md1 &>/dev/null
+if [ -f /dev/LVM/lv0 ]; then
+	/usr/sbin/lvm vgchange -a n LVM &>/dev/null
+	/usr/sbin/lvm vgchange -a n LVM1 &>/dev/null
+fi
+sync
+sleep 4
+echo "Halting system..."
+/sbin/halt
+Set_Led power_off
+

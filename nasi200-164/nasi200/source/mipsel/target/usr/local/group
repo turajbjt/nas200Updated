@@ -1,0 +1,9 @@
+root:x:0:root
+lp:x:7:daemon,lp
+mail:x:12:mail
+ftp:x:50:
+nobody:x:99:
+users:x:100:
+administrators::500:admin
+everyone::501:guest,admin
+guest::502:guest,admin

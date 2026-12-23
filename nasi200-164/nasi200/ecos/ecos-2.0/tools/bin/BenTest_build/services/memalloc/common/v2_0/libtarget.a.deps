@@ -1,0 +1,124 @@
+src/dlmalloc.o.d:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/dlmalloc.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/infra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_ass.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmalloc.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmallocimpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/heaps.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/isoinfra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/libc_string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.inl
+src/memfixed.o.d:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/memfixed.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_ass.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/infra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_trac.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/memfixed.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/mfiximpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/mfiximpl.inl \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_arch.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pcmb.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/var_arch.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/plf_arch.h
+src/memvar.o.d:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/memvar.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_ass.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/infra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_trac.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/memvar.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/mvarimpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/mvarimpl.inl
+src/sepmeta.o.d:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/sepmeta.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_ass.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/infra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_trac.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/sepmeta.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/sepmetaimpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/sepmetaimpl.inl \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/isoinfra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/libc_string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.inl \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/diag.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stdarg.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stdarg.h
+src/malloc.o.d:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/malloc.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_trac.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/infra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_ass.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/isoinfra.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/libc_string.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/libc/string/string.inl \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stdlib.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/heaps.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmalloc.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmallocimpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx
+heaps.o.d: heaps.cxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/heaps.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmalloc.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/stddef.h \
+  /opt/ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/infra/cyg_type.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/basetype.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmallocimpl.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/common.hxx \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/mlt_i386_pc_rom.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_intr.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/hal_i386_pcmb.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/var_intr.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/plf_intr.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/pcmb_intr.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_io.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/plf_io.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/pcmb_io.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/hal/hal_smp.h

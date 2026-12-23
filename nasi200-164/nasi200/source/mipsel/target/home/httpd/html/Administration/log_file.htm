@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<title>Log File</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT">	
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+
+
+</head>
+
+<body>
+<form name="log" action="setup.cgi" method="post">
+<h2 align="center">Log File</h2>
+<hr>
+<TT>
+@log_data#
+
+
+</tt>
+
+<hr>
+<div align="center">
+<BR>
+    <input name="do_refresh" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="document.forms[0].todo.value='refresh';document.forms[0].submit()" value="Refresh">
+    <input name="do_clear" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="document.forms[0].todo.value='clear_log';document.forms[0].submit()" value="Clear">
+    <input name="do_close" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'"  onClick="self.close()" value="Close">
+  </div>
+
+<input type="hidden" name="this_file" value="log_file.htm">
+<input type="hidden" name="todo" value="">
+</form>
+</body>
+</html>

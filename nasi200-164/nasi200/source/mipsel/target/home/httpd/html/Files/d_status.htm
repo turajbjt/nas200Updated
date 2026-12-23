@@ -1,0 +1,259 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=@html_charset#">
+<LINK REL="stylesheet" TYPE="text/css" HREF="../std.css">
+<title>Download Manager</title>
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var url_status = @task_array#; //0-Ongoing, 1-Stopped, 2-Finished, 3-Failed
+var right_array = @right_array#; 
+var stat_timeout;
+var task_num=@total_num#;
+
+function disButton()
+{
+	var cf= document.download;
+	
+	parent.document.forms[0].start_job.disabled=true;
+	parent.document.forms[0].del_job.disabled=true;
+	parent.document.forms[0].do_refresh.disabled=true;
+	stopTimeout();
+}
+
+function do_refresh_ui()
+{
+	location.href="download_status.cgi";
+}
+
+function startJob() 
+{
+	var cf= document.download;
+	var index=0;
+	
+	if(task_num==0){
+		return;
+	}	
+	if(task_num==1){
+		cf.current_url.value=cf.url.value;
+		index=0;
+	}
+	else{
+		cf.current_url.value=getRadioCheckedValue(cf.url);
+		index=getRadioIndex(cf.url,cf.current_url.value);
+		if(index<0)
+			return;
+	}
+	if(right_array[index]==0){
+		alert("Permission denied.");
+		return;
+	}
+		
+	if(url_status[index]==0)
+		cf.todo.value="pause_task";
+	else
+		cf.todo.value="resume_task";	
+	disButton();	
+	cf.submit();
+}
+
+function doRefresh() 
+{
+	disButton();
+	location.href="download_status.cgi";
+}
+
+function deleteJob()
+{
+	var cf= document.download;
+	var index=0;
+	
+	if(task_num==0){
+		return;
+	}
+	if(right_array[index]==0){
+		alert("Permission denied.");
+		return;
+	}	
+	if(task_num==1){
+		cf.current_url.value=cf.url.value;
+		index=0;
+	}
+	else{
+		cf.current_url.value=getRadioCheckedValue(cf.url);
+		index=getRadioIndex(cf.url,cf.current_url.value);
+	}
+	if(index<0 || right_array[index]==0){
+		alert("Permission denied.");
+		return;
+	}		
+	cf.todo.value="del_task";
+	disButton();
+	cf.submit();
+}
+
+function showAll()
+{
+	var cf= document.download;
+	var index=0;
+	
+	if(task_num>0){
+		index=getRadioIndex(cf.url,cf.current_url.value);
+		if(index<0){
+			if(task_num>0){
+				if(task_num==1)
+					cf.url.checked=true;
+				else
+					cf.url[0].checked=true;
+			}
+		}
+		if(task_num==1)
+			cf.url.checked=true;
+		else
+			cf.url[index].checked=true;
+	}
+	if(parent.document && parent.document.forms[0] && parent.document.forms[0].start_job){
+		parent.document.forms[0].add_job.disabled=false;
+		parent.document.forms[0].start_job.disabled=false;
+		parent.document.forms[0].del_job.disabled=false;
+		parent.document.forms[0].do_refresh.disabled=false;
+		
+		parent.document.forms[0].start_job.style.color='white';
+		parent.document.forms[0].start_job.style.background='url(../button/bt_blank120.gif)';	
+		parent.document.forms[0].del_job.style.color='white';
+		parent.document.forms[0].del_job.style.background='url(../button/bt_blank90.gif)';	
+		parent.document.forms[0].do_refresh.style.color='white';
+		parent.document.forms[0].do_refresh.style.background='url(../button/bt_blank90.gif)';				
+	}
+	checkSelect();
+	
+	if(cf.down_manager.value!="yes"){
+		parent.document.forms[0].start_job.disabled=true;
+		parent.document.forms[0].del_job.disabled=true;
+		parent.document.forms[0].do_refresh.disabled=true;
+		parent.document.forms[0].add_job.disabled=true;
+	}
+	if(task_num==0){
+		parent.document.forms[0].start_job.disabled=true;
+		parent.document.forms[0].del_job.disabled=true;
+	}
+}
+
+function stopTimeout()
+{
+	clearTimeout(stat_timeout);
+}
+
+function checkSelect()
+{
+	var cf= document.download;
+
+	if(task_num==0){
+		return;
+	}	
+	if(task_num==1){
+		cf.current_url.value=cf.url.value;
+		index=0;
+	}
+	else{
+		cf.current_url.value=getRadioCheckedValue(cf.url);
+		index=getRadioIndex(cf.url,cf.current_url.value);
+		if(index<0)
+			return;
+	}
+	if(right_array[index]==0){
+		parent.document.forms[0].start_job.disabled=true;
+		parent.document.forms[0].del_job.disabled=true;
+	}
+	else{
+		parent.document.forms[0].start_job.disabled=false;
+		parent.document.forms[0].del_job.disabled=false;
+		
+		parent.document.forms[0].start_job.style.color='white';
+		parent.document.forms[0].start_job.style.background='url(../button/bt_blank120.gif)';	
+		parent.document.forms[0].del_job.style.color='white';
+		parent.document.forms[0].del_job.style.background='url(../button/bt_blank90.gif)';		
+	}
+	return;
+}
+
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+<body bgcolor="#e5e5e5"  onLoad="showMsg(); showAll();" LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0" >   
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+  <form name="download" method="post" action="download.cgi">
+    <tr> 
+      <td >&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr> 
+      <td class="down"  width="180" > 
+        <div align="left"><strong>&nbsp;&nbsp;Download Manager</strong><strong></strong>:</div></td>
+      <td width="720"> @down_status# </td>
+    </tr>
+    <tr> 
+      <td class="down" ><div align="left"><strong>&nbsp;&nbsp;User Name</strong><strong></strong>:</div></td>
+      <td> @login_user# &nbsp; </td>
+    </tr>
+    <tr> 
+      <td nowrap class="down" > <div align="left"><strong>&nbsp;&nbsp;Maximum 
+          Concurrent Tasks</strong>:&nbsp;</div></td>
+      <td> @max_run# </td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="2"><table width="100%" border="0" cellspacing="0" cellpadding="4">
+          <tr> 
+            <td width="340" class="down" > <div align="center"><strong>File Name</strong></div></td>
+            <td width="100" class="down" > <div align="right"><strong>File Size<br>
+                </strong></div></td>
+            <td width="100" class="down" > <div align="center"><strong>Progress 
+                (%)</strong></div></td>
+            <td width="100" class="down" > 
+              <div align="center"><strong>Speed (KB/s)<br>
+                </strong></div></td>
+            <td width="180" class="down" > <div align="center"><strong>Status</strong></div></td>
+          </tr>
+          <tr> 
+            <td colspan="6" class="normal" > <div align="left"> 
+                <hr>
+              </div>
+              <div align="center"></div>
+              <div align="center"></div>
+              <div align="center"></div>
+              <div align="center"></div>
+              <div align="center"></div></td>
+          </tr>
+          @job_list# </table></td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;@task_status#</td>
+    </tr>
+    <tr> 
+      <td colspan="2">&nbsp;</td>
+    </tr>
+    <tr> 
+      <td colspan="2"><p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p>
+        <p>&nbsp;</p></td>
+    </tr>
+    <input type="hidden" name="this_file" value="d_status.htm">
+    <input type="hidden" name="todo" value="">
+    <input type="hidden" name="message" value="@message#">
+    <input type="hidden" name="finish" value="">
+	<input type="hidden" name="current_url" value="@current_url#">
+    <input type="hidden" name="down_manager" value="@down_manager#">
+  </form>
+</table>
+</body>
+
+</html>

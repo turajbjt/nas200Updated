@@ -1,0 +1,153 @@
+smartctl.o smartctl.o: smartctl.c \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/errno.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/features.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/cdefs.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gnu/stubs.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/errno.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/linux/errno.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm/errno.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm-generic/errno.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm-generic/errno-base.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/unistd.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/posix_opt.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/types.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wordsize.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stddef.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/typesizes.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/confname.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/getopt.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdio.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/libio.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/_G_config.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/wchar.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wchar.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gconv.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stdarg.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/stdio_lim.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sys_errlist.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/types.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/time.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/endian.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/endian.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/select.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/select.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sigset.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/time.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/sysmacros.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/pthreadtypes.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sched.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/string.h \
+  config.h int64.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/inttypes.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdint.h \
+  atacmds.h ataprint.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdlib.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/alloca.h \
+  extern.h knowndrives.h scsicmds.h scsiprint.h smartctl.h utility.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/regex.h
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/errno.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/features.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/cdefs.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gnu/stubs.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/errno.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/linux/errno.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm/errno.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm-generic/errno.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/asm-generic/errno-base.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/unistd.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/posix_opt.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/types.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wordsize.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stddef.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/typesizes.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/confname.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/getopt.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdio.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/libio.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/_G_config.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/wchar.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wchar.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gconv.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stdarg.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/stdio_lim.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sys_errlist.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/types.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/time.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/endian.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/endian.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/select.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/select.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sigset.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/time.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/sysmacros.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/pthreadtypes.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sched.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/string.h:
+
+config.h:
+
+int64.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/inttypes.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdint.h:
+
+atacmds.h:
+
+ataprint.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdlib.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/alloca.h:
+
+extern.h:
+
+knowndrives.h:
+
+scsicmds.h:
+
+scsiprint.h:
+
+smartctl.h:
+
+utility.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/regex.h:

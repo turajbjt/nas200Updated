@@ -1,0 +1,30 @@
+src/pcmb_screen.o.d:  \
+ /ecos/ecos-2.0/packages/hal/i386/pcmb/v2_0/src/pcmb_screen.c \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pc.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pcmb.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_smp.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/drv_api.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_if.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-threads-api.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-thread-syscall.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stdarg.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stdarg.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_misc.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_serial.h

@@ -1,0 +1,356 @@
+<HTML>
+<HEAD>
+<TITLE>Help - System Options </TITLE>
+<STYLE TYPE="text/css" TITLE="small"> 
+BODY {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+TABLE, TD {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif; }
+p.h {color:black; font:normal bold 11pt /80% Arial,Helvetica,sans-serif;}
+b {color:black; font:normal bold 9pt Arial,Helvetica,sans-serif;}
+big {color: black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+</STYLE>
+</HEAD>
+
+<BODY onLoad="self.focus()">
+<table width="100%">
+<tr>
+<td valign="bottom">
+<p class="h">Help - System Options </p></td>
+<td align="right" valign="bottom"><a href="http://www.linksys.com/support" target="ts_win">Tech Support</a></td>
+</tr>
+</table>
+<hr size=2>
+<p><b>Identification</b> 
+<TABLE border="1" cellspacing="0" cellpadding="2" width="100%">
+  <TR> 
+    <td valign="top" width="100">Server Name </TD>
+    <TD>If you wish, you can change the name of the Network Storage System. Note 
+      that punctuation and other special characters (e.g. * / | \ ) cannot be 
+      used in the name. </TD>
+  </TR>
+  <TR> 
+    <td valign="top" width="100">Comment </TD>
+    <TD>Enter a comment if you wish (e.g. the location of the Network Storage 
+      System) </TD>
+  </TR>
+  <tr> 
+    <td valign="top" width="100">Workgroup</td>
+    <td>This should match the &quot;Workgroup Name&quot; on your PCs. If the Workgroup 
+      name does not match, access to the Network Storage System is still possible, 
+      but the Network Storage System will not appear when you click the "Browse 
+      Network" button. </td>
+  </tr>
+</table>
+<p><b>IP Address</b> 
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+<tr>
+	<td valign="top" width="100">Obtain IP Address automatically<br>(DHCP Client)</td>
+	<td>A DHCP Server can provide an IP Address to PCs and other devices when 
+      they boot. If no DHCP server on your LAN, the Network Storage System will 
+      set the IP address to one Auto IPsuch as 169.254.xxx.xxx automatically. 
+    </td>
+</tr>
+<tr>
+	<td valign="top" width="100">Fixed IP Address</td>
+	<td>Select this if your LAN does not have a DHCP Server, and enter the following data.</td>
+</tr>
+<tr>
+	<td valign="top" width="100">IP Address</td>
+	<td>The IP Address must be unused, and compatible with the PCs on your LAN. 
+	Usually, this means the first 3 fields should be the same as your PC, 
+	and the last field must be an unused number between 1 and 254.</td>
+</tr>
+<tr>
+	<td valign="top" width="100">Network Mask <br>
+    </td>
+	<td valign="top">Enter the same Network Mask (Subnet Mask) used by PCs on your LAN.</td>
+</tr>
+<tr>
+	<td valign="top" width="100">Gateway </td>
+	<td valign="top">If your LAN has a Router or Gateway, enter its IP Address 
+      here. Otherwise, leave this blank.</td>
+</tr>
+</table>
+<p><b>DNS Server</b>
+<br>
+  A DNS (Domain Name Server) translates Internet addresses (e.g. microsoft.com) 
+  to IP Addresses. Use the same values as on your PC, or recommended by your ISP 
+  (Internet Service Provider). At least one (1) DNS entry is required if using 
+  the "E-Mail Notification". Otherwise, the DNS entries may be left blank. If 
+  multiple entries are provided, the first available server will be used.
+<p>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td width="100" valign="top">Obtain DNS Server Addresses from DHCP Server</td>
+    <td>Select this if you want to obtain DNS Server Addresses from DHCP server 
+      when DHCP Client is enabled.</td>
+  </tr>
+  <tr> 
+    <td valign="top"> Use Fixed DNS Server Addresses </td>
+    <td>Select this if you want to specify some DNS Server Addresses.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Primary</td>
+    <td>IP Address of the first DNS Server.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="155">Backup 1</td>
+    <td>IP Address of the DNS Server to be tried if the first server is busy.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="155">Backup 2</td>
+    <td>IP Address of the DNS Server to be tried if the second server is busy. 
+    </td>
+  </tr>
+</table>
+
+<P><B>WINS</B> 
+<TABLE border="1" cellspacing="0" cellpadding="2">
+  <tr> 
+    <TD valign="top" width="100">Enable WINS</td>
+    <td>Enable this if your LAN has a WINS Server. <br>
+      If enabled, this device will register with the WINS Server. This will allow 
+      users on the LAN to locate this device through a Router. (Without WINS, 
+      &quot;Network Neighborhood&quot; or &quot;My Network Places&quot; only scans 
+      the local LAN segment.)</td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">WINS Server<BR>
+      IP Address</td>
+    <td>If WINS is enabled, enter the IP Address of your WINS Server. Normally, 
+      this will be a Windows NT/2000/XP Server.</td>
+  </tr>
+</table>
+<P><B>DDNS</B> 
+<TABLE border="1" cellspacing="0" cellpadding="2" width="100%">
+  <tr> 
+    <TD valign="top" width="100">Enable TZO DDNS</td>
+    <td>Click this to enable TZO DDNS Service.</td>
+  </tr>
+  <TR> 
+    <td valign="top" width="100">E-Mail Address</TD>
+    <TD>Enter the E-Mail Address the is used to register the DDNS Service.</TD>
+  </TR>
+  <TR> 
+    <td valign="top" width="100">TZO Key</TD>
+    <TD>Enter the TZO Key provided by the DDNS Service provider.</TD>
+  </TR>
+  <tr> 
+    <td valign="top" width="100">Domain Name</td>
+    <td>Enter the Domain Name allocated to you by the DDNS Service provider.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Update Period</td>
+    <td>Set the period that the Network Storage System updates IP Address with 
+      the DDNS Server.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Update Now</td>
+    <td>Click this to update IP Address with the DDNS Server immediately.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Status</td>
+    <td>Display the work status of the TZO DDNS.</td>
+  </tr>
+</table>
+<P><b>Date &amp; Time</b> 
+<TABLE border="1" cellspacing="0" cellpadding="2">
+  <TR> 
+    <td valign="top" width="100">Time Zone </TD>
+    <TD>Select the correct time zone for your location. </TD>
+  </TR>
+  <TR> 
+    <td valign="top" width="100">Enable Daylight Saving</TD>
+    <TD>Check this box to enable Daylight Saving function.</TD>
+  </TR>
+  <TR> 
+    <TD valign="top" width="100">Change System Date and Time as Following</TD>
+    <TD valign="top">Check this box for data and time update. The date and time 
+      setting is not sent to the server without check this box. </TD>
+  </TR>
+  <TR> 
+    <TD valign="top" width="100"> Date </TD>
+    <TD>Enter the local date. The Network Storage System will set it own calendar 
+      according to the date you provide. </TD>
+  </TR>
+  <tr> 
+    <TD valign="top" width="100"> Time </TD>
+    <TD>Enter the local time at your location. The Network Storage System will 
+      set its own clock according to the time you provide. </TD>
+  </tr>
+  <TR> 
+    <TD valign="top" width="100">Enable NTP </TD>
+    <TD>If enabled, the Network Storage System will synchronize its clock with 
+      a NTP (Network Time Protocol) Server. </TD>
+  </TR>
+  <TR> 
+    <TD valign="top" width="100">NTP Server </TD>
+    <TD>Can select one default NTP Server or specify one domain name or IP address 
+      of the NTP server you wish to use. The NTP server can be a public server 
+      (on the Internet) or a local server (on your own network). </TD>
+  </TR>
+  <TR> 
+    <td valign="top" width="100">Synchronize Now</TD>
+    <TD>Click it to synchronize with specified NTP server right now.</TD>
+  </TR>
+  <TR> 
+    <TD valign="top" width="100">Synchronize... </TD>
+    <TD>Select how often you want the Network Storage System to synchronize its 
+      clock with the specified NTP server. You can also specify the time of the 
+      next synchronization. This allows you to specify that the synchronization 
+      should be performed (for example) at 11.00 pm each day. </TD>
+  </TR>
+</TABLE>
+
+
+<P><B>E-Mail Alert</B> 
+<table border=1 cellspacing=0 cellpadding=2>
+  <tr> 
+    <TD valign="top" width="100">Send E-Mail...</td>
+    <td>Check this to enable the sending of e-mail alerts by the Network Storage 
+      System. Alerts will be sent when there is some problem requiring the Administrator's 
+      attention.</td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">E-Mail Address</td>
+    <td>Enter from 1 to 3 E-Mail Addresses. The messages generated by the Network 
+      Storage System will be sent to these destinations.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">From Address</td>
+    <td>Specify one E-Mail Address that appear in the &quot;From&quot; field of 
+      e-mail alert generated by the Network Storage System.</td>
+  </tr>
+  <tr> 
+    <TD valign="top">Subject (Optional)</td>
+    <td>Enter the text you wish to appear in the &quot;Subject&quot; field of 
+      e-mail alert generated by the Network Storage System.</td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">SMTP Port Number</td>
+    <td>Specify the port number used by SMTP server.</td>
+  </tr>
+</table>
+<P><b>Scheduled Shutdown</b>
+<table border=1 cellspacing=0 cellpadding=2>
+  <tr> 
+    <TD valign="top" width="100">Schedule</td>
+    <td>Set up one schedule when the Network Storage System be shutdown automatically.</td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">Shutdown Now Button</td>
+    <td>Click this button to shutdown the Network Storage System immediately.</td>
+  </tr>
+</table>
+<P><B>Download Manager</B> 
+<TABLE border="1" cellspacing="0" cellpadding="2" width="100%">
+  <tr> 
+    <td valign="top" width="100">Enable Download Manager</td>
+    <td>If enabled, you can use Download Manager function on homepage to download 
+      files with FTP and HTTP URLs. </td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">Maximum Concurrent Tasks</td>
+    <td>Specify maximum number of tasks that can run at same time. This Download 
+      Manager can support up to 128 tasks. </td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Speed Limit Per Task</td>
+    <td>Limit the download speed of every task. 0 means no limit.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Language Support for URLs</td>
+    <td>Specify the language that may occur in the URLs. If URLs include unsupported 
+      languages, they possibly fail to be downloaded.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Enable Schedule</td>
+    <td>If enabled, Download Manager only runs on the specified time period. If 
+      disabled, Download Manager always runs. The option only takes effect when 
+      Download Manager is enabled.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Day</td>
+    <td>Day of the schedule.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Time</td>
+    <td>Time of the schedule.</td>
+  </tr>
+</table>
+<P><B>Options</B> 
+<TABLE border="1" cellspacing="0" cellpadding="2" width="100%">
+  <tr> 
+    <td valign="top" width="100">Enable Guest Logins</td>
+    <td>If enabled, then the user can use "guest" as user ID to login Network 
+      Storage System.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Convert Failed Logins<BR>
+      to "guest" Logins</td>
+    <td>If enabled, then all Windows users will be able to access the Network 
+      Storage System, but the Network Storage System via Network Neighborhood/My 
+      Network Places, with "guest" access rights. By default, the "guest" user 
+      has Read/Write permission to the public data on each disk.</td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Enable FTP Server</td>
+    <td>If enabled, then it will be possible for users to upload and download 
+      files using a FTP client program on their PC.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Port Number</td>
+    <td>Specify a different FTP port. Default is 21.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Language Support for Clients</td>
+    <td>Specify the language used by the FTP clients on the LAN. </td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">Allow anonymous<BR>
+      FTP Login</td>
+    <td>The FTP server will prompt for a Username and Password when clients attempt 
+      to connect. If this option is Enabled, users will be able to enter "anonymous" 
+      as the Username, and any string as the Password. If this option is Disabled, 
+      users must provide their correct Name and Password.</td>
+  </tr>
+  <tr> 
+    <td valign="top">HTTP Port Number</td>
+    <td>This port number is used for HTTP (Web Browser) connections to this Server. 
+      The default is 80, as used by Web Servers. If this is changed, you should 
+      use a number greater than 1024 (8080 is often used). Also, if the port is 
+      not 80, you must specify the port in your Web browser, in order to connect. 
+      To do this, add a ":" and the port number after the address: e.g. 
+      <pre>        HTTP://192.168.1.77:8080</pre> <p>This example assumes the Network Storage System IP Address 
+        is 192.168.1.77, and the port number is 8080. </p></td>
+  </tr>
+</table>
+
+<p><b>UPnP</b> </p>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top" width="100">Enable UPnP<BR>
+      Support</td>
+    <td>If enabled, the Network Storage System will broadcast it's availability. 
+      For LAN users with systems which support UPnP (e.g. Windows ME, Windows 
+      XP), it will be informed one NAS device on the LAN. Moreover if enabled, 
+      PnP-X function is also enabled for Windows Vista.</td>
+  </tr>
+</table>
+<p><b>Buttons</b> </p>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top" width="100">Save</td>
+    <td>Click this button to save the settings on the page.</td>
+  </tr>
+  <tr> 
+    <TD valign="top">Cancel</td>
+    <td>Click this button to cancel the modifications on the page.</td>
+  </tr>
+  <tr> 
+    <TD valign="top" width="100">Reset to Default</td>
+    <td>Click this button to restore all system settings to default.</td>
+  </tr>
+</table>
+<p>&nbsp;
+</BODY>
+</HTML>

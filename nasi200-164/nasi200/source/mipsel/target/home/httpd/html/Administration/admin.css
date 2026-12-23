@@ -1,0 +1,250 @@
+BODY, table, TD { color : black; font: normal 10pt Arial,Helvetica,sans-serif; }
+TH              { color : #9999FF; font: bold 10pt Arial,Helvetica,sans-serif; }
+TT              { color : black; font: 10pt Arial,Helvetica,sans-serif; }
+TH.subwin       { color : white; background: #6666CC; font: bold 12pt Arial,Helvetica,sans-serif; }
+H1				{ font: bold 15pt Arial,Helvetica,sans-serif; }
+H2				{ font: bold 13pt Arial,Helvetica,sans-serif; }
+H3				{ font: bold 12pt Arial,Helvetica,sans-serif; }
+H4				{ font: bold 11pt Arial,Helvetica,sans-serif; }
+BIG             { font: bold 11pt Arial,Helvetica,sans-serif; }
+caption         { font: bold 11pt Arial,Helvetica,sans-serif; }
+
+A.sp            { color: #fafafa; font: bold 9pt Arial, Helvetica,sans-serif; }
+td.menu      { color: white; font: bold 10pt Arial,Helvetica,sans-serif; text-decoration: none;}
+td.note  	{ color: #0000FF; font: normal 10pt Arial,Helvetica,sans-serif; }
+td.subject  	{
+	color: Black;
+	font: normal bold 14px Arial,Helvetica,sans-serif;
+}
+td.little_subject  	{
+	color: Black;
+	font: normal bold 13px Arial,Helvetica,sans-serif;
+}
+
+table.std20
+{
+	margin-left: 20px;
+}
+
+table.std
+{
+	margin-left: 40px;
+}
+div.note  	{ color: red; font: bold 10pt     Arial,Helvetica,sans-serif; }
+
+A.leftmenu      { 
+color: white; 
+font: bold 10pt Arial,Helvetica,sans-serif; 
+text-decoration: none;
+}
+A.submenu       { color: white; font: bold 10pt Arial,Helvetica,sans-serif; text-decoration: none;}
+A.submenu:hover { color: white}
+.submenuc       { color: white; font: bold 10pt Arial,Helvetica,sans-serif; text-decoration: none;}
+
+A.leftmenu:hover { color: #0000FF}
+
+.leftmenuc       { 
+color: white; 
+background: #0000FF;
+font: bold 11pt Arial,Helvetica,sans-serif; 
+padding-left:26px; 
+}
+
+A.mainmenu { 
+color : white; 
+font: bold 10pt Arial,Helvetica,sans-serif;
+text-decoration: none;
+padding-left: 8px; padding-right: 8px;
+}
+
+A.mainmenu:hover { color: #00FFFF; }
+
+.mainmenuitem { 
+color : #00FFFF; 
+font: bold 10pt Arial,Helvetica,sans-serif;
+padding-left: 8px; padding-right:8px;
+}
+
+.admin    { color : #00FFFF; font: bold 12pt Arial,Helvetica,sans-serif; text-indent: 14px; }
+.menuhead { color : #FFFFFF; font: bold 12pt Arial,Helvetica,sans-serif; text-align: center;}
+td.title1  { background: url(middle.jpg);
+          background-repeat: repeat-x;}
+td.title  { background: #B2B2B2;}
+td.sp     { width: 120px; }
+td.spddns { width: 150px; }
+TH.help   { color: black; font: bold 10pt Arial,Helvetica,sans-serif;  text-align:left;}
+TD.help   { color: white; font: bold 10pt Arial,Helvetica,sans-serif;}
+
+/* New button style Demo */
+.btstd90
+{
+	background: transparent url(../button/bt_blank90.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:84px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+
+.btstd120
+{
+	background: transparent url(../button/bt_blank120.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:122px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+
+.btstd160
+{
+	background: transparent url(../button/bt_blank160.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:160px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+	
+.menutext  { color: white;  font: bold 11pt Arial,Helvetica,sans-serif; }
+.model     { color: white;  font: bold 11pt Arial,Helvetica,sans-serif; }
+
+
+/* Motion Detection */
+td.up
+{
+	height: 46px;
+	text-align: center;
+	padding-top: 1px;
+	padding-bottom: 1px;
+}
+
+td.control
+{
+	text-align: left;
+	color: White;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: bold;
+	padding-left: 6px;
+	border: 0px;
+	height: 10px;
+}
+
+td.control2
+{
+	text-align: left;
+	color: White;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: normal;
+	padding-left: 6px;
+	border: 0px;
+	padding-top: 7px;
+}
+
+td.control3
+{
+	text-align: left;
+	color: White;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: normal;
+	padding-left: 6px;
+	border: 0px;
+	padding-bottom: 9px;
+}
+
+.value
+{
+	background-image: url(../buttons/x.gif);
+	background-repeat: repeat-x;
+	width: 0px;
+	height: 0px;
+}
+
+.valuer
+{
+	background-image: url(../buttons/v_valuer.gif);
+	background-repeat: repeat-x;
+	width: 0px;
+	height: 0px;
+}
+
+.ind
+{
+	display:block;margin:0;padding:0px;width:85px;height:24px;background-image:url(../buttons/vol.gif);background-repeat:no-repeat;
+}
+
+.sli
+{
+	display:block;margin:0;padding:0px;width:85px;height:12px;background-image:url(../buttons/volume.gif);background-repeat:no-repeat;
+}
+
+.free
+{
+	color: #999999;
+	font-weight: bold;
+}
+
+.used
+{
+	color: #999999;
+	font-weight: bold;
+}
+
+.blue
+{
+	background: url(b.gif) repeat-x;
+	height: 13px;
+}
+
+.bbdr
+{
+	background: url(bl.gif) no-repeat;
+	height: 13px;
+	width: 2px;
+}
+
+.red
+{
+	background: url(r.gif) repeat-x;
+	height: 13px;
+}
+
+.rbdr
+{
+	background: url(rd.gif) no-repeat;
+	height: 13px;
+	width: 2px;
+}
+
+.brbr
+{
+	background: url(br.gif) no-repeat;
+	height: 40px;
+	width: 9px;
+}
+
+
+
+/* New button style Demo */
+.btstd
+{
+	height: 24px;
+	width: 122px;
+	color: white;
+	font: bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align: center;
+	background: transparent url(bt_blank.gif) no-repeat;
+	border: none;
+}

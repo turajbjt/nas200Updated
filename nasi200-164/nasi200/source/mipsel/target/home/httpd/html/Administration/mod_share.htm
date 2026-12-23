@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+<title>Network Storage System - Shared 
+            Folder Properties</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+function loadAll()
+{
+	var cf=document.mod_share;
+	cf.sharename.value=cf.current_share.value;
+	cf.share_comment.value=cf.cur_share_comm.value;
+	if(cf.finish.value.length){
+		loadparent();
+		self.close();
+	}	
+}
+
+function checkValue()
+{
+	var cf = document.mod_share;
+	var msg = checkBlank(cf.sharename, "Display Name");
+	if(msg.length>0){
+		alert(msg);
+		return false;
+	}
+	return true;
+}
+
+
+function updateShare()
+{
+	var cf=document.mod_share;
+
+	if(!checkValue())
+		return ;
+	cf.flag.value="yes";	
+	cf.todo.value="update_share";
+	cf.do_modify.disabled=true;
+	cf.do_close.disabled=true;	
+	cf.submit();
+}
+
+function loadparent()
+{
+	if(parent.opener && parent.opener.location)
+		parent.opener.location.href='file_sharing.cgi?next_file=share.htm';
+}
+
+//end script  -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+
+<body onLoad="showMsg();loadAll()">
+<form name="mod_share" method="post" action="file_sharing.cgi">
+<div align="center">
+    <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="425">
+      <tr>
+        <td  background="../user_blank_top.jpg" height="56" align="center"> 
+          <div align="center"><b><font face="Arial" size="3" color="white">Shared 
+            Folder Properties</font></b></div></td>
+  </tr>
+  <tr>
+    <td width="100%">
+    <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%">
+            <tr> 
+              <td>&nbsp; <table width="400" border=0 cellpadding=2 cellspacing=0>
+                  <tr> 
+                    <td align="right" nowrap>Location:</td>
+                    <td><input name="share_location" type="text" id="share_location" value="@share_location#"  size="32" maxlength="255" disabled></td>
+                  </tr>
+                  <tr> 
+                    <td width="89" align="right" nowrap>Display Name: </td>
+                    <td>
+<input type="text" name="sharename"  onBlur="this.value=ignoreSpaces(this.value);" size="20" maxlength="20">
+                      (Has to be unique.)</td>
+                  </tr>
+                  <tr> 
+                    <td align="right">Description:</td>
+                    <td><input type="text" name="share_comment"  size="32" maxlength="48"></td>
+                  </tr>
+                </table></td>
+              <td width="0%" rowspan="2">&nbsp;</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+            </tr>
+            <tr>
+              <td>&nbsp;</td>
+            </tr>						
+            <tr>
+              <td>&nbsp;</td>
+            </tr>
+            <tr>
+              <td><p>&nbsp;</p>
+                <p>&nbsp;</p></td>
+            </tr>
+          </table>
+    </td>
+  </tr>
+  <tr>
+  
+        <td width="425" background="../bottom.jpg" height="58" align="center"> 
+          <input name="do_modify" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="updateShare()" value="Save">
+&nbsp; 
+<input name="do_close" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="self.close()" value="Cancel">
+        </td>
+</tr>
+</table>
+</div>
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="full" value="@full#">
+<input type="Hidden" name="flag" value="">
+<input type="Hidden" name="next_file" value="mod_share.htm">
+<input type="Hidden" name="this_file" value="mod_share.htm">
+<input type="Hidden" name="todo" value="update">
+<input type="Hidden" name="current_share" value="@current_share#">
+<input type="Hidden" name="cur_share_comm" value="@cur_share_comm#">
+<input type="Hidden" name="h_where" value="@h_where#">
+<input type="Hidden" name="h_driver" value="@h_driver#">
+<input type="Hidden" name="finish" value="@finish#">
+</form>
+</body>
+
+</html>

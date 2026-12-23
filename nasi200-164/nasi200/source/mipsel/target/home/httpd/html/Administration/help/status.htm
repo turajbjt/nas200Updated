@@ -1,0 +1,109 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN"><HTML>
+<HEAD>
+<TITLE>Help - Status</TITLE>
+<STYLE TYPE="text/css" TITLE="small"> 
+BODY {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+TABLE, TD {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif; }
+p.h {color:black; font:normal bold 11pt /80% Arial,Helvetica,sans-serif;}
+b {color:black; font:normal bold 9pt Arial,Helvetica,sans-serif;}
+big {color: black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+</STYLE>
+</HEAD>
+
+<BODY onLoad="self.focus()">
+<table width="100%">
+<tr>
+<td valign="bottom"> 
+<p class="h">Help - Status</p></td>
+<td align="right" valign="bottom"><a href="http://www.linksys.com/support" target="ts_win">Tech Support</a></td>
+</tr>
+</table>
+<hr size=2>
+<b>Data</b>
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top">Disk Status</td>
+    <td> <p>Internal Disks</p>
+      <ul>
+        <li>Volume Mode - Display current disk setting mode. 
+        <li>Volume Status- Display status of the volume. 
+      </ul>
+      <ul>
+        <li>Free Space - The available amount of disk space in the volume. 
+        <li>Total Space - Total amount of disk space in the volume.</li>
+      </ul>
+     
+	  <ul>
+        <li>Disk - Indicate it is Disk 1 or Disk 2. 
+        <li>Model - Show out the HDD model number that installed on Disk 1 slot 
+          or Disk 2 slot. If the disk slot is not install HDD, this field will 
+          keep empty. 
+        <li>Status - Show out what disk mode setting is. 
+      </ul>
+      <p>External Disks</p>
+      <ul>
+        <li>Total Size - Total amount of disk space in the disk. 
+        <li>Free Space - The amount of disk space still available to users.
+      </ul>
+      <ul>
+        <li>Model - Model name of the USB devices. 
+        <li>Format - File system used by the USB devices, it can be FAT16, FAT32 
+          or NTFS. 
+        <li>Total Size - Total amount of disk space in every partitoin.
+        <li>Free Space - The amount of disk space still available to users in 
+          every partition.
+</ul>
+      </td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">System Status</td>
+    <td> <ul>
+        <li>Server Name - The current name. This name will be shown in "Network 
+          Neighborhood" or "My Network Places". 
+        <li>Firmware Version - This displays the version number of the Network 
+          Storage System's current firmware. 
+        <li>Hardware Address - MAC Address of the Network Storage System. 
+        <li>IP Address - IP Address currently used by the Network Storage System. 
+        <li>Date - Current data of the Network Storage System. 
+        <li>Time - Current time of the Network Storage System. 
+        <li>Current Status - Indicates the current status of the Server. This 
+          will usually state &quot;Ready&quot;. <br>
+          If the Server is not ready, the message will say why the Server is not 
+          ready (e.g. Scandisk in Progress) </ul></td>
+  </tr>
+</table>
+
+<p>
+<p><b>Buttons</b>
+
+<table border=1 cellspacing=0 cellpadding=2 width="100%">
+  <tr> 
+    <td valign="top">Add Disk 1 to LVM</td>
+    <td>It is only visible when LVM works on Disk 2 and then Disk 1 is installed. 
+      Click it to add Disk 1 into LVM.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Add Disk 2 to LVM</td>
+    <td>It is only visible when LVM works on Disk 1 and then Disk 2 is installed. 
+      Click it to add Disk 2 into LVM.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Reset Mode</td>
+    <td>It is only visible when some disks are removed or changed so that Volume 
+      cannot work but enough disks exist for the current Volume Mode. Click it 
+      to reconstruct the Volume with existing disks.</td>
+  </tr>
+  <tr> 
+    <td valign="top">Refresh</td>
+    <td>Click this to update the data shown on screen. </td>
+  </tr>
+  <tr> 
+    <td valign="top" width="100">View Log</td>
+    <td>Click this button to view the log file in separate window. The log file 
+      is a record of activity on the Network Storage System, which can help in 
+      management and troubleshooting. </td>
+  </tr>
+</table>
+</BODY>
+</html>
+

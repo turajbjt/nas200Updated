@@ -1,0 +1,12 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=/work/Linksys_SMB/source/devmapper-1.02.07/../library/lib
+includedir=/work/Linksys_SMB/source/devmapper-1.02.07/../library/include
+
+Name: devmapper-event
+Description: device-mapper event library
+Version: "1.02.07 (2006-05-11)"
+Requires: devmapper
+Cflags: -I${includedir}
+Libs: -L${libdir} -ldevmapper-event
+Libs.private: -lpthread -ldl

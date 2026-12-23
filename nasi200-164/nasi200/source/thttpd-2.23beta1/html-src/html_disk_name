@@ -1,0 +1,3 @@
+#define DISK1_PUB_NAME      "DISK (Public Data)"
+#define DISK2_PUB_NAME      "FLASH/USB HDD"
+

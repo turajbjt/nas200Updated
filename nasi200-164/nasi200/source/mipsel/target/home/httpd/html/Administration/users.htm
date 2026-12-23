@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var new_user_win  = "width=540,height=380,scrollbars,menubar,resizable,status,dependent=yes";
+var mod_user_win  = "width=540,height=380,scrollbars,menubar,resizable,status,dependent=yes";
+var subWin = null;
+
+function new_user()
+{
+	var cf=document.users;
+	
+	subWin=window.open('file_sharing.cgi?next_file=new_user.htm', 'new_user_win',new_user_win);
+}
+
+
+function modify_user()
+{
+	var cf=document.users;
+	var index=cf.user_select.selectedIndex;
+
+	if(index<0||index>(cf.user_select.options.length-1)){
+		alert(noUser_msg);
+		return ;
+	}
+	
+	subWin=window.open('file_sharing.cgi?next_file=mod_user.htm&current_user='+escape(cf.user_select.options[index].text), 'mod_user_win',mod_user_win);
+}
+
+function shutSubWin()
+{
+	if ( ((subWin != null) && (subWin.close)) ||
+		((subWin != null) && (subWin.closed==false)) )
+		subWin.close();
+}
+
+var del_user_folder_msg="Do you want to delete the personal folder created for the user? All content in that folder will be deleted.";
+var del_user_msg="Deleting User: ";
+
+function delete_user()
+{
+	var cf=document.users;
+	var index=cf.user_select.selectedIndex;
+	if(index<0||index>(cf.user_select.options.length-1)){
+		alert(noUser_msg);
+		return ;
+	}
+	cf.current_user.value = cf.user_select.options[index].text;
+	if(!confirm(del_user_msg+cf.current_user.value + delshare_msg1))
+		return; 	
+	if(confirm(del_user_folder_msg)){
+		cf.todo.value = "delete_user_share";
+		cf.do_delete.disabled=true;
+		cf.do_modify.disabled=true;
+		cf.do_create.disabled=true;
+		cf.submit();
+	}
+	else{
+		cf.todo.value = "delete_user_only";
+		cf.do_delete.disabled=true;
+		cf.do_modify.disabled=true;
+		cf.do_create.disabled=true;		
+		cf.submit();
+	}
+}
+function saveAll()
+{
+	var cf=document.users;
+	var index=cf.user_select.selectedIndex;
+	var i=0,right=0,sh_name;
+	
+	if(index<0||index>(cf.user_select.options.length-1)){
+		alert(noUser_msg);
+		return ;
+	}
+	cf.todo.value = "shares_to_user";
+	cf.current_user.value = cf.user_select.options[index].text;
+	cf.do_delete.disabled=true;
+	cf.do_modify.disabled=true;
+	cf.do_create.disabled=true;	
+	cf.submit();
+}
+
+function loadAll()
+{
+	var cf = document.users;
+	var index = 0;
+
+	if(cf.current_user.value.length>0)	{
+		index = getSelIndex(cf.user_select, cf.current_user.value);		
+	}
+	if(index<0){
+		cf.user_select.selectedIndex=0;	
+		index=0;
+	}	
+	else
+		cf.user_select.selectedIndex=index;	
+	cf.current_user.value=cf.user_select.options[index].text;
+}
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+<title>Users Settings</title>
+</head>
+<body onLoad="loadAll(); showMsg();"  LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0" onUnload="shutSubWin();"> 
+<FORM name="users" method="post" action="file_sharing.cgi" onSubmit="if(this.flag.value=='') return false;">
+<div align="left">
+    <table width="590" border="0" cellpadding="0" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+      <tr> 
+        <td width="10"  height="36">&nbsp;</td>
+        <td width="580" class="note" colspan="2">Use this screen to manage users.</td>
+      </tr>
+      <tr> 
+        <td  height="36">&nbsp;</td>
+        <td class="subject" colspan="2">User List</td>
+      </tr>
+      <tr> 
+        <td width="10" height="140">&nbsp; </td>
+        <td valign="top" colspan="2"> <br> <table class="std" border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="80%">
+            <tr> 
+<td width="50%">
+<select name="user_select" style="width:160pt" size="10">
+@user_list#
+</select>
+    </td>
+              <td width="40%" align="center"> <div align="left"> 
+                  <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="do_create" value="New" onClick="new_user()">
+                </div>
+                <p align="left"> 
+                  <input name="do_modify" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="modify_user()" value="Edit">
+                <p align="left"> 
+                  <input name="do_delete" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="delete_user()" value="Delete">
+              </td>
+            </tr>
+          </table>
+</td>
+      </tr>
+    </table>
+</div>
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="this_file" value="users.htm">
+<input type="Hidden" name="next_file" value="user.htm">
+<input type="Hidden" name="current_user" value="@current_user#">
+</form>
+
+</body>
+
+</html>

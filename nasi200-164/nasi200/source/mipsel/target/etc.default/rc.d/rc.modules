@@ -1,0 +1,6 @@
+#!/bin/sh
+insmod /lib/pbuttons.ko
+insmod /lib/nls_cp932.ko
+insmod /lib/nls_cp949.ko
+insmod /lib/nls_cp950.ko
+

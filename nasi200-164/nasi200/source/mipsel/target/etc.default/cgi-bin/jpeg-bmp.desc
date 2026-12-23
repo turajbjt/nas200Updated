@@ -1,0 +1,11 @@
+# rescale jpeg images
+#(c) 2006 by TwonkyVision
+exec: cgi-jpegscale
+# parameters
+from=image/jpeg
+to=image/bmp
+source=$source
+cache=$cache
+targetwidth=$width
+targetheight=$height
+

@@ -1,0 +1,70 @@
+src/genlib/util/libupnp_la-upnp_timeout.lo \
+  src/genlib/util/libupnp_la-upnp_timeout.o:  \
+ src/genlib/util/upnp_timeout.c src/inc/config.h ../autoconfig.h \
+  src/inc/upnp_timeout.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdlib.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/features.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/cdefs.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gnu/stubs.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stddef.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/types.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/types.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wordsize.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/typesizes.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/time.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/endian.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/endian.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/select.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/select.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sigset.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/time.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/sysmacros.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/pthreadtypes.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sched.h \
+  /home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/alloca.h
+
+src/inc/config.h:
+
+../autoconfig.h:
+
+src/inc/upnp_timeout.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/stdlib.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/features.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/cdefs.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/gnu/stubs.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/lib/gcc-lib/i386-linux/3.3.4/include/stddef.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/types.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/types.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/wordsize.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/typesizes.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/time.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/endian.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/endian.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/select.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/select.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sigset.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/time.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/sys/sysmacros.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/pthreadtypes.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/bits/sched.h:
+
+/home/shearer/hdb2/GPL/NAS200_V34R62_GPL-/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/sys-include/alloca.h:

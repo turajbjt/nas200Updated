@@ -1,0 +1,1845 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var dlArray = [0, 0, 0, 1, 1, 0, 1, 1, 1, 0,  
+			   0, 1, 0, 1, 0, 1, 1, 1, 0, 1,
+			   1, 0, 1, 1, 1, 1, 1, 1, 1, 1,
+			   0, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+			   1, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+			   0, 0, 1, 1, 0, 0, 1, 0, 1, 1,
+			   0, 1, 0];
+var new_url="@ds_ipaddress#:@port_num#/Administration/system_fs.htm";
+
+function loadNewUI()
+{
+	parent.location.href="http://"+new_url;
+}
+
+function removeFirstLastSpace(str)
+{
+        return str.replace(/(^\s*)|(\s*$)/g, "");
+}			   
+function setDLS() 
+{
+ 	var cf = document.forms[0];
+	var index = cf.timezone.selectedIndex;
+	
+	if (index > -1)
+	{
+		if (dlArray[index] == 0 )
+		{
+			cf.ds_en.disabled = true;
+			cf.ds_en.checked = false;
+		}
+		else cf.ds_en.disabled = false;
+	}
+}
+
+function maxday_for_month(month_num, year_str)
+{
+	var year_int;
+	var maxday;
+	
+	if (isNaN(parseInt(year_str)))
+	{
+		alert("Invalid number in year.");
+		return 30;
+	}
+	else
+		year_int = parseInt(year_str);
+	var leap_year = ( Math.ceil(year_int/4.0) == Math.floor(year_int/4.0));
+
+	if ((month_num == 2) && (leap_year))
+			maxday = 29;
+	else if (month_num == 2)
+			maxday = 28;
+	else if ((month_num == 9)
+				 ||(month_num == 4)
+				 ||(month_num == 6)
+				 ||(month_num == 11))
+			maxday = 30;
+	else
+			maxday = 31;
+	return maxday;
+}
+
+function validMailAddress(str)
+{
+        return /^\w+((-\w+)|(\.\w+))*\@[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z0-9]+$/.test(str);
+}
+
+function validDomain(str)
+{
+        return /[A-Za-z0-9]+((\.|-)[A-Za-z0-9]+)*\.[A-Za-z0-9]+$/.test(str);
+}
+
+function validTZOKey(str)
+{
+        return /[A-Za-z0-9]+([A-Za-z0-9]+)*[A-Za-z0-9]+$/.test(str);
+}
+
+function checkDDNSConf()
+{
+	var cf = document.system;
+
+	if (cf.ddns_en.checked)
+	{
+		if(cf.tzo_mail.value.length<=0){
+			alert("Please specify the E-Mail Address for TZO DDNS.");
+			return false;
+		}
+		
+		if(cf.tzo_key.value.length<=0){
+			alert("Please specify the TZO Key.");
+			return false;
+		}
+		
+		if(cf.tzo_domain.value.length<=0){
+			alert("Please specify the Domain Name for TZO DDNS.");
+			return false;
+		}				
+	}
+	if(cf.tzo_mail.value.length && !validMailAddress(cf.tzo_mail.value)){
+		alert("Bad format of the E-Mail Address for TZO DDNS.");
+		return false;
+	}
+
+	if (cf.email_enable.checked){
+		if(cf.email_1.value.length<=0 && cf.email_2.value.length<=0 && cf.email_3.value.length<=0){
+			alert("If E-Mail is enabled, at least one E-Mail Address must be specified.");
+			return false;
+		}
+	}
+	if(cf.tzo_domain.value.length){
+		if(!validDomain(cf.tzo_domain.value)){
+			alert("Bad format of the Domain Name for TZO DDNS.");
+			return false;
+		}
+	}
+	if(cf.tzo_key.value.length){
+		if(!validTZOKey(cf.tzo_key.value)){
+			alert("TZO Key includes illegal characters.");
+			return false;
+		}
+	}	
+	return true;
+
+}
+
+function checkMail()
+{
+	var address_msg_a = "\nInvalid E-Mail address ";
+	var address_msg_b = "\nAddress must be in the form name@server" +
+	"\nNon-standard address formats are not supported.";
+	var mask_str = "@."   // must include
+	var invalid_address_str = "\\/\"[]<>:;,|=+*?'`";   // not allowed
+	var invalid_subject_str = "\\/\"[].<>:;,|=+*?'`";
+	var cf = document.system;
+	var error_msg;
+
+	if(cf.email_1.value.length && !validMailAddress(cf.email_1.value)){
+		alert("Bad format of the E-Mail Address (1).");
+		return false;
+	}	
+	if(cf.email_2.value.length && !validMailAddress(cf.email_2.value)){
+		alert("Bad format of the E-Mail Address (2).");
+		return false;
+	}
+	if(cf.email_3.value.length && !validMailAddress(cf.email_3.value)){
+		alert("Bad format of the E-Mail Address (3).");
+		return false;
+	}	
+	if(cf.email_1.value.length && cf.email_2.value.length && cf.email_1.value == cf.email_2.value){
+		alert("E-Mail Address (1) is same as E-Mail Address (2), it is disallowed.");
+		return false;	
+	}
+	if(cf.email_1.value.length && cf.email_3.value.length && cf.email_1.value == cf.email_3.value){
+		alert("E-Mail Address (1) is same as E-Mail Address (3), it is disallowed.");
+		return false;	
+	}	
+	if(cf.email_2.value.length && cf.email_3.value.length && cf.email_2.value == cf.email_3.value){
+		alert("E-Mail Address (2) is same as E-Mail Address (3), it is disallowed.");
+		return false;	
+	}		
+	if(cf.email_subject.value.length > 0){
+		if (!checkInvalid(cf.email_subject, "E-Mail Subject", invalid_subject_str))
+			return false;
+	}
+
+	return true;	
+}
+
+function checkValue()
+{
+	var cf = document.system;
+	var error_msg;
+
+	error_msg = checkInt(cf.sys_year, "System Date (Year)", 1998, 2037, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;
+	}
+	error_msg = checkInt(cf.sys_day, "System Date (Day)", 1, maxday_for_month(cf.sys_month.selectedIndex+1,cf.sys_year.value), true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;
+	}
+	error_msg = checkInt(cf.sys_hour, "Time (Hour)", 1, 12, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;
+	}
+	error_msg = checkInt(cf.sys_min, "Time (Minute)", 0, 59, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;	
+	}
+	if (cf.wins_enable.checked)
+	{
+		if(cf.wins_ip1.value.length<=0 || cf.wins_ip2.value.length<=0 || cf.wins_ip3.value.length<=0 || cf.wins_ip4.value.length<=0){
+			alert("If WINS is enabled, the WINS Server must be specified.");
+			return false;
+		}
+	}	
+	if(cf.ntp_en.checked && cf.ntp_server_type[1].checked){
+		error_msg+= checkBlank(cf.ntp_server, "NTP Server");
+	}
+	error_msg+= checkInt(cf.hour,"NTP (Start Hour)",1,12,true);
+	error_msg+= checkInt(cf.minute,"NTP (Start Minute)",0,59,true);	
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;
+	}
+	if(!checkMail())
+		return false;
+	if(!checkDDNSConf())
+		return false;
+	if(cf.speed_limit.value.length==0)
+		cf.speed_limit.value="0";
+	error_msg = checkInt(cf.speed_limit, "Speed Limit", 0, 1000000, false);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return false;	
+	}	
+	var msg=checkBlank(cf.shutdown_hr,"Shutdown (Hour)");
+	if(msg.length==0)
+	{	
+		msg=checkInt(cf.shutdown_hr,"Shutdown (Hour)",0,12,true)
+		if(msg.length>0)
+		{	
+			alert(msg);
+			return false;
+		}
+	}
+	else
+	{
+		alert(msg);
+		return false;
+	}
+	msg=checkBlank(cf.shutdown_min,"Shutdown (Minute)");
+	if(msg.length==0)
+	{	
+		msg=checkInt(cf.shutdown_min,"Shutdown (Minute)",0,59,true)
+		if(msg.length>0)
+		{	
+			alert(msg);
+			return false;
+		}
+	}
+	else
+	{
+		alert(msg);
+		return false;
+	}
+
+	error_msg = checkInt(cf.start_hr, "Start Time (Hour)", 1, 12, true);
+	if (error_msg.length > 0){
+		alert(error_msg);
+		return false;
+	}
+	error_msg = checkInt(cf.start_min, "Start Time (Min)", 0, 59, true);
+	if (error_msg.length > 0){
+		alert(error_msg);
+		return false;
+	}
+	
+	error_msg = checkInt(cf.start_hr, "Stop Time (Hour)", 1, 12, true);
+	if (error_msg.length > 0){
+		alert(error_msg);
+		return false;
+	}
+	error_msg = checkInt(cf.start_min, "Stop Time (Min)", 0, 59, true);
+	if (error_msg.length > 0){
+		alert(error_msg);
+		return false;
+	}
+	if(cf.down_schl.checked && cf.down_day.options.selectedIndex!=0){
+		if(cf.start_ampm.selectedIndex==1 && cf.stop_ampm.selectedIndex==0){
+			alert("End Time of Download Manager schedule must be after Start Time.");
+			return false;
+		}
+		else if(cf.start_ampm.selectedIndex==cf.stop_ampm.selectedIndex){
+			if(parseInt(cf.start_hr.value, 10) > parseInt(cf.stop_hr.value, 10)){
+				alert("End Time of Download Manager schedule must be after Start Time.");
+				return false;
+			}	
+			else if(parseInt(cf.start_hr.value, 10) == parseInt(cf.stop_hr.value, 10)){
+				if(parseInt(cf.start_min.value, 10) >= parseInt(cf.stop_min.value, 10)){
+					alert("End Time of Download Manager schedule must be after Start Time.");
+					return false;		
+				}
+			}	
+		}
+	}
+	error_msg = checkInt(cf.smtp_port, "SMTP Port Number", 1024, 65535, true);
+	if (error_msg.length > 0 && cf.smtp_port.value!="25"){
+		alert("SMTP Port Number must be 25 or between 1024 and 65535.");
+		return false;
+	}			
+	error_msg = checkInt(cf.port_num, "HTTP Port Number", 1024, 65535, true);
+	if (error_msg.length > 0 && cf.port_num.value!="80"){
+		alert("HTTP Port Number must be 80 or between 1024 and 65535.");
+		return false;
+	}	
+	error_msg = checkInt(cf.ftp_port, "FTP Port Number", 1024, 65535, true);
+	if (error_msg.length > 0 && cf.ftp_port.value!="21"){
+		alert("FTP Port Number must be 21 or between 1024 and 65535.");
+		return false;
+	}		
+	if(cf.smtp_port.value == cf.port_num.value){
+		alert("SMTP Port Number cannot be same as HTTP Port Number.");
+		return false;
+	}
+	if(cf.smtp_port.value == cf.ftp_port.value){
+		alert("SMTP Port Number cannot be same as FTP Port Number.");
+		return false;
+	}
+	if(cf.ftp_port.value == cf.port_num.value){
+		alert("FTP Port Number cannot be same as HTTP Port Number.");
+		return false;
+	}			
+	return true
+}
+
+function doAction(no)
+{
+	var cf = document.system;
+
+	if(!confirm("Are you sure?\nClick OK to continue, Cancel to abort."))
+		return;	
+
+	if (no == 1)
+		cf.todo.value = "shutdown_now";
+	if (no == 2)
+		cf.todo.value = "restart_now";
+	cf.sync_now.disabled=true;
+	cf.do_shut.disabled=true;
+	cf.update_ddns.disabled=true;	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=true;
+	parent.document.forms[0].do_reset.disabled=true;		
+	cf.submit();
+}
+
+function saveAll()
+{
+	var cf = document.system;
+	
+	if(!checkValue())
+		return false;
+// Network
+	cf.h_iptype_radio.value=(cf.iptype_radio[0].checked)?"dhcp_client":"fixed_ip";
+	cf.h_dns_type.value=(cf.dns_type[0].checked)?"dns_dhcp":"dns_fix";
+	cf.h_ddns_en.value=(cf.ddns_en.checked)?"yes":"no";
+	cf.h_ddns_up_delay.value=cf.ddns_up_delay.options[cf.ddns_up_delay.selectedIndex].value;
+	cf.h_timezone.value = cf.timezone.selectedIndex;
+	cf.h_ds_en.value=(cf.ds_en.checked)?"1":"0";
+	cf.h_change_time.value = (cf.change_time.checked)?"checked":"unchecked";
+	cf.h_sys_month.value = cf.sys_month.options[cf.sys_month.selectedIndex].text;
+	cf.h_sys_ampm.value = cf.sys_ampm.options[cf.sys_ampm.selectedIndex].text;
+	cf.h_ftp_lang.value = cf.ftp_lang.options[cf.ftp_lang.selectedIndex].value;
+	cf.h_down_lang.value = cf.down_lang.options[cf.down_lang.selectedIndex].value;
+// ntp
+	cf.h_ntp_enable.value=(cf.ntp_en.checked)?"checked":"unchecked";
+	cf.h_ntp_server.value=cf.ntp_server.value;
+	
+	if(cf.ntp_server_type[1].checked)
+		cf.h_ntp_server_type.value="specify";
+	else
+		cf.h_ntp_server_type.value="default";
+	cf.h_ntp_list.value=cf.ntp_list.selectedIndex;	
+	cf.h_interval.value = cf.interval.options[cf.interval.selectedIndex].value;
+	cf.h_hour.value =  cf.hour.value;
+	cf.h_minute.value = cf.minute.value;
+	cf.h_start_ampm.value = cf.start_ampm.options[cf.start_ampm.selectedIndex].text;
+	cf.h_stop_ampm.value = cf.stop_ampm.options[cf.stop_ampm.selectedIndex].text;
+	cf.h_ampm.value = cf.ampm.options[cf.ampm.selectedIndex].text;	
+	cf.h_wins_enable.value=(cf.wins_enable.checked)?"checked":"unchecked";
+	if(cf.email_enable.checked)
+		cf.h_email_enable.value = "checked";
+	else
+		cf.h_email_enable.value = "unchecked";
+	if(cf.shutdown_weekday.selectedIndex < 0)
+		cf.shutdown_weekday.selectedIndex = 0;
+	cf.h_shutdown_weekday.value=cf.shutdown_weekday.selectedIndex;
+	cf.h_shutdown_ampm.value=cf.shutdown_ampm.options[cf.shutdown_ampm.options.selectedIndex].text;
+	cf.h_guest_enable.value=(cf.guest_enable.checked)?"checked":"unchecked";
+	cf.h_down_day.value=cf.down_day.options.selectedIndex;
+	if(cf.guest_enable.checked)
+		cf.h_guest_login.value=(cf.guest_login.checked)?"checked":"unchecked";
+	else
+		cf.h_guest_login.value="unchecked";
+	cf.h_ftp_server.value=(cf.ftp_server.checked)?"checked":"unchecked";
+	if(cf.ftp_server.checked)
+		cf.h_ftp_anon.value=(cf.ftp_anon.checked)?"checked":"unchecked";
+	else
+		cf.h_ftp_anon.value="unchecked";
+	
+	cf.h_down_schl.value=(cf.down_schl.checked)?"checked":"unchecked";
+	cf.h_upnp_enable.value=(cf.upnp_enable.checked)?"checked":"unchecked";
+	cf.h_down_enable.value=(cf.down_enable.checked)?"checked":"unchecked";
+	cf.h_run_task.value = cf.run_task.selectedIndex  + 1;		
+	cf.todo.value="save";
+	cf.sync_now.disabled=true;
+	cf.do_shut.disabled=true;
+	cf.update_ddns.disabled=true;	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=true;
+	parent.document.forms[0].do_reset.disabled=true;
+
+	return true;
+}
+
+function loadAll()
+{
+	var cf = document.system;
+	var index=0, port;
+
+// Network
+	cf.iptype_radio[getRadioIndex(cf.iptype_radio,cf.h_iptype_radio.value)].checked=true;
+	if(cf.iptype_radio[0].checked)
+		setDisableN(1);
+	else
+		setDisableN(0);
+	if(cf.h_dns_type.value=="dns_dhcp"){
+		cf.dns_type[0].checked=true;
+		setDisableDNS(1);
+	}
+	else{
+		cf.dns_type[1].checked=true;
+		setDisableDNS(0);
+	}	
+	cf.ddns_en.checked=(cf.h_ddns_en.value=="yes")?true:false;
+	
+	index = getSelValIndex(cf.ddns_up_delay, cf.h_ddns_up_delay.value);
+	if(index<0)
+		index=0;
+	cf.ddns_up_delay.selectedIndex = index;
+	if(cf.h_timezone.value.length > 0)
+		cf.timezone.selectedIndex = cf.h_timezone.value;	
+	else
+		cf.timezone.selectedIndex = 4;		
+	cf.sys_month.selectedIndex = getSelIndex(cf.sys_month, cf.h_sys_month.value);		
+	cf.sys_ampm.selectedIndex = getSelIndex(cf.sys_ampm, cf.h_sys_ampm.value);
+			
+	cf.ftp_lang.selectedIndex = getSelValIndex(cf.ftp_lang, cf.h_ftp_lang.value);
+	cf.down_lang.selectedIndex = getSelValIndex(cf.down_lang, cf.h_down_lang.value);
+	cf.ds_en.checked=(cf.h_ds_en.value=="1");
+	cf.ntp_en.checked=(cf.h_ntp_enable.value=="checked");
+	cf.ntp_server.value=cf.h_ntp_server.value;
+	index=getRadioIndex(cf.ntp_server_type,cf.h_ntp_server_type.value);
+	if(index<0)
+		index=0;
+	
+	cf.ntp_list.selectedIndex=cf.h_ntp_list.value;	
+	cf.ntp_server_type[index].checked=true;
+	cf.hour.value=cf.h_hour.value;
+	cf.minute.value=cf.h_minute.value;
+	cf.ampm.selectedIndex = getSelIndex(cf.ampm, cf.h_ampm.value);
+	if(cf.h_interval.value == '2')
+		cf.interval.selectedIndex = 1;
+	else if(cf.h_interval.value == '4')
+		cf.interval.selectedIndex = 2;
+	else if(cf.h_interval.value == '8')
+		cf.interval.selectedIndex = 3;
+	else if(cf.h_interval.value == '12')
+		cf.interval.selectedIndex = 4;
+	else if(cf.h_interval.value == '1')
+		cf.interval.selectedIndex = 0;
+	else
+		cf.interval.selectedIndex = 5;
+	cf.shutdown_weekday.selectedIndex=getSelIndex(cf.shutdown_weekday,cf.h_shutdown_weekday.value);
+	cf.shutdown_ampm.selectedIndex=getSelIndex(cf.shutdown_ampm,cf.h_shutdown_ampm.value);
+	cf.email_enable.checked = (cf.h_email_enable.value == "checked");
+	cf.wins_enable.checked=(cf.h_wins_enable.value=="checked");
+	cf.guest_enable.checked=(cf.h_guest_enable.value=="checked");
+	cf.guest_login.checked=(cf.h_guest_login.value=="checked");
+	cf.ftp_server.checked=(cf.h_ftp_server.value=="checked");
+	cf.ftp_anon.checked=(cf.h_ftp_anon.value=="checked");	
+	cf.upnp_enable.checked=(cf.h_upnp_enable.value=="checked");
+	cf.down_schl.checked=(cf.h_down_schl.value=="checked");
+		
+	if(cf.guest_enable.checked==false)	
+		cf.guest_login.disabled=true;
+	cf.down_enable.checked=(cf.h_down_enable.value=="checked");
+	if(cf.h_run_task.value - '1'>=0)
+		cf.run_task.selectedIndex = cf.h_run_task.value - '1';
+	else
+		cf.run_task.selectedIndex = 3;
+	index=0;
+	index = getSelIndex(cf.start_ampm, cf.h_start_ampm.value);
+	if(index < 0)
+		cf.start_ampm.selectedIndex = 0;
+	else
+		cf.start_ampm.selectedIndex = index;
+
+	index=0;
+	index = getSelIndex(cf.stop_ampm, cf.h_stop_ampm.value);
+	if(index < 0)
+		cf.stop_ampm.selectedIndex = 0;
+	else
+		cf.stop_ampm.selectedIndex = index;		
+	cf.down_day.options.selectedIndex=cf.h_down_day.value;
+	setDLS();
+	parent.document.forms[0].do_save.disabled=false;
+	parent.document.forms[0].do_cancel.disabled=false;
+	parent.document.forms[0].do_reset.disabled=false;
+	
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';
+	
+	parent.document.forms[0].do_cancel.style.color='white';
+	parent.document.forms[0].do_cancel.style.background='url(../button/bt_blank90.gif)';	
+	
+	parent.document.forms[0].do_reset.style.color='white';
+	parent.document.forms[0].do_reset.style.background='url(../button/bt_blank160.gif)';	
+	disMail();
+	checkDDNS();
+	disNTP();
+	checkWINS();
+	if(cf.ntp_status.value.length)
+		location.href="#6";
+	else if(cf.tzo_status.value.length && cf.do_ddns_sync.value=="yes")
+		location.href="#5";
+	if(document.location.port=="")
+		port="80";
+	else
+		port=document.location.port;
+	if(port!=cf.port_num.value){
+		alert("HTTP Port Number of this server has been changed, the web page \nwill reloaded in 10 seconds.");
+		setTimeout("loadNewUI()", 10000);
+	}
+}
+
+function resetText()
+{
+	var cf = document.system;
+
+// Network	
+	cf.ip_1.value=cf.h_ip_1.value;
+	cf.ip_2.value=cf.h_ip_2.value;
+	cf.ip_3.value=cf.h_ip_3.value;
+	cf.ip_4.value=cf.h_ip_4.value;
+	cf.mask_1.value=cf.h_mask_1.value;
+	cf.mask_2.value=cf.h_mask_2.value;
+	cf.mask_3.value=cf.h_mask_3.value;
+	cf.mask_4.value=cf.h_mask_4.value;
+	cf.gw_1.value=cf.h_gw_1.value;
+	cf.gw_2.value=cf.h_gw_2.value;
+	cf.gw_3.value=cf.h_gw_3.value;
+	cf.gw_4.value=cf.h_gw_4.value;
+	cf.dns1_ip_1.value=cf.h_dns1_ip_1.value;
+	cf.dns1_ip_2.value=cf.h_dns1_ip_2.value;
+	cf.dns1_ip_3.value=cf.h_dns1_ip_3.value;
+	cf.dns1_ip_4.value=cf.h_dns1_ip_4.value;
+	cf.dns2_ip_1.value=cf.h_dns2_ip_1.value;
+	cf.dns2_ip_2.value=cf.h_dns2_ip_2.value;
+	cf.dns2_ip_3.value=cf.h_dns2_ip_3.value;
+	cf.dns2_ip_4.value=cf.h_dns2_ip_4.value;
+	cf.dns3_ip_1.value=cf.h_dns3_ip_1.value;
+	cf.dns3_ip_2.value=cf.h_dns3_ip_2.value;
+	cf.dns3_ip_3.value=cf.h_dns3_ip_3.value;
+	cf.dns3_ip_4.value=cf.h_dns3_ip_4.value;
+	cf.h_iptype_radio.value=cf.h_b_iptype_radio.value;	
+	
+	cf.tzo_mail.value=cf.h_tzo_mail.value;
+	cf.tzo_key.value=cf.h_tzo_key.value;
+	cf.tzo_domain.value=cf.h_tzo_domain.value;
+	cf.server_name.value=cf.h_server_name.value;
+	cf.server_comment.value=cf.h_server_comment.value;
+	cf.workgroup.value=cf.h_workgroup.value;
+	cf.sys_day.value=cf.h_sys_day.value;
+	cf.sys_year.value=cf.h_sys_year.value;
+	cf.sys_hour.value=cf.h_sys_hour.value;
+	cf.sys_min.value=cf.h_sys_min.value;
+	cf.wins_ip1.value=cf.h_wins_ip1.value;
+	cf.wins_ip2.value=cf.h_wins_ip2.value;
+	cf.wins_ip3.value=cf.h_wins_ip3.value;
+	cf.wins_ip4.value=cf.h_wins_ip4.value;
+	cf.email_1.value=cf.h_email_1.value;
+	cf.email_2.value=cf.h_email_2.value;
+	cf.email_3.value=cf.h_email_3.value;
+	cf.from_addr.value=cf.h_from_addr.value;
+	cf.email_subject.value=cf.h_email_subject.value;	
+	cf.port_num.value=cf.h_port_num.value;
+	cf.ftp_port.value=cf.h_ftp_port.value;
+	cf.speed_limit.value=cf.h_speed_limit.value;
+	cf.shutdown_weekday.selectedIndex=getSelIndex(cf.shutdown_weekday,cf.h_shutdown_weekday.value);
+	cf.shutdown_ampm.selectedIndex=getSelIndex(cf.shutdown_ampm,cf.h_shutdown_ampm.value);
+	cf.shutdown_hr.value=cf.h_shutdown_hr.value;
+	cf.shutdown_min.value = cf.h_shutdown_min.value;
+}
+
+function saveIt()
+{
+	var cf= document.system;
+	if(saveAll()){
+		parent.document.forms[0].do_save.disabled=true;
+		parent.document.forms[0].do_reset.disabled=true;
+		cf.submit();
+	}
+}
+
+function updateDDNS()
+{
+	var cf=document.system;
+
+	if(!cf.ddns_en.checked){
+		alert("Please enable TZO DDNS first.");
+		return false;
+	}
+	if(!checkDDNSConf())
+		return false;
+	cf.h_ddns_en.value=(cf.ddns_en.checked)?"yes":"no";
+	cf.h_ddns_up_delay.value=cf.ddns_up_delay.options[cf.ddns_up_delay.selectedIndex].value;
+	cf.sync_now.disabled=true;
+	cf.do_shut.disabled=true;
+	cf.update_ddns.disabled=true;	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=false;	
+	parent.document.forms[0].do_reset.disabled=true;
+	cf.todo.value="update_ddns";
+	cf.submit();
+}
+
+function resetSystem()
+{
+	var cf=document.system;
+
+	if(!confirm('Do you want to reset all system settings to default?\nClick OK to continue, Cancel to abort.'))
+		return;		
+	cf.sync_now.disabled=true;
+	cf.do_shut.disabled=true;
+	cf.update_ddns.disabled=true;	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=false;	
+	parent.document.forms[0].do_reset.disabled=true;
+	cf.todo.value="reset_system";
+	cf.submit();
+}
+
+function do_sync()
+{
+	var cf= document.system;
+	var error_msg="";
+
+	if(cf.ntp_en.checked != true){	
+		alert("NTP is not enabled.");
+		return ;	
+	}
+	if(cf.ntp_en.checked && cf.ntp_server_type[1].checked){
+		error_msg+= checkBlank(cf.ntp_server, "NTP Server");
+	}
+	error_msg+= checkInt(cf.hour,"NTP (Start Hour)",1,12,true);
+	error_msg+= checkInt(cf.minute,"NTP NTP (Start Minute)",0,59,true);	
+	if (error_msg.length > 0){
+		alert(error_msg);
+		return;
+	}	
+	error_msg = checkInt(cf.sys_year, "System Date (Year)", 1998, 2037, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return;
+	}
+	error_msg = checkInt(cf.sys_day, "System Date (Day)", 1, maxday_for_month(cf.sys_month.selectedIndex+1,cf.sys_year.value), true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return;
+	}
+	error_msg = checkInt(cf.sys_hour, "Time (Hour)", 1, 12, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return;
+	}
+	error_msg = checkInt(cf.sys_min, "Time (Minute)", 0, 59, true);
+	if (error_msg.length > 0)
+	{
+		alert(error_msg);
+		return;	
+	}		
+	cf.h_timezone.value = cf.timezone.selectedIndex;
+	cf.h_ds_en.value=(cf.ds_en.checked)?"1":"0";
+	cf.h_change_time.value = (cf.change_time.checked)?"checked":"unchecked";
+	cf.h_sys_month.value = cf.sys_month.options[cf.sys_month.selectedIndex].text;
+	cf.h_sys_ampm.value = cf.sys_ampm.options[cf.sys_ampm.selectedIndex].text;	
+	cf.h_ntp_enable.value=(cf.ntp_en.checked)?"checked":"unchecked";
+	cf.h_ntp_server.value=cf.ntp_server.value;
+	if(cf.ntp_server_type[1].checked)
+		cf.h_ntp_server_type.value="specify";
+	else
+		cf.h_ntp_server_type.value="default";
+	cf.h_ntp_list.value=cf.ntp_list.selectedIndex;		
+	cf.h_interval.value = cf.interval.options[cf.interval.selectedIndex].value;
+	cf.h_hour.value =  cf.hour.value;
+	cf.h_minute.value = cf.minute.value;
+	cf.h_ampm.value = cf.ampm.options[cf.ampm.selectedIndex].text;	
+	cf.todo.value="sync_now";
+	cf.sync_now.disabled=true;
+	cf.do_shut.disabled=true;
+	cf.update_ddns.disabled=true;	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=true;
+	parent.document.forms[0].do_reset.disabled=true;
+	cf.ntp_status.value="Connecting..."
+	cf.submit();
+}
+
+
+function setDisable(dflag)
+{
+	var cf=document.system;
+	cf.ftp_anon.disabled=dflag;
+}
+
+function setDisable_1(dflag)
+{
+	var cf=document.system;
+	cf.guest_login.disabled=dflag;
+}
+
+function no_internet()
+{
+	var cf= document.system;
+	cf.h_iptype_radio.value="dhcp_client";
+}
+
+var sub_win = null; 
+
+function resetNetwork()
+{
+	var cf= document.system;
+	
+	parent.document.forms[0].do_save.disabled=true;
+	parent.document.forms[0].do_cancel.disabled=false;	
+	parent.document.forms[0].do_reset.disabled=true;
+	cf.todo.value="reset_network";
+	cf.submit();
+}
+
+function setDisableDNS(index)
+{
+	var cf= document.system;
+	
+	if(index==1){
+		cf.dns1_ip_1.disabled=true;
+		cf.dns1_ip_2.disabled=true;
+		cf.dns1_ip_3.disabled=true;
+		cf.dns1_ip_4.disabled=true;
+		
+		cf.dns1_ip_1.style.backgroundColor="#DDDDDD";
+		cf.dns1_ip_2.style.backgroundColor="#DDDDDD";	
+		cf.dns1_ip_3.style.backgroundColor="#DDDDDD";
+		cf.dns1_ip_4.style.backgroundColor="#DDDDDD";
+				
+		cf.dns2_ip_1.disabled=true;
+		cf.dns2_ip_2.disabled=true;
+		cf.dns2_ip_3.disabled=true;
+		cf.dns2_ip_4.disabled=true;
+
+		cf.dns2_ip_1.style.backgroundColor="#DDDDDD";
+		cf.dns2_ip_2.style.backgroundColor="#DDDDDD";	
+		cf.dns2_ip_3.style.backgroundColor="#DDDDDD";
+		cf.dns2_ip_4.style.backgroundColor="#DDDDDD";
+		
+		cf.dns3_ip_1.disabled=true;
+		cf.dns3_ip_2.disabled=true;
+		cf.dns3_ip_3.disabled=true;
+		cf.dns3_ip_4.disabled=true;	
+
+		cf.dns3_ip_1.style.backgroundColor="#DDDDDD";
+		cf.dns3_ip_2.style.backgroundColor="#DDDDDD";	
+		cf.dns3_ip_3.style.backgroundColor="#DDDDDD";
+		cf.dns3_ip_4.style.backgroundColor="#DDDDDD";					
+	}
+	else{
+		cf.dns1_ip_1.disabled=false;
+		cf.dns1_ip_2.disabled=false;
+		cf.dns1_ip_3.disabled=false;
+		cf.dns1_ip_4.disabled=false;
+
+		cf.dns1_ip_1.style.backgroundColor="#FFFFFF";
+		cf.dns1_ip_2.style.backgroundColor="#FFFFFF";	
+		cf.dns1_ip_3.style.backgroundColor="#FFFFFF";
+		cf.dns1_ip_4.style.backgroundColor="#FFFFFF";
+				
+		cf.dns2_ip_1.disabled=false;
+		cf.dns2_ip_2.disabled=false;
+		cf.dns2_ip_3.disabled=false;
+		cf.dns2_ip_4.disabled=false;
+
+		cf.dns2_ip_1.style.backgroundColor="#FFFFFF";
+		cf.dns2_ip_2.style.backgroundColor="#FFFFFF";	
+		cf.dns2_ip_3.style.backgroundColor="#FFFFFF";
+		cf.dns2_ip_4.style.backgroundColor="#FFFFFF";
+		
+		cf.dns3_ip_1.disabled=false;
+		cf.dns3_ip_2.disabled=false;
+		cf.dns3_ip_3.disabled=false;
+		cf.dns3_ip_4.disabled=false;
+		
+		cf.dns3_ip_1.style.backgroundColor="#FFFFFF";
+		cf.dns3_ip_2.style.backgroundColor="#FFFFFF";	
+		cf.dns3_ip_3.style.backgroundColor="#FFFFFF";
+		cf.dns3_ip_4.style.backgroundColor="#FFFFFF";		
+	}
+}
+
+
+function setDisableN(index)
+{
+	var cf= document.system;
+	
+	if(index==1){
+		cf.ip_1.disabled=true;
+		cf.ip_2.disabled=true;
+		cf.ip_3.disabled=true;
+		cf.ip_4.disabled=true;
+		cf.ip_1.style.backgroundColor="#DDDDDD";
+		cf.ip_2.style.backgroundColor="#DDDDDD";	
+		cf.ip_3.style.backgroundColor="#DDDDDD";
+		cf.ip_4.style.backgroundColor="#DDDDDD";
+				
+		cf.mask_1.disabled=true;
+		cf.mask_2.disabled=true;
+		cf.mask_3.disabled=true;
+		cf.mask_4.disabled=true;
+		cf.mask_1.style.backgroundColor="#DDDDDD";
+		cf.mask_2.style.backgroundColor="#DDDDDD";	
+		cf.mask_3.style.backgroundColor="#DDDDDD";
+		cf.mask_4.style.backgroundColor="#DDDDDD";
+				
+		cf.gw_1.disabled=true;
+		cf.gw_2.disabled=true;
+		cf.gw_3.disabled=true;
+		cf.gw_4.disabled=true;
+		cf.gw_1.style.backgroundColor="#DDDDDD";
+		cf.gw_2.style.backgroundColor="#DDDDDD";	
+		cf.gw_3.style.backgroundColor="#DDDDDD";
+		cf.gw_4.style.backgroundColor="#DDDDDD";
+				
+		cf.dns_type[0].disabled=false;
+		cf.dns_type[0].checked=true;
+		setDisableDNS(1);		
+	}
+	else{
+		cf.ip_1.disabled=false;
+		cf.ip_2.disabled=false;
+		cf.ip_3.disabled=false;
+		cf.ip_4.disabled=false;
+		cf.ip_1.style.backgroundColor="#FFFFFF";
+		cf.ip_2.style.backgroundColor="#FFFFFF";	
+		cf.ip_3.style.backgroundColor="#FFFFFF";
+		cf.ip_4.style.backgroundColor="#FFFFFF";
+		
+		cf.mask_1.disabled=false;
+		cf.mask_2.disabled=false;
+		cf.mask_3.disabled=false;
+		cf.mask_4.disabled=false;	
+		cf.mask_1.style.backgroundColor="#FFFFFF";
+		cf.mask_2.style.backgroundColor="#FFFFFF";	
+		cf.mask_3.style.backgroundColor="#FFFFFF";
+		cf.mask_4.style.backgroundColor="#FFFFFF";
+				
+		cf.gw_1.disabled=false;
+		cf.gw_2.disabled=false;
+		cf.gw_3.disabled=false;
+		cf.gw_4.disabled=false;
+		cf.gw_1.style.backgroundColor="#FFFFFF";
+		cf.gw_2.style.backgroundColor="#FFFFFF";	
+		cf.gw_3.style.backgroundColor="#FFFFFF";
+		cf.gw_4.style.backgroundColor="#FFFFFF";		
+		cf.dns_type[1].checked=true;
+		cf.dns_type[0].disabled=true;
+		setDisableDNS(0);			
+	}
+}
+function disMail()
+{
+	var cf= document.system;
+	cf.email_1.value=cf.h_email_1.value;
+	cf.email_2.value=cf.h_email_2.value;
+	cf.email_3.value=cf.h_email_3.value;
+	cf.from_addr.value=cf.h_from_addr.value;
+	cf.email_subject.value=cf.h_email_subject.value;	
+	if(!cf.email_enable.checked){
+		cf.email_1.disabled=true;
+		cf.email_2.disabled=true;
+		cf.email_3.disabled=true;
+		cf.from_addr.disabled=true;
+		cf.email_subject.disabled=true;
+		cf.smtp_port.disabled=true;
+		
+		cf.email_1.style.backgroundColor="#DDDDDD";
+		cf.email_2.style.backgroundColor="#DDDDDD";
+		cf.email_3.style.backgroundColor="#DDDDDD";
+		cf.from_addr.style.backgroundColor="#DDDDDD";
+		cf.email_subject.style.backgroundColor="#DDDDDD";
+		cf.smtp_port.style.backgroundColor="#DDDDDD";						
+	}
+	else{
+		cf.email_1.disabled=false;
+		cf.email_2.disabled=false;
+		cf.email_3.disabled=false;
+		cf.from_addr.disabled=false;
+		cf.email_subject.disabled=false;
+		cf.smtp_port.disabled=false;
+		
+		cf.email_1.style.backgroundColor="#FFFFFF";
+		cf.email_2.style.backgroundColor="#FFFFFF";
+		cf.email_3.style.backgroundColor="#FFFFFF";
+		cf.from_addr.style.backgroundColor="#FFFFFF";
+		cf.email_subject.style.backgroundColor="#FFFFFF";
+		cf.smtp_port.style.backgroundColor="#FFFFFF";
+	}
+}
+
+
+function disNTP()
+{
+	var cf= document.system;
+
+	if(!cf.ntp_en.checked){
+		cf.ntp_server_type[0].disabled=true;
+		cf.ntp_server_type[1].disabled=true;
+		cf.ntp_list.disabled=true;
+		cf.ntp_server.disabled=true;
+		cf.ntp_status.disabled=true;
+		cf.interval.disabled=true;
+		cf.hour.disabled=true;
+		cf.minute.disabled=true;
+		cf.sync_now.disabled=true;
+		cf.ntp_server.style.backgroundColor="#DDDDDD";
+		cf.ntp_status.style.backgroundColor="#DDDDDD";		
+	}
+	else{
+		cf.ntp_server_type[0].disabled=false;
+		cf.ntp_server_type[1].disabled=false;
+		cf.ntp_list.disabled=false;
+		cf.ntp_server.disabled=false;
+		cf.ntp_status.disabled=false;
+		cf.interval.disabled=false;
+		cf.hour.disabled=false;
+		cf.minute.disabled=false;	
+		cf.sync_now.disabled=false;
+		cf.ntp_server.style.backgroundColor="#FFFFFF";
+		cf.ntp_status.style.backgroundColor="#FFFFFF";
+	}
+	disNTPServer();
+}
+
+function checkWINS()
+{
+	var cf= document.system;	
+	
+	if(cf.wins_enable.checked){
+		cf.wins_ip1.disabled=false;
+		cf.wins_ip2.disabled=false;
+		cf.wins_ip3.disabled=false;
+		cf.wins_ip4.disabled=false;
+		cf.wins_ip1.style.backgroundColor="#FFFFFF";
+		cf.wins_ip2.style.backgroundColor="#FFFFFF";
+		cf.wins_ip3.style.backgroundColor="#FFFFFF";
+		cf.wins_ip4.style.backgroundColor="#FFFFFF";		
+	}
+	else{
+		cf.wins_ip1.disabled=true;
+		cf.wins_ip2.disabled=true;
+		cf.wins_ip3.disabled=true;
+		cf.wins_ip4.disabled=true;
+		cf.wins_ip1.style.backgroundColor="#DDDDDD";
+		cf.wins_ip2.style.backgroundColor="#DDDDDD";
+		cf.wins_ip3.style.backgroundColor="#DDDDDD";
+		cf.wins_ip4.style.backgroundColor="#DDDDDD";			
+	}
+}
+
+function disNTPServer()
+{
+	var cf= document.system;	
+	
+	if(cf.ntp_server_type[0].checked){
+		cf.ntp_list.disabled=false;
+		cf.ntp_server.disabled=true;
+		cf.ntp_server.style.backgroundColor="#DDDDDD";
+	}
+	else{
+		cf.ntp_list.disabled=true;
+		cf.ntp_server.disabled=false;
+		cf.ntp_server.style.backgroundColor="#FFFFFF";	
+	}
+}
+
+function checkDDNS()
+{
+	var cf= document.system;
+	
+	if(!cf.ddns_en.checked){
+		cf.tzo_mail.disabled=true;
+		cf.tzo_key.disabled=true;
+		cf.tzo_domain.disabled=true;	
+		cf.ddns_up_delay.disabled=true;
+		cf.update_ddns.disabled=true;
+		
+		cf.tzo_mail.style.backgroundColor="#DDDDDD";
+		cf.tzo_key.style.backgroundColor="#DDDDDD";	
+		cf.tzo_domain.style.backgroundColor="#DDDDDD";
+		cf.ddns_up_delay.style.backgroundColor="#DDDDDD";
+		cf.tzo_status.style.backgroundColor="#DDDDDD";				
+	}
+	else{
+		cf.tzo_mail.disabled=false;
+		cf.tzo_key.disabled=false;
+		cf.tzo_domain.disabled=false;	
+		cf.ddns_up_delay.disabled=false;
+		cf.update_ddns.disabled=false;	
+		cf.tzo_mail.style.backgroundColor="#FFFFFF";
+		cf.tzo_key.style.backgroundColor="#FFFFFF";	
+		cf.tzo_domain.style.backgroundColor="#FFFFFF";
+		cf.ddns_up_delay.style.backgroundColor="#FFFFFF";
+		cf.tzo_status.style.backgroundColor="#FFFFFF";		
+	}
+}
+
+function disButton()
+{
+	var cf= document.system;
+	cf.download.disabled=true;
+	cf.restore.disabled=true;
+}
+/* Config Nackup */
+
+
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+<title>System Settings</title>
+
+</head>
+
+<body onLoad="showMsg();loadAll();" LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0" >
+<FORM name="system" method="post" action="setup.cgi">
+<div align="left">
+    <table border="0" cellpadding="0" cellspacing="0" height="500">
+      <tr> 
+        <td height="100%" valign="top"> 
+          <!-- menu table -->
+          <!-- spacer cell -->
+          <!-- data table  604px wide -->
+          <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+            <tr> 
+              <td width="10"></td>
+              <td class="note" height="36" colspan="4">This screen contains some 
+                basic information about your Network Storage System. After initial 
+                configuration, no changes should be required.</td>
+            </tr>
+            <tr> 
+              <td></td>
+              <td class="subject" height="36" colspan="4"><a name="top"></a> <p>Index</p>
+                <ul>
+                  <li><A href="#1">Identification</A> 
+                  <li><A href="#2">IP Address</A> 
+                  <li><A href="#3">DNS Server</A> 
+                  <li><A href="#4">WINS</A> 
+                  <li><A href="#5">DDNS</A> 
+                  <li><A href="#6">Date & Time</A> 
+                  <li><A href="#7">E-Mail Alert</A> 
+                  <li><A href="#8">Scheduled Shutdown</A> 
+                  <li><A href="#9">Download Manager</A> 
+                  <li><A href="#10">UPnP</A> 
+                  <li><A href="#11">Options</A> 
+				  <br>
+                  
+                </ul></td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td width="560" height="36" colspan="2" class="subject"><a name="1"></a>Identification</td>
+              <td height="36" colspan="2" nowrap class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" border="0" cellpadding="2" cellspacing="0">
+                  <tr> 
+                    <TD nowrap width="80">Server Name:</TD>
+                    <TD><INPUT name="server_name" value="@server_name#" size="14" maxlength="14"></TD>
+                  </tr>
+                  <tr> 
+                    <TD width="80">Comment:</TD>
+                    <TD><INPUT name="server_comment" value="@server_comment#" size="33" maxlength="48"></TD>
+                  </tr>
+                  <tr> 
+                    <td>Workgroup:</td>
+                    <td><input type="text" name="workgroup" value="@workgroup#" size=15 maxlength=15></td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" colspan="2" class="subject"><a name="2"></a>IP Address</td>
+              <td height="36" colspan="2" nowrap class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" width="400" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+                  <tr> 
+                    <td width="20" valign="top"><input type="radio" name="iptype_radio" value="dhcp_client" onClick="setDisableN(1);"></td>
+                    <td colspan="2" valign="top"> Obtain IP Address Automatically 
+                      (DHCP Client)</td>
+                  </tr>
+                  <tr> 
+                    <td rowspan="4" valign="top"><input type="radio" name="iptype_radio" value="fixed_ip" onClick="setDisableN(0);"></td>
+                    <td nowrap colspan="2" valign="top"> Fixed IP Address</td>
+                  </tr>
+                  <tr> 
+                    <td width="110" nowrap>IP Address:</td>
+                    <td width="290" nowrap> <input type="text" class="num" name="ip_1" size=3 maxlength=3 value="@ip_1#">
+                      . 
+                      <input type="text" class="num" name="ip_2" size=3 maxlength=3 value="@ip_2#">
+                      . 
+                      <input type="text" class="num" name="ip_3" size=3 maxlength=3 value="@ip_3#">
+                      . 
+                      <input type="text" class="num" name="ip_4" size=3 maxlength=3 value="@ip_4#"> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>Network Mask:</td>
+                    <td nowrap><input type="text" class="num" name="mask_1" value="@mask_1#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="mask_2" value="@mask_2#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="mask_3" value="@mask_3#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="mask_4" value="@mask_4#" size=3 maxlength=3></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>Gateway:</td>
+                    <td nowrap><input type="text" class="num" name="gw_1" value="@gw_1#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="gw_2" value="@gw_2#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="gw_3" value="@gw_3#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="gw_4" value="@gw_4#" size=3 maxlength=3></td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" colspan="2" class="subject"><a name="3"></a>DNS 
+                Server</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" width="400" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+                  <tr> 
+                    <td width="20" valign="top"><input type="radio" name="dns_type" value="dns_dhcp"  onClick="setDisableDNS(1)"></td>
+                    <td colspan="2" valign="top"> Obtain DNS Server Addresses 
+                      from DHCP Server</td>
+                  </tr>
+                  <tr> 
+                    <td rowspan="4" valign="top"><input type="radio" name="dns_type" value="dns_fix"  onClick="setDisableDNS(0)"></td>
+                    <td nowrap colspan="2" valign="top"> Use Fixed DNS Server 
+                      Addresses </td>
+                  </tr>
+                  <tr> 
+                    <td width="110" nowrap>Primary:</td>
+                    <td width="290" nowrap> <input type="text" class="num" name="dns1_ip_1" value="@dns1_ip_1#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns1_ip_2" value="@dns1_ip_2#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns1_ip_3" value="@dns1_ip_3#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns1_ip_4" value="@dns1_ip_4#" size=3 maxlength=3> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>Backup 1:</td>
+                    <td nowrap><input type="text" class="num" name="dns2_ip_1" value="@dns2_ip_1#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns2_ip_2" value="@dns2_ip_2#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns2_ip_3" value="@dns2_ip_3#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns2_ip_4" value="@dns2_ip_4#" size=3 maxlength=3> 
+                      <font face="Arial" size="2" color="#0000FF"> (Optional)</font></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>Backup 2:</td>
+                    <td nowrap><input type="text" class="num" name="dns3_ip_1" value="@dns3_ip_1#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns3_ip_2" value="@dns3_ip_2#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns3_ip_3" value="@dns3_ip_3#" size=3 maxlength=3>
+                      . 
+                      <input type="text" class="num" name="dns3_ip_4" value="@dns3_ip_4#" size=3 maxlength=3> 
+                      <font face="Arial" size="2" color="#0000FF"> (Optional)</font></td>
+                  </tr>
+                  <tr> 
+                    <td valign="top">&nbsp;</td>
+                    <td colspan="2" valign="top"> <font face="Arial" size="2" color="#0000FF">DNS 
+                      is required for e-mail messages.</font></td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" colspan="2" class="subject"><a name="4"></a>WINS</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" border="0" cellpadding="0" cellspacing="0">
+                  <tr> 
+                    <td nowrap><input type="checkbox" name="wins_enable" value="" onClick="checkWINS()">
+                      Enable WINS</td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp; &nbsp; &nbsp; WINS Server: 
+                      <input type="text" name="wins_ip1" value="@wins_ip1#" class="num" size="3" maxlength="3">
+                      . 
+                      <input type="text" name="wins_ip2" value="@wins_ip2#" class="num" size="3" maxlength="3">
+                      . 
+                      <input type="text" name="wins_ip3" value="@wins_ip3#" class="num" size="3" maxlength="3">
+                      . 
+                      <input type="text" name="wins_ip4" value="@wins_ip4#" class="num" size="3" maxlength="3"></td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td></td>
+              <td height="36" colspan="2" class="subject"><a name="5"></a>DDNS</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"> <table width="480" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" class="std" style="border-collapse: collapse">
+                  <tr> 
+                    <td width="20" nowrap> <input type="checkbox" name="ddns_en" onClick="checkDDNS();"> 
+                    </td>
+                    <td nowrap>Enable TZO DDNS&nbsp; </td>
+                    <td nowrap><div align="left"><a href="http://linksys.tzo.com" target="sign_win">Sign 
+                        up for a TZO DDNS account.</a></div></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td width="108" nowrap>E-Mail Address:</td>
+                    <td nowrap> <input type="text" name="tzo_mail" value="@tzo_mail#" size="32" maxlength="48" onBlur='this.value=removeFirstLastSpace(this.value)'> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp; </td>
+                    <td nowrap>TZO Key:</td>
+                    <td nowrap> <input type="text" name="tzo_key" value="@tzo_key#" size="32" maxlength="22" onBlur='this.value=removeFirstLastSpace(this.value)'> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp; </td>
+                    <td nowrap>Domain Name:</td>
+                    <td width="260" nowrap> <input type="text" name="tzo_domain" value="@tzo_domain#" size="32" maxlength="64" onBlur='this.value=removeFirstLastSpace(this.value)'> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp; </td>
+                    <td nowrap>Update Period:</td>
+                    <td nowrap> <select name="ddns_up_delay" size="1">
+                        <option value="15">15 Minutes</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">1 Hour</option>
+                        <option value="120">2 Hours</option>
+                        <option value="240">4 Hours</option>
+                        <option value="480">8 Hours</option>
+                        <option value="720">12 Hours</option>
+                        <option value="1440">24 Hours</option>
+                      </select> </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td valign="top" nowrap>Status: </td>
+                    <td valign="top" nowrap>
+<textarea rows="4" cols="50" name="tzo_status" readonly>@tzo_status#</textarea></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td colspan="2" nowrap> <input type="button" name="update_ddns" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" value="Update Now" onClick="updateDDNS()"> 
+                    </td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" colspan="2" class="subject"><a name="6"></a>Date 
+                &amp; Time</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" border="0" cellspacing="0" cellpadding="2">
+                  <tr> 
+                    <td nowrap>Time Zone:</td>
+                    <td colspan="2" nowrap><SELECT name="timezone" size="1"  onChange="setDLS()">
+                        <option>(GMT-12:00) Eniwetok,Kwajalein 
+                        <option>(GMT-11:00) Midway Island,Samoa 
+                        <option>(GMT-10:00) Hawaii 
+                        <option>(GMT-09:00) Alaska 
+                        <option>(GMT-08:00) Pacific Time(US, Canada); Tijuana 
+                        <option>(GMT-07:00) Arizona 
+                        <option>(GMT-07:00) Mountain Time(US, Canada) 
+                        <option>(GMT-06:00) Central Time(US, Canada) 
+                        <option>(GMT-06:00) Mexico City, Tegucigalpa 
+                        <option>(GMT-06:00) Saskatchewan 
+                        <option>(GMT-05:00) Bogota, Lima, Quito 
+                        <option>(GMT-05:00) Eastern Time(US, Canada) 
+                        <option>(GMT-05:00) Indiana(East) 
+                        <option>(GMT-04:00) Atlantic Time(Canada) 
+                        <option>(GMT-04:00) Caracas, La Paz 
+                        <option>(GMT-04:00) Santiago 
+                        <option>(GMT-03:30) Newfoundland 
+                        <option>(GMT-03:00) Brasilia 
+                        <option>(GMT-03:00) Buenos Aires, Georgetown 
+                        <option>(GMT-02:00) Mid-Atlantic 
+                        <option>(GMT-01:00) Azores, Cape Verde Is. 
+                        <option>(GMT) Casablanca, Monrovia 
+                        <option>(GMT) Greenwich Mean Time : Edinburgh, London 
+                        <option>(GMT+01:00) Amsterdam, Berlin, Rome, Vienna 
+                        <option>(GMT+01:00) Belgrade, Budapest, Prague 
+                        <option>(GMT+01:00) Brussels, Copenhagen, Madrid, Paris 
+                        <option>(GMT+01:00) Sarajevo, Skopje, Sofija, Warsaw 
+                        <option>(GMT+02:00) Athens, Istanbul, Minsk 
+                        <option>(GMT+02:00) Bucharest 
+                        <option>(GMT+02:00) Cairo 
+                        <option>(GMT+02:00) Harare, Pretoria 
+                        <option>(GMT+02:00) Helsinki, Riga, Tallinn 
+                        <option>(GMT+02:00) Israel 
+                        <option>(GMT+03:00) Baghdad, Kuwait, Riyadh 
+                        <option>(GMT+03:00) Moscow, St. Petersburg, Volgograd 
+                        <option>(GMT+03:00) Nairobi 
+                        <option>(GMT+03:30) Tehran 
+                        <option>(GMT+04:00) Abu Dhabi, Muscat 
+                        <option>(GMT+04:00) Baku, Tbilisi 
+                        <option>(GMT+04:30) Kabul 
+                        <option>(GMT+05:00) Ekaterinburg 
+                        <option>(GMT+05:00) Islamabad, Karachi, Tashkent 
+                        <option>(GMT+05:30) Bombay, Calcutta, Madras, New Delhi 
+                        <option>(GMT+06:00) Almaty, Dhaka 
+                        <option>(GMT+06:00) Colombo 
+                        <option>(GMT+07:00) Bangkok, Hanoi, Jakarta 
+                        <option>(GMT+08:00) Beijing, Chongqing, Hong Kong 
+                        <option>(GMT+08:00) Perth 
+                        <option>(GMT+08:00) Singapore 
+                        <option>(GMT+08:00) Taipei 
+                        <option>(GMT+09:00) Osaka, Sapporo, Tokyo 
+                        <option>(GMT+09:00) Seoul 
+                        <option>(GMT+09:00) Yakutsk 
+                        <option>(GMT+09:30) Adelaide 
+                        <option>(GMT+09:30) Darwin 
+                        <option>(GMT+10:00) Brisbane 
+                        <option>(GMT+10:00) Canberra, Melbourne, Sydney 
+                        <option>(GMT+10:00) Guam, Port Moresby 
+                        <option>(GMT+10:00) Hobart 
+                        <option>(GMT+10:00) Vladivostok 
+                        <option>(GMT+11:00) Magadan, Solomon Is. NewCaledonia 
+                        <option>(GMT+12:00) Auckland, Wellington 
+                        <option>(GMT+12:00) Fiji, Kamchatka, Marshall Is. </SELECT> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td colspan="3"> <input type="checkbox" name="ds_en" value="ds_en">
+                      Enable Daylight Saving</td>
+                  </tr>
+                  <tr> 
+                    <td colspan="3" nowrap><input type="checkbox" name="change_time" value="ntp_en" onChange="unsavedChanges=true">
+                      Change System Date and Time as Following</td>
+                  </tr>
+                  <tr> 
+                    <td width="90" nowrap>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Date:</td>
+                    <td width="369" colspan="2" nowrap><select name="sys_month" size=1>
+                        <option>Jan 
+                        <option>Feb 
+                        <option>Mar 
+                        <option>Apr 
+                        <option>May 
+                        <option>Jun 
+                        <option>Jul 
+                        <option>Aug 
+                        <option>Sep 
+                        <option>Oct 
+                        <option>Nov 
+                        <option>Dec </select> <INPUT class="num" name="sys_day" size=2 maxlength=2 value="@sys_day#">
+                      , 
+                      <INPUT class="num" name="sys_year" size=4 maxlength=4 value="@sys_year#">
+                      (Month, Day, Year) </td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time:</td>
+                    <td colspan="2" nowrap><INPUT class="num" name="sys_hour" size=2 maxlength=2 value="@sys_hour#">
+                      : 
+                      <INPUT class="num" name="sys_min" size=2 maxlength=2 value="@sys_min#"> 
+                      <SELECT name="sys_ampm" size="1">
+                        <OPTION>am 
+                        <OPTION>pm</SELECT> </td>
+                  </tr>
+                </table>
+                <table class="std" border="0" cellspacing="0" cellpadding="2">
+                  <tr> 
+                    <td width="20"><input type="checkbox" name="ntp_en" value="ntp_en" onClick="disNTP()"></td>
+                    <td colspan="2" nowrap> Enable NTP (Network Time Protocol)</td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td colspan="2" nowrap>NTP Server:</td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td nowrap>&nbsp;&nbsp;&nbsp;&nbsp; <input type="radio" name="ntp_server_type" value="default" onClick="disNTPServer()">
+                      Choose</td>
+                    <td width="328" nowrap> <select name="ntp_list" size="1">
+                        <option value="0">time.windows.com</option>
+                        <option value="1">time.nist.gov</option>
+                      </select></td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td nowrap>&nbsp;&nbsp;&nbsp;&nbsp; <input type="radio" name="ntp_server_type" value="specify" onClick="disNTPServer()">
+                      Specify</td>
+                    <td nowrap><input type="text" name="ntp_server" value="@ntp_server#" size="45" maxlength=128></td>
+                  </tr>
+                  <tr> 
+                    <td rowspan="2">&nbsp;</td>
+                    <td colspan="2" valign="top"> NTP Status: </td>
+                  </tr>
+                  <tr> 
+                    <td colspan="2" valign="top"><textarea rows="6" cols="60" name="ntp_status" readonly>@ntp_status#</textarea></td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td nowrap colspan="2">Synchronize with NTP Server Every 
+                      <select name="interval" size="1">
+                        <option value="1">1 Hour</option>
+                        <option value="2">2 Hours</option>
+                        <option value="4">4 Hours</option>
+                        <option value="8">8 Hours</option>
+                        <option value="12">12 Hours</option>
+                        <option value="24">24 Hours</option>
+                      </select>
+                      from 
+                      <input class="num" name="hour" size=2 maxlength=2 value="">
+                      : 
+                      <input class="num" name="minute" size=2 maxlength=2 value=""> 
+                      <select name="ampm" size="1">
+                        <option>am 
+                        <option>pm </select></td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td colspan="2" align="right"> <div align="left"> 
+                        <input type="button" class="btstd160" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank160_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank160_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank160.gif)'" name="sync_now" value="Synchronize Now" onClick="do_sync()">
+                      </div></td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" colspan="2" class="subject"><a name="7"></a>E-Mail 
+                Alert</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+                  <tr> 
+                    <td width="10"><input type="checkbox" name="email_enable" value="" onClick="disMail()"></td>
+                    <td nowrap colspan="2">Send E-Mail Alerts when Problems are 
+                      Detected</td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>E-Mail Address (1):</td>
+                    <td nowrap><input type="text" name="email_1" value="@email_1#" onBlur="this.value=ignoreSpaces(this.value);" size=32 maxlength=48></td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>E-Mail Address (2):</td>
+                    <td nowrap><input type="text" name="email_2" value="@email_2#" onBlur="this.value=ignoreSpaces(this.value);" size=32 maxlength=48> 
+                    </td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>E-Mail Address (3):</td>
+                    <td nowrap><input type="text" name="email_3" value="@email_3#" onBlur="this.value=ignoreSpaces(this.value);" size=32 maxlength=48></td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>From Address:</td>
+                    <td nowrap><input type="text" name="from_addr" value="@from_addr#" size=32 maxlength=48></td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>Subject :</td>
+                    <td><input type="text" name="email_subject" value="@email_subject#" size=32 maxlength=48></td>
+                  </tr>
+                  <tr> 
+                    <td> </td>
+                    <td nowrap>SMTP Port Number:</td>
+                    <td><input name="smtp_port" type="text" class="num" id="smtp_port" value="@smtp_port#" size="8" maxlength="5">
+                      (25, 1024-65535) </td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td class="subject" height="36"><a name="8"></a>Scheduled Shutdown</td>
+              <td height="36" colspan="2" nowrap class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"><table class="std" width="85%" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+                  <tr> 
+                    <td width="60" nowrap>Shutdown:</td>
+                    <td nowrap> <select name="shutdown_weekday" size="1">
+                        <option>Never 
+                        <option>Every Day 
+                        <option>Every Monday 
+                        <option>Every Tuesday 
+                        <option>Every Wednesday 
+                        <option>Every Thursday 
+                        <option>Every Friday 
+                        <option>Every Saturday 
+                        <option>Every Sunday </select> <input class="num" type="text" name="shutdown_hr" size=2 maxlength=2 value="@shutdown_hr#"> 
+                      <input class="num" type="text" name="shutdown_min" size=2 maxlength=2 value="@shutdown_min#"> 
+                      <select name="shutdown_ampm" size="1">
+                        <option>am 
+                        <option>pm </select> </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap colspan="2" height="26"> <br> <input type="button" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="do_shut" value="Shutdown Now" onClick="doAction(1)"> 
+                    </td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td class="subject" height="36"><a name="9"></a>Download Manager</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"> <table class="std" width="440" border=0 cellpadding=2 cellspacing=0>
+                  <tr> 
+                    <td width="21"><input type="checkbox" name="down_enable" value="down_enable"></td>
+                    <td colspan="4" nowrap>Enable Download Manager</td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td colspan="2" nowrap>Maximum Concurrent Tasks:</td>
+                    <td width="56" colspan="2" nowrap><select name="run_task" >
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                      </select> </td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td colspan="2" nowrap>Speed Limit Per Task:</td>
+                    <td colspan="2" nowrap><input name="speed_limit" type="text" size="10" maxlength="8" value="@speed_limit#">
+                      (KB/s) </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap valign="top">&nbsp;</td>
+                    <td colspan="2" nowrap>Language Support for URLs:&nbsp;</td>
+                    <td colspan="2" nowrap><select name="down_lang" size=1>
+                        <option value="437">USA (437) 
+                        <option value="737">Greek (737) 
+                        <option value="850">Western Europe/Latin 1 (850) 
+                        <option value="852">Slavic/Latin 2 (852) 
+                        <option value="861">Icelandic (861) 
+                        <option value="866">Cyrillic (866) 
+                        <option value="932">Japan (932) 
+                        <option value="936">Chinese - Simplified (936) 
+                        <option value="949">Korean (949) 
+                        <option value="950">Chinese - Traditional (950)</select></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td colspan="4" nowrap><strong> 
+                      <input type="checkbox" name="down_schl" value="down_schl">
+                      </strong>Enable Schedule</td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td width="46" nowrap>Day:&nbsp;</td>
+                    <td width="165" nowrap><select name="down_day" size="1">
+                        <option>Every Day 
+                        <option>Every Monday 
+                        <option>Every Tuesday 
+                        <option>Every Wednesday 
+                        <option>Every Thursday 
+                        <option>Every Friday 
+                        <option>Every Saturday 
+                        <option>Every Sunday</select></td>
+                    <td colspan="2" nowrap>&nbsp;</td>
+                  </tr>
+                  <tr> 
+                    <td nowrap>&nbsp;</td>
+                    <td nowrap>Time:&nbsp;</td>
+                    <td colspan="3" nowrap>From 
+                      <input class="num" type="text" name="start_hr" size=2 maxlength=2 value="@start_hr#"> 
+                      <input class="num" type="text" name="start_min" size=2 maxlength=2 value="@start_min#"> 
+                      <select name="start_ampm" size="1">
+                        <option>am 
+                        <option>pm 
+                      </select>
+                      to 
+                      <INPUT class="num" type="text" name="stop_hr" size=2 maxlength=2 value="@stop_hr#"> 
+                      <INPUT class="num" type="text" name="stop_min" size=2 maxlength=2 value="@stop_min#"> 
+                      <SELECT name="stop_ampm" size="1">
+                        <OPTION>am 
+                        <OPTION>pm</SELECT></td>
+                  </tr>
+                  <tr> 
+                    <td>&nbsp;</td>
+                    <td colspan="3" nowrap>&nbsp;</td>
+                    <td width="203" nowrap>&nbsp;</td>
+                  </tr>
+                </table></td>
+            </tr>
+            <tr> 
+              <td width="10"></td>
+              <td height="36" class="subject"><a name="10"></a>UPnP</td>
+              <td height="36" colspan="2" class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="3"> <table class="std" width="440" border=0 cellpadding=2 cellspacing=0>
+                  <tr> 
+                    <td width="21"><input type="checkbox" name="upnp_enable" value="upnp_enable"></td>
+                    <td colspan="4" nowrap>Enable UPnP Support</td>
+                  </tr>
+
+                </table><p>&nbsp;</p></td></tr>			
+            <tr>
+              <td width="10"></td>
+              <td height="36" class="subject"><a name="11"></a>Options</td>
+              <td height="36" colspan="2" nowrap class="subject"><a href="#top">Back 
+                to Top</a></td>
+            </tr>
+            <tr>
+              <td width="10">&nbsp; </td>
+              <td colspan="3" valign="top"> <table class="std" width="440" border=0 cellpadding=2 cellspacing=0>
+                  <tr> 
+                    <td width="21" nowrap><input type="checkbox" name="guest_enable" value="guest_enable" onClick="setDisable_1(!(this.checked))"></td>
+                    <td colspan="3" nowrap>Enable Guest Logins</td>
+                  </tr>
+                  <tr> 
+                    <td nowrap valign="top">&nbsp;</td>
+                    <td colspan="3" nowrap><input type="checkbox" name="guest_login" value="guest_login">
+                      Convert Failed Logins to "guest" Logins (Windows Networks)</td>
+                  </tr>
+                  <tr> 
+                    <td><input type="checkbox" name="ftp_server" value="ftp_server" onClick="setDisable(!(this.checked))"></td>
+                    <td colspan="3" nowrap>Enable FTP Server </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap valign="top">&nbsp;</td>
+                    <td colspan="3" nowrap>Port Number: 
+                      <input name="ftp_port" type="text" class="num" id="ftp_port" value="@ftp_port#" size="8" maxlength="5"> 
+                      &nbsp; (21, 1024-65535) </td>
+                  </tr>
+                  <tr> 
+                    <td nowrap valign="top">&nbsp;</td>
+                    <td nowrap>Language Support for Clients:&nbsp;</td>
+                    <td colspan="2" nowrap><select name="ftp_lang" size=1>
+                        <option value="437">USA (437) 
+                        <option value="737">Greek (737) 
+                        <option value="850">Western Europe/Latin 1 (850) 
+                        <option value="852">Slavic/Latin 2 (852) 
+                        <option value="861">Icelandic (861) 
+                        <option value="866">Cyrillic (866) 
+                        <option value="932">Japan (932) 
+                        <option value="936">Chinese - Simplified (936) 
+                        <option value="949">Korean (949) 
+                        <option value="950">Chinese - Traditional (950)</select></td>
+                  </tr>
+                  <tr> 
+                    <td nowrap valign="top">&nbsp;</td>
+                    <td colspan="3" nowrap><input type="checkbox" name="ftp_anon" value="ftp_anon">
+                      Allow anonymous FTP Login ("guest" rights)</td>
+                  </tr>
+                  <tr> 
+                    <td colspan="2" nowrap>HTTP (Web Browser) Port Number: </td>
+                    <td width="56" nowrap><input type="text" name="port_num" class="num" size="8" maxlength="5" value="@port_num#"></td>
+                    <td width="203" nowrap> (80, 1024-65535)</td>
+                  </tr>
+                </table>
+                <br> </td>
+            </tr>
+          </table></td>
+      </tr>
+    </table>
+</div>
+<input type="hidden" name="h_iptype_radio" value="@h_iptype_radio#">
+<input type="hidden" name="h_b_iptype_radio" value="@h_iptype_radio#">
+<input type="Hidden" name="h_ip_1" value="@ip_1#">
+<input type="Hidden" name="h_ip_2" value="@ip_2#">
+<input type="Hidden" name="h_ip_3" value="@ip_3#">
+<input type="Hidden" name="h_ip_4" value="@ip_4#">
+<input type="Hidden" name="h_mask_1" value="@mask_1#">
+<input type="Hidden" name="h_mask_2" value="@mask_2#">
+<input type="Hidden" name="h_mask_3" value="@mask_3#">
+<input type="Hidden" name="h_mask_4" value="@mask_4#">
+<input type="Hidden" name="h_gw_1" value="@gw_1#">
+<input type="Hidden" name="h_gw_2" value="@gw_2#">
+<input type="Hidden" name="h_gw_3" value="@gw_3#">
+<input type="Hidden" name="h_gw_4" value="@gw_4#">
+<input type="Hidden" name="h_dns1_ip_1" value="@dns1_ip_1#">
+<input type="Hidden" name="h_dns1_ip_2" value="@dns1_ip_2#">
+<input type="Hidden" name="h_dns1_ip_3" value="@dns1_ip_3#">
+<input type="Hidden" name="h_dns1_ip_4" value="@dns1_ip_4#">
+<input type="Hidden" name="h_dns2_ip_1" value="@dns2_ip_1#">
+<input type="Hidden" name="h_dns2_ip_2" value="@dns2_ip_2#">
+<input type="Hidden" name="h_dns2_ip_3" value="@dns2_ip_3#">
+<input type="Hidden" name="h_dns2_ip_4" value="@dns2_ip_4#">
+<input type="Hidden" name="h_dns3_ip_1" value="@dns3_ip_1#">
+<input type="Hidden" name="h_dns3_ip_2" value="@dns3_ip_2#">
+<input type="Hidden" name="h_dns3_ip_3" value="@dns3_ip_3#">
+<input type="Hidden" name="h_dns3_ip_4" value="@dns3_ip_4#">
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="h_timezone" value="@h_timezone#">
+<input type="Hidden" name="h_change_time" value="@h_change_time#">
+<input type="Hidden" name="h_sys_month" value="@h_sys_month#">
+<input type="Hidden" name="h_sys_ampm" value="@h_sys_ampm#">
+<input type="Hidden" name="h_ftp_lang" value="@h_ftp_lang#">
+<input type="Hidden" name="h_down_lang" value="@h_down_lang#">
+<input type="Hidden" name="h_wins_enable" value="@h_wins_enable#">
+<input type="Hidden" name="h_guest_login" value="@h_guest_login#">
+<input type="Hidden" name="h_upnp_enable" value="@h_upnp_enable#">
+<input type="Hidden" name="h_guest_enable" value="@h_guest_enable#">
+<input type="Hidden" name="h_ftp_server" value="@h_ftp_server#">
+<input type="Hidden" name="h_ftp_anon" value="@h_ftp_anon#">
+<input type="Hidden" name="h_ftp_port" value="@ftp_port#">
+<input type="hidden" name="this_file" value="system.htm">
+<input type="hidden" name="todo" value="">
+
+<input type="Hidden" name="h_server_name" value="@server_name#">
+<input type="Hidden" name="h_server_comment" value="@server_comment#">
+<input type="Hidden" name="h_workgroup" value="@workgroup#">
+<input type="Hidden" name="h_sys_day" value="@sys_day#">
+<input type="Hidden" name="h_sys_year" value="@sys_year#">
+<input type="Hidden" name="h_sys_hour" value="@sys_hour#">
+<input type="Hidden" name="h_sys_min" value="@sys_min#">
+<input type="Hidden" name="h_ds_en" value="@h_ds_en#">
+<input type="Hidden" name="h_wins_ip1" value="@wins_ip1#">
+<input type="Hidden" name="h_wins_ip2" value="@wins_ip2#">
+<input type="Hidden" name="h_wins_ip3" value="@wins_ip3#">
+<input type="Hidden" name="h_wins_ip4" value="@wins_ip4#">
+<input type="Hidden" name="h_port_num" value="@port_num#">
+<input type="Hidden" name="h_ntp_enable" value="@h_ntp_enable#">
+<input type="Hidden" name="h_ntp_server" value="@h_ntp_server#">
+<input type="Hidden" name="h_hour" value="@h_hour#">
+<input type="Hidden" name="h_minute" value="@h_minute#">
+<input type="Hidden" name="h_ampm" value="@h_ampm#">
+<input type="Hidden" name="h_interval" value="@h_interval#">
+<input type="Hidden" name="h_down_enable" value="@h_down_enable#">
+<input type="Hidden" name="h_run_task" value="@h_run_task#">
+<input type="Hidden" name="h_speed_limit" value="@speed_limit#">
+<input type="Hidden" name="h_down_schl" value="@h_down_schl#">
+<input type="Hidden" name="h_down_day" value="@h_down_day#">
+<input type="Hidden" name="h_start_hr" value="@h_start_hr#">
+<input type="Hidden" name="h_start_min" value="@h_start_min#">
+<input type="Hidden" name="h_start_ampm" value="@h_start_ampm#">
+<input type="Hidden" name="h_stop_hr" value="@h_stop_hr#">
+<input type="Hidden" name="h_stop_min" value="@h_stop_min#">
+<input type="Hidden" name="h_stop_ampm" value="@h_stop_ampm#">
+<input type="Hidden" name="h_email_enable" value="@h_email_enable#">
+<input type="Hidden" name="h_email_1" value="@email_1#"> 
+<input type="Hidden" name="h_email_2" value="@email_2#"> 
+<input type="Hidden" name="h_email_3" value="@email_3#"> 
+<input type="Hidden" name="h_from_addr" value="@from_addr#"> 
+<input type="Hidden" name="h_email_subject" value="@email_subject#"> 
+<input type="Hidden" name="h_shutdown_weekday" value="@h_shutdown_weekday#">
+<input type="Hidden" name="h_shutdown_ampm" value="@h_shutdown_ampm#">
+<input type="Hidden" name="h_shutdown_hr" value="@shutdown_hr#">
+<input type="Hidden" name="h_shutdown_min" value="@shutdown_min#">
+<input type="Hidden" name="h_dns_type" value="@h_dns_type#">
+<input type="Hidden" name="h_ddns_en" value="@h_ddns_en#">
+<input type="Hidden" name="h_ddns_up_delay" value="@h_ddns_up_delay#">
+
+<input type="Hidden" name="h_tzo_mail" value="@tzo_mail#">
+<input type="Hidden" name="h_tzo_key" value="@tzo_key#">
+<input type="Hidden" name="h_tzo_domain" value="@tzo_domain#">
+<input type="Hidden" name="h_ntp_server_type" value="@h_ntp_server_type#">
+<input type="Hidden" name="h_ntp_list" value="@h_ntp_list#">
+<input type="Hidden" name="do_ddns_sync" value="@do_ddns_sync#">
+
+</form> 
+
+</body>
+
+</html>

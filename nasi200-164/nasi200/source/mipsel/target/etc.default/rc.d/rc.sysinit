@@ -1,0 +1,43 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+/bin/echo  "Creating ramfs for /var/"; mount -t ramfs none /var/ -o maxsize=512
+mount -t ramfs none /harddisk
+mkdir -p /harddisk/volume_1/conf
+mkdir -p /harddisk/volume_1/data
+chmod 777 /harddisk/volume_1/ -R
+
+mkdir -p /harddisk/volume_2/conf
+mkdir -p /harddisk/volume_2/data
+chmod 777 /harddisk/volume_2/ -R
+
+mkdir -p /harddisk/volume_3/data
+mkdir -p /harddisk/volume_3/conf
+chmod 777 /harddisk/volume_3/ -R
+mkdir -p /harddisk/volume_4/data
+mkdir -p /harddisk/volume_4/conf
+chmod 777 /harddisk/volume_4/ -R
+
+mkdir -p /harddisk/volume_5/data
+mkdir -p /harddisk/volume_5/conf
+chmod 777 /harddisk/volume_5/ -R
+
+
+mkdir -p /harddisk/volume_6/data
+mkdir -p /harddisk/volume_6/conf
+chmod 777 /harddisk/volume_6/ -R
+
+mkdir -p /var/lock/samba >/dev/null
+mkdir -p /var/run/ >/dev/null
+mkdir -p /var/log/ >/dev/null
+mkdir -p /var/tmp/ >/dev/null
+mkdir -p /var/log/samba >/dev/null
+mkdir -p /var/run/down 2>/dev/null
+touch /var/log/server.log >/dev/null
+chmod 755 /var/log/samba >/dev/null
+cd /etc/
+ln -s /usr/sbin/twonkymediaserver twonkymediaserver
+cd -
+/bin/echo "Loading Modules:"; /etc/rc.d/rc.modules
+#/bin/echo  "Starting System Log :"; /etc/rc.d/rc.syslogd
+/etc/rc.d/rc.1

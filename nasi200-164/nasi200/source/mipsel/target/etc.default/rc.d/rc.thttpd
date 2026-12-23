@@ -1,0 +1,4 @@
+#!/bin/sh
+/bin/killall thttpd 2>/dev/null
+sleep 2
+/usr/sbin/thttpd -C /etc/thttpd.conf; 

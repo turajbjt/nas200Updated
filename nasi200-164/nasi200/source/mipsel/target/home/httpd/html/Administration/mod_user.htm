@@ -1,0 +1,162 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<title>Network Storage System - User Properties</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var max_quota=@max_quota#;
+var confMsg="Disk Quota should be less than actual disk size. If you want to keep your setting, click OK to save, or click Cancel to change the value.";
+function checkValue()
+{
+	var cf = document.forms[0];
+	var msg = "";
+	var conf;
+	msg+= checkBlank(cf.nameofuser, msg_username);
+	if(cf.pass.value != cf.v_pass.value)
+		msg+= msg_pw_nomatch;
+	
+ 	msg+= checkInt(cf.dqsize, msg_diskquota, 1, 9999999, cf.dq_enable.checked);
+	if(msg.length > 1){
+		alert(msg);
+		return false;
+	}
+	if(cf.dqsize.value>max_quota){
+		conf=confirm(confMsg);
+		if(conf==false) return false;
+	}
+		
+	return true;
+}
+
+function clearForm()
+{
+	var cf=document.new_user;
+	
+	cf.nameofuser.value="";
+	cf.pass.value = "";
+	cf.v_pass.value = "";		
+	cf.dq_enable.checked=false;
+	cf.down_enable.checked=false;
+	cf.dqsize.value="";
+}
+
+function updateUser()
+{
+	var cf=document.forms[0];
+	
+	if(checkValue() == true){
+		cf.h_down_enable.value = (cf.down_enable.checked) ? "checked" : "unchecked" ;
+		cf.h_dq_enable.value = (cf.dq_enable.checked) ? "checked" : "unchecked" ;
+	    cf.h_driver.value=1;
+		cf.flag.value="yes";	
+		cf.todo.value="update_user";
+		cf.do_update.disabled=true;
+		cf.submit();
+		return true;
+	}
+}
+
+function loadAll()
+{
+	var cf = document.mod_user;
+
+	cf.nameofuser.value = cf.current_user.value;
+	cf.pass.value = cf.h_current_password.value;
+	cf.v_pass.value = cf.pass.value	;
+	cf.dq_enable.checked = (cf.h_dq_enable.value == "checked")? true : false;
+	cf.dqsize.value = cf.h_dq_size.value;
+	cf.down_enable.checked = (cf.h_down_enable.value == "checked")? true : false;
+	if(cf.finish.value.length){
+		loadparent();
+		self.close();
+	}	
+}
+
+function loadparent()
+{
+	if(parent.opener && parent.opener.location)
+		parent.opener.location.href='file_sharing.cgi?next_file=users.htm';
+}
+//end script  -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+
+<body onLoad="loadAll(); showMsg()">
+<FORM name="mod_user" method="post" action="file_sharing.cgi">
+<div align="center">
+<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="425">
+  <tr>
+        <td width="355%" background="../user_blank_top.jpg" height="56" align="center"> 
+          <b><font face="Arial" size="3" color="white">User Properties</font></b></td>
+  </tr>
+  <tr>
+    <td width="100%">
+    <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%">
+      <tr>
+        <td align="center"><br>
+                <table cellSpacing="0" cellPadding="2" border="0" width="380">
+                  <tr> 
+                    <td noWrap width="130" align="right">&nbsp;Name: </td>
+                    <td noWrap> <input onBlur="this.value=ignoreSpaces(this.value);" maxLength="20" onChange="this.value = this.value.toLowerCase()" size="12" name="nameofuser" value="@nameofuser#"></td>
+                  </tr>
+                  <tr> 
+                    <td noWrap align="right">&nbsp;Password: </td>
+                    <td> <input type="password" maxLength="14" size="15" name="pass" value="@pass#"></td>
+                  </tr>
+                  <tr> 
+                    <td noWrap align="right">&nbsp;Verify Password: </td>
+                    <td> <input type="password" maxLength="14" size="15" name="v_pass" value="@v_pass#"></td>
+                  </tr>
+                  <tr> 
+                    <td noWrap align="right"> <input type="checkbox" value="down_enable" name="down_enable"></td>
+                    <td> Allow Download Manager Access</td>
+                  </tr>
+                  <tr> 
+                    <td noWrap align="right"> <input type="checkbox" value="dq_enable" name="dq_enable"></td>
+                    <td> Restrict Disk Quota to
+<input maxLength="7" size="8" name="dqsize" value="@dqsize#">
+                      MB </td>
+                  </tr>
+                </table>
+              </td>
+      </tr>
+    </table>
+          <br>
+          <p>
+    </td>
+  </tr>
+  <tr>
+    <td width="100%" background="../bottom.jpg" height="58" align="center">
+	<input name="do_update" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="updateUser()" value="Save">
+          &nbsp; &nbsp; <input type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="clear_form" value="Cancel" onClick="self.close()"> 
+          &nbsp; &nbsp; </td>
+  </tr>
+</table>
+</div>
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="flag" value="">
+<input type="Hidden" name="h_driver" value="@h_driver#">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="this_file" value="mod_user.htm">
+<input type="Hidden" name="next_file" value="mod_user.htm">
+<input type="Hidden" name="current_user" value="@current_user#">
+<input type="Hidden" name="h_dq_enable" value="@h_dq_enable#">
+<input type="Hidden" name="h_dq_size" value="@h_dq_size#">
+<input type="Hidden" name="h_current_comment" value="@h_current_comment#">
+<input type="Hidden" name="h_current_password" value="@h_current_password#">
+<input type="Hidden" name="h_down_enable" value="@h_down_enable#">
+<input type="Hidden" name="finish" value="@finish#">
+</form>  
+</body>
+
+</html>

@@ -1,0 +1,1114 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var in_format=0;
+var in_scandisk=0;
+var showit = "block";
+var hideit = "none";
+var pc = 0; 
+var the_timeout;
+
+var uploadwin_opt="width=640,height=440,resizable,dependent=yes";
+
+function formatUSB(disk)
+{
+	window.open("utility.cgi?next_file=format_usb.htm" + "&usb=" + disk,"format_win",uploadwin_opt);
+}
+
+function show_hide(el,shownow)  // IE & NS6; shownow = true, false
+{
+	if (document.all)
+		document.all(el).style.display = (shownow) ? showit : hideit ;
+	else if (document.getElementById)
+		document.getElementById(el).style.display = (shownow) ? showit : hideit ;
+}
+
+function load() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc", pc+"%");
+	setHTML(self, "percent", pc+"%");
+	time = setTimeout("load()",900);//unit:0.001 second
+} 
+
+function load_scan() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc_scan", pc+"%");
+	setHTML(self, "percent_scan", pc+"%");
+	time = setTimeout("load_scan()",1800);//unit:0.001 second
+} 
+
+function load_stop_scan() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc_scan", pc+"%");
+	setHTML(self, "percent_scan", pc+"%");
+	time = setTimeout("load_stop_scan()",900);//unit:0.001 second
+} 
+
+function load_smart() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc_smart", pc+"%");
+	setHTML(self, "percent_smart", pc+"%");
+	time = setTimeout("load_smart()",1000);//unit:0.001 second
+} 
+
+function setHTML(windowObj, el, htmlStr)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).innerHTML = htmlStr;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).innerHTML = htmlStr;
+	}
+}
+
+function setWidth(windowObj, el, newwidth)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).style.width = newwidth ;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).style.width = newwidth;
+	}
+}
+
+function checkValue()
+{
+	var cf=document.disk;
+	
+	var msg=checkBlank(cf.scan_hr,"Scandisk: The hour");
+	if(msg.length==0)
+	{	
+		msg=checkInt(cf.scan_hr,"Scandisk: The hour",0,12,true)
+		if(msg.length>0)
+		{	
+			alert(msg);
+			return false;
+		}
+	}
+	else
+	{
+		alert(msg);
+		return false;
+	}
+	msg=checkBlank(cf.scan_min,"Scandisk: The minute");
+	if(msg.length==0)
+	{	
+		msg=checkInt(cf.scan_min,"Scandisk: The minute",0,59,true)
+		if(msg.length>0)
+		{	
+			alert(msg);
+			return false;
+		}
+	}
+	else{
+		alert(msg);
+		return false;
+	}
+
+	if(cf.scan_weekday.selectedIndex < 0)
+		cf.scan_weekday.selectedIndex = 0;
+	cf.h_scan_weekday.value=cf.scan_weekday.options[cf.scan_weekday.selectedIndex].text;
+	cf.h_scan_ampm.value=cf.scan_ampm.options[cf.scan_ampm.options.selectedIndex].text;
+	cf.h_idle.value=cf.hdd_shut.options[cf.hdd_shut.options.selectedIndex].value;
+	cf.h_hdd_limit.value=cf.hdd_limit.selectedIndex;
+	cf.h_disk_full_alert.value=(cf.disk_full_alert.checked)?"1":"0";
+	return true;
+}
+
+function do_refresh_format()
+{
+	location.href="utility.cgi?next_file=disk_util.htm&format=yes";
+}
+
+function do_refresh_scan()
+{
+	location.href="utility.cgi?next_file=disk_util.htm&scan=yes";
+}	
+
+function disAllButtons()
+{
+	var cf=document.disk;
+
+	if(cf.format_disk1)
+		cf.format_disk1.disabled=true;
+	if(cf.format_disk2)
+		cf.format_disk2.disabled=true;	
+	if(cf.format_lvm0)
+		cf.format_lvm0.disabled=true;	
+	if(cf.format_raid0)
+		cf.format_raid0.disabled=true;	
+	if(cf.format_raid1)
+		cf.format_raid1.disabled=true;		
+	if(cf.scan_disk1)
+		cf.scan_disk1.disabled=true;	
+	if(cf.scan_disk2)
+		cf.scan_disk2.disabled=true;	
+	if(cf.scan_lvm0)
+		cf.scan_lvm0.disabled=true;	
+	if(cf.scan_raid0)
+		cf.scan_raid0.disabled=true;	
+	if(cf.scan_raid1)
+		cf.scan_raid1.disabled=true;
+	if(cf.test_disk1)
+		cf.test_disk1.disabled=true;
+	if(cf.test_disk2)
+		cf.test_disk2.disabled=true;
+	parent.document.forms[0].do_save.disabled=true;		
+}
+
+function showAll()
+{
+	var cf=document.disk;
+	
+	in_scandisk=0;
+	in_format=0;
+	cf.scan_ampm.selectedIndex=getSelIndex(cf.scan_ampm,cf.h_scan_ampm.value);
+	cf.scan_weekday.selectedIndex=getSelIndex(cf.scan_weekday,cf.h_scan_weekday.value);
+	cf.hdd_shut.selectedIndex=getSelValIndex(cf.hdd_shut,cf.h_idle.value);
+	cf.hdd_limit.selectedIndex=cf.h_hdd_limit.value;
+	if(cf.h_disk_full_alert.value=="1")
+		cf.disk_full_alert.checked=true;
+	else
+		cf.disk_full_alert.checked=false;
+	if(cf.h_fan_off.value=="10")
+		cf.fan_off.options.selectedIndex=0;
+	else if(cf.h_fan_off.value=="20")
+		cf.fan_off.options.selectedIndex=1;
+	else if(cf.h_fan_off.value=="0")
+		cf.fan_off.options.selectedIndex=3;
+	else
+		cf.fan_off.options.selectedIndex=2;
+	parent.document.forms[0].do_save.disabled=false;		
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';	
+	
+	if(cf.disk_1_format_status){
+		var tmp=cf.disk_1_format_status.value.substring(0,10);
+		if(tmp=="Formatting"){
+			disAllButtons();
+			setTimeout("do_refresh_format()",10000);
+			show_stat(6);
+			in_format=1;
+		}
+	}
+	if(cf.disk_2_format_status){
+		var tmp=cf.disk_2_format_status.value.substring(0,10);
+		
+		if(tmp=="Formatting"){
+			disAllButtons();
+			setTimeout("do_refresh_format()",10000);
+			show_stat(7);
+			in_format=1;
+		}
+	}
+	if(cf.lvm_format_status){
+		var tmp=cf.lvm_format_status.value.substring(0,10);
+		
+		if(tmp=="Formatting"){
+			disAllButtons();
+			setTimeout("do_refresh_format()",10000);
+			show_stat(8);
+			in_format=1;
+		}
+	}		
+	else if(cf.raid_0_format_status){
+		var tmp=cf.raid_0_format_status.value.substring(0,10);
+		
+		if(tmp=="Formatting"){
+			disAllButtons();
+			setTimeout("do_refresh_format()",10000);
+			show_stat(9);
+			in_format=1;
+		}
+	}
+	else if(cf.raid_1_format_status){
+		var tmp=cf.raid_1_format_status.value.substring(0,10);
+		
+		if(tmp=="Formatting"){
+			disAllButtons();
+			setTimeout("do_refresh_format()",10000);
+			show_stat(10);
+			in_format=1;
+		}
+	}
+	
+	if(cf.disk_1_scan_status){
+		var tmp=cf.disk_1_scan_status.value.substring(0,8);
+		if(tmp=="Scanning"){
+			disAllButtons();
+			cf.scan_disk1.disabled=false;	
+			the_timeout=setTimeout("do_refresh_scan()",10000);
+			show_stat(1);
+			in_scandisk=1;
+		}
+	}
+	if(cf.disk_2_scan_status){
+		var tmp=cf.disk_2_scan_status.value.substring(0,8);
+		
+		if(tmp=="Scanning"){
+			disAllButtons();
+			cf.scan_disk2.disabled=false;		
+			the_timeout=setTimeout("do_refresh_scan()",10000);
+			show_stat(2);
+			in_scandisk=1;
+		}
+	}
+	if(cf.raid_0_scan_status){
+		var tmp=cf.raid_0_scan_status.value.substring(0,8);
+		
+		if(tmp=="Scanning"){
+			disAllButtons();
+			cf.scan_raid0.disabled=false;		
+			the_timeout=setTimeout("do_refresh_scan()",10000);
+			show_stat(4);
+			in_scandisk=1;
+		}
+	}
+	else if(cf.raid_1_scan_status){
+		var tmp=cf.raid_1_scan_status.value.substring(0,8);
+		
+		if(tmp=="Scanning"){
+			disAllButtons();
+			cf.scan_raid1.disabled=false;		
+			the_timeout=setTimeout("do_refresh_scan()",10000);
+			show_stat(5);
+			in_scandisk=1;
+		}
+	}
+	else if(cf.lvm_scan_status){
+		var tmp=cf.lvm_scan_status.value.substring(0,8);
+		
+		if(tmp=="Scanning"){
+			disAllButtons();
+			cf.scan_lvm0.disabled=false;		
+			the_timeout=setTimeout("do_refresh_scan()",10000);
+			show_stat(3);
+			in_scandisk=1;
+		}
+	}		
+	if(cf.format_ok.value=="yes"){
+		pc=99;
+		show_hide("formatStatus", true);
+    	load();	
+		showMsg();
+		show_hide("formatStatus", false);    	
+    }
+    else
+    	showMsg();
+		
+	return;
+}
+
+function resetText()
+{
+	var cf=document.disk;
+	
+	cf.scan_hr.value=cf.h_scan_hr.value;
+	cf.scan_min.value = cf.h_scan_min.value;
+}
+
+function viewLog()
+{
+	viewLogVar = window.open('utility.cgi?next_file=disk_log.htm','view_log',bigsub);
+	if (viewLogVar.focus)
+		setTimeout('viewLogVar.focus()',200);
+}
+var i=1;
+var the_time1;
+var the_time2;
+var the_time3;
+var the_time4;
+var the_time5;
+var the_time6;
+
+function show_stat(obj)
+{
+	var cf=document.disk;
+	var cd;
+	var str;
+	
+	if(obj==1)	{
+		cd=cf.disk_1_scan_status;
+		str="Scanning";
+	}
+	else if(obj==2)	{
+		cd=cf.disk_2_scan_status;
+		str="Scanning";
+	}
+	else if(obj==3){
+		cd=cf.lvm_scan_status;
+		str="Scanning";
+	}		
+	else if(obj==4)	{
+		cd=cf.raid_0_scan_status;
+		str="Scanning";
+	}
+	else if(obj==5)	{
+		cd=cf.raid_1_scan_status;
+		str="Scanning";
+	}		
+
+	else if(obj==6)	{
+		cd=cf.disk_1_format_status;
+		str="Formatting";
+	}
+	else if(obj==7)	{
+		cd=cf.disk_2_format_status;
+		str="Formatting";
+	}
+	else if(obj==8)	{
+		cd=cf.lvm_format_status;
+		str="Formatting";
+	}
+	else if(obj==9)	{
+		cd=cf.raid_0_format_status;
+		str="Formatting";
+	}			
+	else if(obj==10){
+		cd=cf.raid_1_format_status;
+		str="Formatting";
+	}
+	else if(obj==11)
+	{
+		cd=cf.disk_1_smart_status;
+		str="Testing";
+	}
+	else if(obj==12)
+	{
+		cd=cf.disk_2_smart_status;
+		str="Testing";
+	}	
+	if(i==1){
+		cd.value=str;
+		i++;
+	}
+	else if(i==2){	
+		cd.value=str+".";
+		i++;
+	}
+	else if(i==3){
+		cd.value=str+"..";
+		i++;
+	}
+	else if(i==4){
+		cd.value=str+"...";
+		i++;
+	}
+	else if(i==5){
+		cd.value=str+"....";
+		i++;
+	}	
+	else if(i==6){
+		cd.value=str+".....";
+		i++;
+	}	
+	else if(i==7){
+		cd.value=str+"......";	
+		i=1;
+	}
+	if(obj==1)
+		the_time1=setTimeout("show_stat(1)",500);
+	else if(obj==2)
+		the_time2=setTimeout("show_stat(2)",500);
+	else if(obj==3)
+		the_time3=setTimeout("show_stat(3)",500);
+	else if(obj==4)
+		the_time4=setTimeout("show_stat(4)",500);
+	else if(obj==5)
+		the_time5=setTimeout("show_stat(5)",500);
+	else if(obj==6)
+		the_time6=setTimeout("show_stat(6)",500);
+	else if(obj==7)
+		the_time5=setTimeout("show_stat(7)",500);
+	else if(obj==8)
+		the_time6=setTimeout("show_stat(8)",500);
+	else if(obj==9)
+		the_time5=setTimeout("show_stat(9)",500);
+	else if(obj==10)
+		the_time6=setTimeout("show_stat(10)",500);		
+	else if(obj==11)
+		the_time6=setTimeout("show_stat(11)",500);	
+	else if(obj==12)
+		the_time6=setTimeout("show_stat(12)",500);					
+		
+}	
+	
+function scan_disk(disknum)
+{
+	var cf=document.disk;
+	
+	if(in_format){
+		alert("One disk is being formatted. Please try again later.");
+		setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		if(disknum==1){
+			var tmp=cf.disk_1_scan_status.value.substring(0,8);
+			
+			cf.h_scan_disks.value="1";
+			if(tmp == "Scanning"){
+				cf.todo.value="stop_scan";
+				clearTimeout(the_time1);
+				clearTimeout(the_timeout);
+				cf.disk_1_scan_status.value="Stopping...";
+//				show_hide("scanStatus", true);
+//				pc=0;
+//				load_stop_scan();
+				disAllButtons();
+				cf.submit();
+				return;
+			}
+		}
+		else if(disknum==2){
+			var tmp=cf.disk_2_scan_status.value.substring(0,8);
+			
+			cf.h_scan_disks.value="2";
+			if(tmp == "Scanning"){
+				cf.todo.value="stop_scan";
+				clearTimeout(the_time2);
+				clearTimeout(the_timeout);
+				cf.disk_2_scan_status.value="Stopping...";
+//				show_hide("scanStatus", true);
+//				pc=0;
+//				load_stop_scan();
+				disAllButtons();				
+				cf.submit();
+				return;
+			}
+		}
+		alert("One disk is in scandisk. Please try again later.");
+		setTimeout("do_refresh_scan()",10000);
+		return;
+	}	
+	if(disknum==1){
+		cf.h_scan_disks.value="1";
+		if(cf.disk_1_scan_status.value=="N/A"){
+			alert("Please insert disk first.");
+			return;
+		}
+		if(cf.disk_1_format_status.value!="Formatted"){
+			alert("Disk 1 isn't formatted, cannot do scandisk.");
+			return;
+		}
+		if(!confirm('The Scandisk will terminate all connections. \nDo you want to continue?\nClick OK to continue, Cancel to abort. '))
+			return;
+		cf.todo.value="start_scan";
+		cf.disk_1_scan_status.value="Scanning...";
+		show_stat(1);
+		in_scandisk=1;
+//		show_hide("scanStatus", true);
+//		load_scan();
+		disAllButtons();
+		cf.scan_disk1.disabled=false;		
+		cf.submit();
+		return;
+	}
+	else if(disknum==2){
+		cf.h_scan_disks.value="2";
+		if(cf.disk_2_scan_status.value=="N/A"){
+			alert("Please insert disk first.");
+			return;
+		}
+		if(cf.disk_2_format_status.value!="Formatted"){
+			alert("Disk 2 isn't formatted, cannot do scandisk.");
+			return;
+		}		
+		if(!confirm('The Scandisk will terminate all connections. \nDo you want to continue?\nClick OK to continue, Cancel to abort. '))
+			return;
+		cf.todo.value="start_scan";
+		cf.disk_2_scan_status.value="Scanning...";
+		show_stat(2);
+		in_scandisk=1;
+//		show_hide("scanStatus", true);
+//		load_scan();
+		disAllButtons();
+		cf.scan_disk2.disabled=false;		
+		cf.submit();
+		return;
+	}	
+	
+	return;
+}
+
+function scan_lvm()
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+		setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		var tmp=cf.lvm_scan_status.value.substring(0,8);
+		
+		cf.h_scan_disks.value="3";
+		if(tmp == "Scanning"){
+			cf.todo.value="stop_scan";
+			clearTimeout(the_time3);
+			clearTimeout(the_timeout);
+			cf.lvm_scan_status.value="Stopping...";
+//			show_hide("scanStatus", true);
+//			pc=0;
+//			load_stop_scan();
+			disAllButtons();			
+			cf.submit();
+			return;
+		}	
+		alert("Scandisk is in progress. Please try again later.");
+		setTimeout("do_refresh_scan()",10000);
+		return;
+	}	
+	cf.h_scan_disks.value="3";
+	if(cf.lvm_scan_status.value=="N/A"){
+		alert("Please insert disk first.");
+		return;
+	}
+	if(cf.lvm_format_status.value!="Formatted"){
+		alert("LVM isn't formatted, cannot do scandisk.");
+		return;
+	}	
+	if(!confirm('The Scandisk will terminate all connections. \nDo you want to continue?\nClick OK to continue, Cancel to abort. '))
+		return;
+	cf.todo.value="start_scan";
+	cf.lvm_scan_status.value="Scanning...";
+	show_stat(3);
+	in_scandisk=1;
+//	show_hide("scanStatus", true);
+//	load_scan();
+	disAllButtons();
+	cf.scan_lvm0.disabled=false;	
+	cf.submit();
+	return;
+}
+
+function scan_raid(level)
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+		setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+	
+		cf.h_scan_disks.value="3";
+		if(level==0){
+			var tmp=cf.raid_0_scan_status.value.substring(0,8);
+			if(tmp == "Scanning"){
+				cf.todo.value="stop_scan";
+				clearTimeout(the_time4);
+				clearTimeout(the_timeout);
+				cf.raid_0_scan_status.value="Stopping...";
+//				pc=0;
+//				load_stop_scan();
+				disAllButtons();				
+				cf.submit();
+				return;
+			}	
+		}
+		else if(level==1){
+			var tmp=cf.raid_1_scan_status.value.substring(0,8);
+			if(tmp == "Scanning"){
+				cf.todo.value="stop_scan";
+				clearTimeout(the_time5);
+				clearTimeout(the_timeout);
+				cf.raid_1_scan_status.value="Stopping...";
+//				pc=0;
+//				load_stop_scan();
+				disAllButtons();				
+				cf.submit();
+				return;
+			}	
+		}
+		alert("Scandisk is in progress. Please try again later.");
+		setTimeout("do_refresh_scan()",10000);
+		return;
+	}	
+	cf.h_scan_disks.value="3";
+	if(level==0){
+		if(cf.raid_0_scan_status.value=="N/A"){
+			alert("Please insert disk first.");
+			return;
+		}
+		if(cf.raid_0_format_status.value!="Formatted"){
+			alert("RAID 0 isn't formatted, cannot do scandisk.");
+			return;
+		}	
+		if(!confirm('The Scandisk will terminate all connections. \nDo you want to continue?\nClick OK to continue, Cancel to abort. '))
+			return;
+		cf.todo.value="start_scan";
+		cf.raid_0_scan_status.value="Scanning...";
+		show_stat(4);
+		in_scandisk=1;
+//		show_hide("scanStatus", true);
+//		load_scan();
+		disAllButtons();
+		cf.scan_raid0.disabled=false;		
+		cf.submit();
+		return;
+	}
+	else if(level==1){
+		if(cf.raid_1_scan_status.value=="N/A"){
+			alert("Please insert disk first.");
+			return;
+		}
+		if(cf.raid_1_format_status.value!="Formatted"){
+			alert("RAID 1 isn't formatted, cannot do scandisk.");
+			return;
+		}		
+		if(!confirm('The Scandisk will terminate all connections. \nDo you want to continue?\nClick OK to continue, Cancel to abort. '))
+			return;
+		cf.todo.value="start_scan";
+		cf.raid_1_scan_status.value="Scanning...";
+		show_stat(5);
+		in_scandisk=1;
+//		show_hide("scanStatus", true);
+//		load_scan();
+		disAllButtons();
+		cf.scan_raid1.disabled=false;		
+		cf.submit();
+		return;
+	}
+	return;
+}
+
+function saveIt()
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+//		setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		alert("Scandisk is in progress. Please try again later.");
+	//	setTimeout("do_refresh_scan()",10000);
+		return;
+	}
+
+	if(cf.fan_off.options.selectedIndex==0)
+		cf.h_fan_off.value="10";
+	else if(cf.fan_off.options.selectedIndex==1)
+		cf.h_fan_off.value="20";
+	else if(cf.fan_off.options.selectedIndex==3)
+		cf.h_fan_off.value="0";
+	else 
+		cf.h_fan_off.value="40";			
+	cf.todo.value = "save";
+	if(checkValue()){
+		if(cf.h_mail_enable.value!='yes' && cf.disk_full_alert.checked){
+			alert("You have configured the server to send e-mail alert when disk is full.\nYou need enable E-Mail Alert function in 'System Options' screen.");
+		}	
+		parent.document.forms[0].do_save.disabled=true;
+		cf.submit();
+	}
+}
+
+function checkSmart(disk_num)
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+//		setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		alert("Scandisk is in progress. Please try again later.");
+//		setTimeout("do_refresh_scan()",10000);
+		return;
+	}		
+	if(disk_num==1)
+		show_stat(11);
+	else
+		show_stat(12);
+	cf.todo.value="check_smart";
+	cf.h_disk_num.value=disk_num;
+	show_hide("smartStatus", true);
+    load_smart();
+	disAllButtons();
+	cf.submit();
+}
+
+function format_disk(disk_num)
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("One disk is being formatted. Please try again later.");
+		//setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		alert("One disk is in scandisk. Please try again later.");
+		//setTimeout("do_refresh_scan()",10000);
+		return;
+	}		
+	if(!confirm('All Data on the disk will be erased!\nAre you sure?\n\nClick OK to continue, Cancel to abort. '))
+		return;	
+	cf.todo.value="prepare_disk";
+	show_hide("formatStatus", true);
+    load();
+	disAllButtons();
+	if(disk_num==1){
+		cf.h_disk_num.value="1";
+		cf.disk_1_format_status.value="Formatting...";
+		show_stat(6);
+		in_format=1;
+		cf.submit();
+	}
+	else if(disk_num==2){
+		cf.h_disk_num.value="2";
+		cf.disk_2_format_status.value="Formatting...";
+		show_stat(7);
+		in_format=1;
+		cf.submit();
+	}	
+	return;
+}
+
+function format_lvm()
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+		//setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		alert("Scandisk is in progress. Please try again later.");
+		//setTimeout("do_refresh_scan()",10000);
+		return;
+	}		
+	if(!confirm('All Data will be erased!\nAre you sure?\n\nClick OK to continue, Cancel to abort. '))
+		return;	
+	cf.todo.value="prepare_disk";
+	cf.h_disk_num.value="3";
+	cf.lvm_format_status.value="Formatting...";
+	show_stat(8);
+	in_format=1;
+	show_hide("formatStatus", true);
+    load();
+	disAllButtons();
+	cf.submit();
+	return;
+}
+
+function format_raid(level)
+{
+	var cf=document.disk;
+
+	if(in_format){
+		alert("Format is in progress. Please try again later.");
+		//setTimeout("do_refresh_format()",10000);
+		return;
+	}
+	if(in_scandisk){
+		alert("Scandisk is in progress. Please try again later.");
+		//setTimeout("do_refresh_scan()",10000);
+		return;
+	}		
+	if(!confirm('All Data will be erased!\nAre you sure?\n\nClick OK to continue, Cancel to abort. '))
+		return;	
+	cf.todo.value="prepare_disk";
+	cf.h_disk_num.value="3";
+	if(level==0){
+		cf.raid_0_format_status.value="Formatting...";
+		show_stat(9);
+	}
+	else{
+		cf.raid_1_format_status.value="Formatting...";
+		show_stat(10);
+	}
+	in_format=1;
+	show_hide("formatStatus", true);
+    load();
+	disAllButtons();
+	cf.submit();
+	return;
+
+}
+
+function changeTab(url)
+{
+	parent.location.href=url;
+
+}
+
+
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+<title>Disk Utility</title>
+
+</head>
+
+<body onLoad="showAll();"  LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0" >
+<FORM name="disk" method="post" action="utility.cgi">
+<div align="left">
+          <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="note" height="36" colspan="3">Use this screen to perform any disk maintenance required.</td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Format Disk</td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="2" width="444">
+			  <table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+           @format_status# 
+  				<tr>
+              <td width="100" nowrap>USB 1: </td>
+                    <td><INPUT type="text" name="usb_1_format_status" size=20 maxlength=24 value="@usb_1_format_status#" readonly style="border-style:none"></td>
+                    <td><input type="button" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="format_usb1" value="Format" onClick="formatUSB(1)" @usb_1_partition#></td>
+                  	</tr>
+                  	<tr> 
+                    
+              <td nowrap>USB 2: </td>
+                    <td><INPUT type="text" name="usb_2_format_status" size=20 maxlength=24 value="@usb_2_format_status#" readonly style="border-style:none"></td>
+                    
+              <td><input type="button" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="format_usb2" value="Format" onClick="formatUSB(2)" @usb_2_partition#></td>
+                  </tr>
+            <tr> 
+              <td class="smsg" colspan="3"> <font face="Arial" size="2" color="#0000FF">The 
+                formatting operation will destroy any data on the disk!<br>
+                It should only be used on a newly installed disk. </font> </td>
+            </tr>
+            <tr> 
+              <td width="100" height="4"> </td>
+            </tr>
+          </table>
+          <br>
+		  <div ID="formatStatus" style="display:none">
+          <table width="400" border="0" cellpadding="0" cellspacing="0" class="std">
+            <tr> 
+              <td width="340" align="left"> <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" id="AutoNumber19" style="border-style: solid; border-width: 1px">
+                  <tr> 
+                    <td align="left"> <table id="lpc" bgcolor="#999999" height="25">
+                        <tr> 
+                          <td></TD>
+                        </TR>
+                      </table></TD>
+                  </TR>
+                </table></TD>
+              <td id="percent" width="40" align="center"></TD>
+            </TR>
+          </table></div>
+            <br>
+        </td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Scandisk</td>
+            </tr>
+			<tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="2" width="444"><table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+                  @scandisk_status# 
+                  <tr> 
+                    <td width="100" nowrap>Run Scandisk:</td>
+                    <td colspan="2" valign="top" nowrap> <select name="scan_weekday" size="1">
+                        <option>Never 
+                        <option>Every Day 
+                        <option>Every Monday 
+                        <option>Every Tuesday 
+                        <option>Every Wednesday 
+                        <option>Every Thursday 
+                        <option>Every Friday 
+                        <option>Every Saturday 
+                        <option>Every Sunday</select> <INPUT class="num" type="text" name="scan_hr" size=2 maxlength=2 value="@scan_hr#"> 
+                      <INPUT class="num" type="text" name="scan_min" size=2 maxlength=2 value="@scan_min#"> 
+                      <SELECT name="scan_ampm" size="1">
+                        <OPTION>am 
+                        <OPTION>pm</SELECT> </td>
+                  </tr>
+                  <tr> 
+                    <td colspan="3" class="smsg"> <font face="Arial" size="2" color="#0000FF">During 
+                      a Scandisk, the disk cannot be accessed. </font> </td>
+                  </tr>
+                  <tr> 
+                    <td colspan="3" height="4"> </td>
+                  </tr>
+                </table>
+           <br><div ID="scanStatus" style="display:none"><table width="400" border="0" cellpadding="0" cellspacing="0" class="std">
+            <tr> 
+              <td width="340" align="left">
+			  <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" id="AutoNumber19" style="border-style: solid; border-width: 1px">
+                  <tr> 
+                    <td align="left"> <table id="lpc_scan" bgcolor="#999999" height="25">
+                        <tr> 
+                          <td></TD>
+                        </TR>
+                      </table></TD>
+                  </TR>
+                </table></TD>
+              <td id="percent_scan" width="40" align="center"></TD>
+            </TR>
+          </table><br></div>
+          </td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">S.M.A.R.T.</td>
+            </tr>
+			<tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="2" width="444"><table class="std" width="389" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+                  <tr> 
+                    <td width="100" valign="top" nowrap>Disk 1:</td>
+                    <td width="120" valign="top" nowrap> <input name="disk_1_smart_status" type="text" size="20" maxlength="24" value="@disk_1_smart_status#" readonly> 
+                    </td>
+                    <td valign="top" nowrap><input type="button" class="btstd120"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="test_disk1" value="Test Now" onClick="checkSmart(1)"></td>
+                  </tr>
+                  <tr> 
+                    <td width="100" nowrap>Disk 2:</td>
+                    <td valign="top" nowrap><input name="disk_2_smart_status" type="text" size="20" maxlength="24" value="@disk_2_smart_status#" readonly> 
+                    </td>
+                    <td valign="top" nowrap><input type="button" class="btstd120"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="test_disk2" value="Test Now" onClick="checkSmart(2)"></td>
+                  </tr>
+                </table>
+                
+          <br> <div ID="smartStatus" style="display:none">
+          <table width="400" border="0" cellpadding="0" cellspacing="0" class="std">
+            <tr> 
+              <td width="340" align="left"> <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" id="AutoNumber19" style="border-style: solid; border-width: 1px">
+                  <tr> 
+                    <td align="left"> <table id="lpc_smart" bgcolor="#999999" height="25">
+                        <tr> 
+                          <td></TD>
+                        </TR>
+                      </table></TD>
+                  </TR>
+                </table></TD>
+              <td id="percent_smart" width="40" align="center"></TD>
+            </TR>
+          </table></div>
+          <br></td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Standby</td>
+            </tr>
+			<tr> 
+              <td>&nbsp; </td>
+              <td valign="top" colspan="2"><table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+            <tr> 
+              <TD width="455" valign="top" nowrap>Set Hard Disk to Standby Mode 
+                after 
+                <select name="hdd_shut" size="1">
+                  <option value="10">Idle 10 minutes 
+                  <option value="30">Idle 30 minutes </select>
+                . </TD>
+            </tr>
+            <tr> 
+              <TD valign="top" nowrap>Power off the fan 
+                <select name="fan_off" size="1">
+                  <option value="10">10 Minutes</option>
+                  <option value="20">20 Minutes</option>
+                  <option value="40">40 Minutes</option>
+                  <option value="0">Never</option>
+                </select>
+                after all Hard Disks are in Standby Mode.</TD>
+            </tr>
+          </table>
+            
+          <br>
+        </td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Disk Full</td>
+            </tr>
+			<tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="2" width="444"> <table class="std" border="0" cellpadding="2" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+            <tr> 
+              <td colspan="2" valign="top" nowrap><input type="checkbox" name="disk_full_alert" value="checkbox">
+                Send e-mail Alert when Disk Available Capacity is less than : 
+                <select name="hdd_limit" size="1">
+                  <option>2% 
+                  <option>2GB 
+                  <option>5GB</select> </td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+            </tr>
+          </table>
+          <br></td>
+            </tr>
+          </table>
+</div>
+
+<input type="Hidden" name="h_disk_num" value="@h_disk_num#">
+<input type="Hidden" name="h_scan_disks" value="@h_scan_disks#">
+<input type="Hidden" name="h_scan_weekday" value="@h_scan_weekday#">
+<input type="Hidden" name="h_scan_ampm" value="@h_scan_ampm#">
+<input type="Hidden" name="h_hdd_shut" value="@h_hdd_shut#">
+<input type="Hidden" name="h_idle" value="@h_idle#">
+<input type="Hidden" name="h_disk_full_alert" value="@h_disk_full_alert#">
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="this_file" value="disk_util.htm">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="h_smart_hr" value="@smart_hr#">
+<input type="Hidden" name="h_smart_min" value="@smart_min#">
+<input type="Hidden" name="h_scan_hr" value="@scan_hr#">
+<input type="Hidden" name="h_scan_min" value="@scan_min#">
+<input type="Hidden" name="h_hdd_limit" value="@h_hdd_limit#">
+<input type="Hidden" name="h_fan_off" value="@h_fan_off#">
+<input type="Hidden" name="h_mail_enable" value="@h_mail_enable#">
+<input type="Hidden" name="format_ok" value="@format_ok#">
+
+</form>
+</body>
+</html>

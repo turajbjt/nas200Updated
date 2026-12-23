@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+
+<HTML>
+<HEAD>
+<TITLE>Help - Disk Configuration</TITLE>
+
+<STYLE TYPE="text/css" TITLE="small"> 
+BODY, P {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+TABLE, TD {color : black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif; }
+p.h {color:black; font:normal bold 11pt /80% Arial,Helvetica,sans-serif;}
+b {color:black; font:normal bold 9pt Arial,Helvetica,sans-serif;}
+big, ul{color: black;	font-size : 9pt; font-family : Arial,Helvetica,sans-serif;}
+</STYLE>
+</HEAD>
+
+<BODY onLoad="self.focus()">
+<table width="100%">
+<tr>
+<td valign="bottom">
+<p class="h">Help - Disk Configuration</p></td>
+<td align="right" valign="bottom"><a href="http://www.linksys.com/support" target="ts_win">Tech Support</a></td>
+</tr>
+</table>
+<hr size=2>
+
+
+<b>Overview</b>
+<p>This screen allows you to decide the working mode of disk volume. There are 3 
+different Volume modes.</p>
+<p><b>Maximum Storage </b>
+<table border=1 cellspacing=0 cellpadding=2>
+  <tr>
+    <td valign="top" width="100">Two separate disks</td>
+    <td>Drive 1 and Drive 2 work separately (Recommended) .</td>
+</tr>
+
+<tr>
+    <td valign="top" width="100">Two disks configured as one large disk (JBOD/LVM)</td>
+    <td>Drive 1 and Drive 2 are bound into one logical volume. Total capacity 
+      is equal to the capacity of the existing drive(s). To work in this configuration, 
+      at least one drive must exist. If this configuration is selected with only 
+      one drive installed, the second drive will be configured to extend the capacity 
+      of the logical volume when it is installed.</td>
+</tr>
+</table>
+
+<p><b>Maximum Security</b>
+<table border=1 cellspacing=0 cellpadding=2>
+<tr>
+    <td valign="top" width="100">Mirroring (Raid 1)</td>
+    <td>Drive 1 is mirrored into Drive 2. Total capacity is equal to the capacity 
+      of smaller drive. To select this configuration, both drives must exist.</td>
+</tr>
+</table>
+<p><b>Maximum Speed</b>
+<table border=1 cellspacing=0 cellpadding=2>
+<tr>
+    <td valign="top" width="100">Striping (Raid 0)</td>
+    <td>Drive 1 and Drive 2 are striped into one logical volume. Total capacity 
+      is equal to two times the smaller capacity of the two drives. To select 
+      this configuration, both drives must exist.</td>
+</tr>
+</table>
+
+</body>
+</html>

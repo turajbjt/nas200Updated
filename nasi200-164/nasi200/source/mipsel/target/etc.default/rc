@@ -1,0 +1,4 @@
+#!/bin/sh
+ifconfig lo 127.0.0.1
+route add -net 127.0.0.0 netmask 255.255.255.0 lo
+/etc/rc.d/rc.sysinit 

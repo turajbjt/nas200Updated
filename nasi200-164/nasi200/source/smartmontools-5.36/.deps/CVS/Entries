@@ -1,0 +1,25 @@
+/daemon_win32.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/hostname_win32.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_darwin.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_freebsd.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_generic.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_netbsd.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_openbsd.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_solaris.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/os_win32.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/regcomp.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/regex.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/regex_internal.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/regexec.Po/1.1.1.1/Mon Aug  7 07:24:01 2006//
+/syslog_win32.Po/1.1.1.1/Mon Aug  7 07:24:02 2006//
+/atacmdnames.Po/1.3/Mon Apr  9 02:55:50 2007/-kb/
+/atacmds.Po/1.3/Mon Apr  9 02:55:51 2007/-kb/
+/ataprint.Po/1.3/Mon Apr  9 02:55:52 2007/-kb/
+/knowndrives.Po/1.3/Mon Apr  9 02:55:53 2007/-kb/
+/os_linux.Po/1.3/Mon Apr  9 02:55:56 2007/-kb/
+/scsicmds.Po/1.3/Mon Apr  9 02:55:54 2007/-kb/
+/scsiprint.Po/1.3/Mon Apr  9 02:55:55 2007/-kb/
+/smartctl.Po/1.3/Mon Apr  9 02:55:58 2007/-kb/
+/smartd.Po/1.3/Mon Apr  9 02:55:50 2007/-kb/
+/utility.Po/1.3/Mon Apr  9 02:55:55 2007/-kb/
+D

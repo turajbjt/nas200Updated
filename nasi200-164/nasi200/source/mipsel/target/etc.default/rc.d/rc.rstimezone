@@ -1,0 +1,7 @@
+#!/bin/sh
+#TIME=`/usr/sbin/hwclock`
+/usr/sbin/Set_TimeZone >/dev/null
+#/bin/date -s "$TIME"
+/usr/sbin/hwclock 
+/usr/sbin/hwclock -s >/dev/null
+

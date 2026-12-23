@@ -1,0 +1,25 @@
+#ifndef CYGONCE_PKGCONF_DEVS_ETH_RDC_R6040_H
+#define CYGONCE_PKGCONF_DEVS_ETH_RDC_R6040_H
+/*
+ * File <pkgconf/devs_eth_rdc_r6040.h>
+ *
+ * This file is generated automatically by the configuration
+ * system. It should not be edited. Any changes to this file
+ * may be overwritten.
+ */
+
+#include CYGDAT_DEVS_ETH_RDC_R6040_CFG
+#define CYGNUM_DEVS_ETH_RDC_R6040_DEV_COUNT 2
+#define CYGNUM_DEVS_ETH_RDC_R6040_DEV_COUNT_2
+#define CYGDBG_DEVS_ETH_RDC_R6040_KEEP_STATISTICS 1
+#define CYGDBG_DEVS_ETH_RDC_R6040_KEEP_R6040_STATISTICS 1
+#define CYGNUM_DEVS_ETH_RDC_R6040_MAX_RX_DESCRIPTORS 8
+#define CYGNUM_DEVS_ETH_RDC_R6040_MAX_RX_DESCRIPTORS_8
+#define MAX_RX_DESCRIPTORS 8
+#define MAX_RX_DESCRIPTORS_8
+#define CYGNUM_DEVS_ETH_RDC_R6040_MAX_TX_DESCRIPTORS 4
+#define CYGNUM_DEVS_ETH_RDC_R6040_MAX_TX_DESCRIPTORS_4
+#define MAX_TX_DESCRIPTORS 4
+#define MAX_TX_DESCRIPTORS_4
+
+#endif

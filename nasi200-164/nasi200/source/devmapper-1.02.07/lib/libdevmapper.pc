@@ -1,0 +1,11 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=/work/Linksys_SMB/source/devmapper-1.02.07/../library/lib
+includedir=/work/Linksys_SMB/source/devmapper-1.02.07/../library/include
+
+Name: devmapper
+Description: device-mapper library
+Version: "1.02.07 (2006-05-11)"
+Cflags: -I${includedir} 
+Libs: -L${libdir} -ldevmapper
+Libs.private: -lselinux -lsepol

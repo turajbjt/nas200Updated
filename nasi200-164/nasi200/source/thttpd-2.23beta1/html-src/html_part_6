@@ -1,0 +1,6 @@
+"<tr>\n"
+"<td align=\"center\"><img src=\"/%s.gif\" width=\"15\" height=\"15\" alt=\"\" border=\"0\"></td>\n"
+"<td nowrap><a href=\"/%s\">%s</a></td>\n"
+"<td nowrap align=\"right\">%s </td>\n"
+"<td nowrap align=\"right\">%s</td>\n"
+"</tr>\n"

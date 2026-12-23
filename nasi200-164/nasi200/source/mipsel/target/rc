@@ -1,0 +1,5 @@
+## Simple beta script to verify csr
+/bin/mount none /proc -t proc 2>/dev/null
+/bin/mount -tramfs none /etc 2>/dev/null
+cp /etc.default/* /etc/ -fr 2>/dev/null
+/etc/rc

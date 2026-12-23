@@ -1,0 +1,15 @@
+$Id: Changelog 164 2008-07-07 00:15:22Z jac_goudsmit $
+
+Revision 163
+The tree is now tested to run what Linksys distributes as V3.4R62.
+
+Revision 88
+Changed the directory structure back to the way Linksys stored it in 
+their source tarball, except for the locations of the build.sh and 
+build_image.sh scripts. Making the build system work in the alternate 
+(improved) directory structure just proved to be too much work for now.
+
+Revision 80
+All files from the Linksys source tarball are now stored in the SVN 
+repository. They won't build at this time because the directory 
+structure was changed.

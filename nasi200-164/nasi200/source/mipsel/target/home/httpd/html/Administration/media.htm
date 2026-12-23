@@ -1,0 +1,441 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="NMS120 1008">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var subWin;
+
+function brShare(index)
+{
+	var archive_sub = "width=800,height=560,scrollbars,menubar,resizable,status,dependent=yes";
+
+	subWin=window.open('/Administration/archive.cgi?next_file=sub_folder.htm&media_path=' + index,'Subdirectory',archive_sub);
+	return;
+}
+
+function removeFirstLastSpace(str)
+{
+        return str.replace(/(^\s*)|(\s*$)/g, "");
+}
+
+function shutSubWin()
+{
+	if ( ((subWin != null) && (subWin.close)) ||
+		((subWin != null) && (subWin.closed==false)) )
+		subWin.close();
+}
+
+function saveIt()
+{
+	var cf = document.media;
+	var error_msg="";
+	
+	if(cf.upnp_av_enable.checked){
+		if(cf.upnp_name.value.length <= 0){
+			alert("Please specify the Server Name.");
+			return;
+		}
+		if(!cf.upnp_av_folder_1.checked && !cf.upnp_av_folder_2.checked && !cf.upnp_av_folder_3.checked && !cf.upnp_av_folder_4.checked){
+			alert("Please specify one Content Directory at least.");
+			return;
+		}
+		if(cf.content_scan[1].checked && cf.scan_interval.value.length <= 0){
+			alert("Scheduled Scan cannot be blank.");
+			return;
+		}		
+		if(cf.content_scan[1].checked || cf.scan_interval.value.length){
+			error_msg = checkInt(cf.scan_interval, "Scheduled Scan", 1, 1440, true);
+			if (error_msg.length > 0){
+				alert(error_msg);
+				return false;
+			}	
+		}	
+	}
+
+	cf.h_upnp_av.value=(cf.upnp_av_enable.checked)?"checked":"unchecked";
+	cf.h_upnp_av_folder_1.value=(cf.upnp_av_folder_1.checked)?"checked":"unchecked";
+	cf.h_upnp_av_folder_2.value=(cf.upnp_av_folder_2.checked)?"checked":"unchecked";
+	cf.h_upnp_av_folder_3.value=(cf.upnp_av_folder_3.checked)?"checked":"unchecked";
+	cf.h_upnp_av_folder_4.value=(cf.upnp_av_folder_4.checked)?"checked":"unchecked";
+	
+	if(cf.upnp_av_folder_1.checked && !cf.upnp_av_path_1.value.length){
+		alert("Please specify the right directory.");
+		return false;
+	}
+	if(cf.upnp_av_folder_2.checked && !cf.upnp_av_path_2.value.length){
+		alert("Please specify the right directory.");
+		return false;
+	}
+	if(cf.upnp_av_folder_3.checked && !cf.upnp_av_path_3.value.length){
+		alert("Please specify the right directory.");
+		return false;
+	}			
+	if(cf.upnp_av_folder_4.checked && !cf.upnp_av_path_4.value.length){
+		alert("Please specify the right directory.");
+		return false;
+	}	
+	cf.h_content_type_1.value=cf.content_type_1.selectedIndex;
+	cf.h_content_type_2.value=cf.content_type_2.selectedIndex;
+	cf.h_content_type_3.value=cf.content_type_3.selectedIndex;
+	cf.h_content_type_4.value=cf.content_type_4.selectedIndex;
+	cf.h_upnp_name.value=cf.upnp_name.value;
+	if(cf.content_scan[1].checked)
+		cf.h_content_scan.value="1";
+	else
+		cf.h_content_scan.value="-1";
+	cf.todo.value="save";
+	parent.document.forms[0].do_save.disabled=true;	
+	cf.rescan_now.disabled=true;
+	cf.submit();
+	return;
+}
+
+function rescan_data()
+{
+	var cf = document.media;
+
+	cf.todo.value="rescan_data";
+	parent.document.forms[0].do_save.disabled=true;	
+	cf.rescan_now.disabled=true;
+	cf.submit();
+	return;
+}
+
+function loadAll()
+{
+	var cf = document.media;
+	var index=0;
+
+	cf.upnp_av_enable.checked=(cf.h_upnp_av.value=="checked");
+	cf.upnp_av_folder_1.checked=(cf.h_upnp_av_folder_1.value=="checked");
+	cf.upnp_av_folder_2.checked=(cf.h_upnp_av_folder_2.value=="checked");
+	cf.upnp_av_folder_3.checked=(cf.h_upnp_av_folder_3.value=="checked");
+	cf.upnp_av_folder_4.checked=(cf.h_upnp_av_folder_4.value=="checked");
+	if(cf.h_content_type_1.value >=0 && cf.h_content_type_1.value<=3)
+		cf.content_type_1.selectedIndex=cf.h_content_type_1.value;		
+	if(cf.h_content_type_2.value >=0 && cf.h_content_type_2.value<=3)
+		cf.content_type_2.selectedIndex=cf.h_content_type_2.value;		
+	if(cf.h_content_type_3.value >=0 && cf.h_content_type_3.value<=3)
+		cf.content_type_3.selectedIndex=cf.h_content_type_3.value;					
+	if(cf.h_content_type_4.value >=0 && cf.h_content_type_4.value<=3)
+		cf.content_type_4.selectedIndex=cf.h_content_type_4.value;
+	if(cf.h_content_scan.value=='1')
+		cf.content_scan[1].checked=true;
+	else
+		cf.content_scan[0].checked=true;
+
+	setDisable();
+	parent.document.forms[0].do_save.disabled=false;
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';	
+}
+
+function resetText()
+{
+	var cf = document.media;
+	
+	cf.upnp_name.value=cf.h_upnp_name.value;
+	cf.upnp_av_path_1.value=cf.h_upnp_av_path_1.value;
+	cf.upnp_av_path_2.value=cf.h_upnp_av_path_2.value;
+	cf.upnp_av_path_3.value=cf.h_upnp_av_path_3.value;
+	cf.upnp_av_path_4.value=cf.h_upnp_av_path_4.value;
+	cf.scan_interval.value=cf.h_scan_interval.value;
+	loadAll();	
+}
+
+function checkBrowse(num)
+{
+	var cf=document.media;
+
+	if(num==1){
+		if(cf.upnp_av_folder_1.checked && cf.upnp_av_enable.checked){
+			cf.content_type_1.disabled=false;
+			cf.br_share_1.disabled=false;
+		}
+		else{
+			cf.content_type_1.disabled=true;
+			cf.br_share_1.disabled=true;
+		}
+	}
+	else if(num==2){
+		if(cf.upnp_av_folder_2.checked && cf.upnp_av_enable.checked){
+			cf.content_type_2.disabled=false;
+			cf.br_share_2.disabled=false;
+		}
+		else{
+			cf.content_type_2.disabled=true;
+			cf.br_share_2.disabled=true;
+		}
+	}
+	else if(num==3){
+		if(cf.upnp_av_folder_3.checked && cf.upnp_av_enable.checked){
+			cf.content_type_3.disabled=false;
+			cf.br_share_3.disabled=false;
+		}
+		else{
+			cf.content_type_3.disabled=true;
+			cf.br_share_3.disabled=true;
+		}
+	}	
+	else if(num==4){
+		if(cf.upnp_av_folder_4.checked && cf.upnp_av_enable.checked){
+			cf.content_type_4.disabled=false;
+			cf.br_share_4.disabled=false;
+		}
+		else{
+			cf.content_type_4.disabled=true;
+			cf.br_share_4.disabled=true;
+		}
+	}	
+}
+
+function setDisable()
+{
+	var cf=document.media;
+	
+	if(cf.upnp_av_enable.checked){
+		cf.upnp_name.disabled=false;
+		cf.upnp_name.style.backgroundColor="#FFFFFF";
+		cf.upnp_av_folder_1.disabled=false;
+		cf.upnp_av_path_1.disabled=false;
+		cf.content_type_1.disabled=false;
+		cf.br_share_1.disabled=false;
+		
+		cf.upnp_av_folder_2.disabled=false;
+		cf.upnp_av_path_2.disabled=false;
+		cf.content_type_2.disabled=false;
+		cf.br_share_2.disabled=false;
+
+		cf.upnp_av_folder_3.disabled=false;
+		cf.upnp_av_path_3.disabled=false;
+		cf.content_type_3.disabled=false;
+		cf.br_share_3.disabled=false;
+
+		cf.upnp_av_folder_4.disabled=false;
+		cf.upnp_av_path_4.disabled=false;
+		cf.content_type_4.disabled=false;
+		cf.br_share_4.disabled=false;						
+		
+		cf.content_scan[0].disabled=false;
+		cf.content_scan[1].disabled=false;
+		cf.rescan_now.disabled=false;
+		cf.scan_interval.disabled=false;
+		cf.scan_interval.style.backgroundColor="#FFFFFF";
+	}
+	else{
+		cf.upnp_name.disabled=true;
+		cf.upnp_name.style.backgroundColor="#DDDDDD";
+		cf.upnp_av_folder_1.disabled=true;
+		cf.upnp_av_path_1.disabled=true;
+		cf.content_type_1.disabled=true;
+		cf.br_share_1.disabled=true;
+		
+		cf.upnp_av_folder_2.disabled=true;
+		cf.upnp_av_path_2.disabled=true;
+		cf.content_type_2.disabled=true;
+		cf.br_share_2.disabled=true;
+
+		cf.upnp_av_folder_3.disabled=true;
+		cf.upnp_av_path_3.disabled=true;
+		cf.content_type_3.disabled=true;
+		cf.br_share_3.disabled=true;
+
+		cf.upnp_av_folder_4.disabled=true;
+		cf.upnp_av_path_4.disabled=true;
+		cf.content_type_4.disabled=true;
+		cf.br_share_4.disabled=true;						
+		cf.content_scan[0].disabled=true;
+		cf.content_scan[1].disabled=true;
+		cf.scan_interval.disabled=true;
+		cf.rescan_now.disabled=true;
+		cf.scan_interval.style.backgroundColor="#DDDDDD";
+	}
+	checkBrowse(1);
+	checkBrowse(2);
+	checkBrowse(3);
+	checkBrowse(4);	
+}
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+<title>Media Server</title>
+
+<body onLoad="showMsg();loadAll()"  LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0"  onUnload="shutSubWin();">
+<FORM name="media" method="post" action="setup.cgi">
+<div align="left">
+    <table width="680" height="100%" border="0" cellpadding="0" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+      <tr> 
+              <td width="10"></td>
+			  <td width="650" class="note" height="36" colspan="3">You can enable/disable 
+          and configure the Media Server Services to share the media contents to other media client(s).</td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Media 
+          Server</td>
+            </tr>
+            <tr> 
+              <td width="10">&nbsp; </td>
+              <td valign="top" colspan="2" width="543">
+          <table class="std" width="600" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+            <tr> 
+              <td width="20"><input name="upnp_av_enable" type="checkbox" id="upnp_av_enable5" value="upnp_av_enable" onClick="setDisable()"></td>
+              <td colspan="2" nowrap><strong>Enable Media Server</strong></td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td width="110">Server Name: &nbsp; </td>
+              <td width="433"> <input name="upnp_name" type="text" id="upnp_name3" value="@upnp_name#" size="24" maxlength="24" onBlur="this.value=ignoreSpaces(this.value);" > 
+              </td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td colspan="2" nowrap>Content Directory:</td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td colspan="2" nowrap> <div align="center"> 
+                  <table width="97%" border="0" cellspacing="0" cellpadding="0">
+                    <tr> 
+                      <td width="20" nowrap>&nbsp;</td>
+                      <td colspan="2" nowrap> <div align="center">Directory</div></td>
+                      <td width="100" nowrap>&nbsp;</td>
+                    </tr>
+                    <tr> 
+                      <td nowrap><input name="upnp_av_folder_1" type="checkbox" id="upnp_av_folder_1" value="upnp_av_folder_1" onClick="checkBrowse(1)"></td>
+                      <td valign="middle" nowrap> 
+                        <div align="left"> 
+                          &nbsp;
+                          <input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="br_share_1" value="Browse" onClick="brShare(1)">
+                          &nbsp;</div></td>
+                      <td width="360" valign="middle" nowrap> 
+                        <div align="center">
+                          <input name="upnp_av_path_1" type="text" id="upnp_av_path_1" value="@upnp_av_path_1#" size="48" maxlength="255" style="background-color: #DDDDDD" onBlur='this.value=removeFirstLastSpace(this.value)' readonly>
+                        </div></td>
+                      <td width="100" nowrap> <div align="left">
+                          <select name="content_type_1">
+                            <option>All 
+                            <option>Music 
+                            <option>Picture 
+                            <option>Video 
+                          </select>
+                        </div></td>
+                    </tr>
+                    <tr> 
+                      <td nowrap><input name="upnp_av_folder_2" type="checkbox" id="upnp_av_folder_2" value="upnp_av_folder_2" onClick="checkBrowse(2)">
+                      </td>
+                      <td nowrap> <div align="left"> &nbsp;
+                          <input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="br_share_2" value="Browse" onClick="brShare(2)">
+                          &nbsp; </div></td>
+                      <td nowrap><div align="center">
+                          <input name="upnp_av_path_2" type="text" id="upnp_av_path_2" value="@upnp_av_path_2#" size="48" maxlength="255" style="background-color: #DDDDDD" onBlur='this.value=removeFirstLastSpace(this.value)' readonly>
+                        </div></td>
+                      <td nowrap> <div align="left">
+                          <select name="content_type_2">
+                            <option>All 
+                            <option>Music 
+                            <option>Picture 
+                            <option>Video 
+                          </select>
+                        </div></td>
+                    </tr>
+                    <tr> 
+                      <td nowrap><input name="upnp_av_folder_3" type="checkbox" id="upnp_av_folder_3" value="upnp_av_folder_3"  onClick="checkBrowse(3)"></td>
+                      <td nowrap> <div align="left"> &nbsp; 
+                          <input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="br_share_3" value="Browse" onClick="brShare(3)">
+                          &nbsp; </div></td>
+                      <td nowrap><div align="center">
+                          <input name="upnp_av_path_3" type="text" id="upnp_av_path_3" value="@upnp_av_path_3#" size="48" maxlength="255" style="background-color: #DDDDDD" onBlur='this.value=removeFirstLastSpace(this.value)' readonly>
+                        </div></td>
+                      <td nowrap> <div align="left">
+                          <select name="content_type_3">
+                            <option>All 
+                            <option>Music 
+                            <option>Picture 
+                            <option>Video 
+                          </select>
+                        </div></td>
+                    </tr>
+                    <tr> 
+                      <td nowrap><input name="upnp_av_folder_4" type="checkbox" id="upnp_av_folder_4" value="upnp_av_folder_4"  onClick="checkBrowse(4)"></td>
+                      <td nowrap> <div align="left"> &nbsp;
+                          <input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="br_share_4" value="Browse" onClick="brShare(4)">
+                          &nbsp; </div></td>
+                      <td nowrap><div align="center">
+                          <input name="upnp_av_path_4" type="text" id="upnp_av_path_42" value="@upnp_av_path_4#" size="48" maxlength="255" style="background-color: #DDDDDD" onBlur='this.value=removeFirstLastSpace(this.value)' readonly>
+                        </div></td>
+                      <td nowrap> <div align="left">
+                          <select name="content_type_4">
+                            <option>All 
+                            <option>Music 
+                            <option>Picture 
+                            <option>Video 
+                          </select>
+                        </div></td>
+                    </tr>
+                  </table>
+                </div></td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td nowrap>Content Scan:</td>
+              <td nowrap> <input type="radio" name="content_scan" value="-1"> 
+                &nbsp;Continuous Scan </td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td nowrap>&nbsp;</td>
+              <td nowrap><input type="radio" name="content_scan" value="1"> 
+                &nbsp;Scheduled Scan in 
+                <input name="scan_interval" type="text" value="@scan_interval#" size="8" maxlength="7" onBlur="this.value=ignoreSpaces(this.value);">
+                Minutes (1-1440)</td>
+            </tr>
+            <tr> 
+              <td>&nbsp;</td>
+              <td nowrap>&nbsp;</td>
+              <td nowrap><input type="button" class="btstd120" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank120_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank120_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank120.gif)'" name="rescan_now" value="Scan Now" onClick="rescan_data()"> 
+              </td>
+            </tr>
+          </table>
+          <br>
+          </td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="80%" colspan="3"></td>
+            </tr>
+          </table>
+</div>
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="h_upnp_av" value="@h_upnp_av#">
+<input type="Hidden" name="h_upnp_av_folder_1" value="@h_upnp_av_folder_1#">
+<input type="Hidden" name="h_upnp_av_folder_2" value="@h_upnp_av_folder_2#">
+<input type="Hidden" name="h_upnp_av_folder_3" value="@h_upnp_av_folder_3#">
+<input type="Hidden" name="h_upnp_av_folder_4" value="@h_upnp_av_folder_4#">
+<input type="Hidden" name="h_upnp_av_path_1" value="@upnp_av_path_1#">
+<input type="Hidden" name="h_upnp_av_path_2" value="@upnp_av_path_2#">
+<input type="Hidden" name="h_upnp_av_path_3" value="@upnp_av_path_3#">
+<input type="Hidden" name="h_upnp_av_path_4" value="@upnp_av_path_4#">
+
+<input type="Hidden" name="h_content_type_1" value="@h_content_type_1#">
+<input type="Hidden" name="h_content_type_2" value="@h_content_type_2#">
+<input type="Hidden" name="h_content_type_3" value="@h_content_type_3#">
+<input type="Hidden" name="h_content_type_4" value="@h_content_type_4#">
+<input type="Hidden" name="h_content_scan" value="@h_content_scan#">
+
+<input type="Hidden" name="h_scan_interval" value="@scan_interval#">
+<input type="Hidden" name="h_upnp_name" value="@upnp_name#">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="this_file" value="media.htm">
+</form> 
+</body>
+</font></font></html>

@@ -1,0 +1,177 @@
+src/startup.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/startup.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/prestart.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/prestart.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/pkgstart.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/pkgstart.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/userstart.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/userstart.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/dummyxxmain.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/dummyxxmain.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/null.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/null.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/simple.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/simple.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h
+src/fancy.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/fancy.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h
+src/buffer.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/buffer.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h
+src/diag.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/diag.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pc.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pcmb.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/diag.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stdarg.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stdarg.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_smp.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_diag.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_if.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-threads-api.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-thread-syscall.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/limits.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/isoinfra.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/limits.h
+src/tcdiag.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/tcdiag.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pc.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal_i386_pcmb.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/hal.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_arch.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/diag.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stdarg.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stdarg.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/testcase.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/var_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_intr.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/plf_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/pcmb_io.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_smp.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/hal_if.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-threads-api.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/dbg-thread-syscall.h
+src/memcpy.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/memcpy.c \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/memset.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/memset.c \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_trac.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h
+src/delete.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/delete.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h
+src/eprintf.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/eprintf.c \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/isoinfra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/diag.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stdarg.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stdarg.h
+src/pure.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/pure.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h
+src/abort.o.d: /ecos/ecos-2.0/packages/infra/v2_0/src/abort.cxx \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/infra.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/pkgconf/system.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_ass.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/infra/cyg_type.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/stddef.h \
+  /ecos/gnutools/i386-elf/lib/gcc-lib/i386-elf/3.2.1/include/stddef.h \
+  /ecos/ecos-2.0/tools/bin/RDC_redboot_install/include/cyg/hal/basetype.h

@@ -1,0 +1,3 @@
+everyone=admin:0,guest:0
+administrators=admin:0
+guest=admin:0,guest:0

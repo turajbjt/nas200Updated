@@ -1,0 +1,29 @@
+#!/bin/sh
+Set_Led r_blinking &>/dev/null
+Set_Led fan_on 2>/dev/null
+/bin/echo  "Creating ramfs for /tmp:"; mount -t ramfs none /tmp -o maxsize=512
+mkdir /tmp/dev;cp /dev/* /tmp/dev/ -fra;mount none /dev/ -tramfs;cp /tmp/dev/* /dev/ -fra;rm -fr /tmp/dev/
+mount -t ramfs none /mnt maxsize=12 2>/dev/null
+mkdir -p /mnt/tmpmnt 2>/dev/null
+mkdir -p /mnt/tmpmnt/data 2>/dev/null
+mkdir -p /mnt/tmpmnt/conf 2>/dev/null
+mkdir -p /mnt/backup 2>/dev/null
+mkdir -p /mnt/queue 2>/dev/null
+/bin/echo  "Starting Set CGI_ds.conf:"; /usr/sbin/rc.bootbin 
+/bin/echo  "Restore time and timezone:"; /etc/rc.d/rc.rstimezone
+/bin/echo  "Restore usrgrpshares:"; /usr/sbin/reset_ugs 
+/bin/echo  "Starting WEB Server:"; /etc/rc.d/rc.thttpd
+/bin/echo  "Starting samba:"; /etc/rc.d/rc.samba
+/bin/echo  "Starting download:"; /usr/sbin/download
+/bin/echo  "Starting INET Server:"; /etc/rc.d/rc.xinetd
+/bin/echo  "Starting QuickSet Daemon :"; /etc/rc.d/rc.quickset
+/bin/echo  "Starting Rest Task :"; /etc/rc.d/rc.local
+killall Set_Led
+sleep 1
+/bin/echo  "Checking disk status :"; /usr/sbin/CheckDiskFull 2>/dev/null
+/usr/sbin/CheckHDDDrive 2>/dev/null
+Set_Led ready 
+sleep 2
+Set_Led beep1
+Set_Led beep1
+/etc/rc.d/rc.samba 2>/dev/null

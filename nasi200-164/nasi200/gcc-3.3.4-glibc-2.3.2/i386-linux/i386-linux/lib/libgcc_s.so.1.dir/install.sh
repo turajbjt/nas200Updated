@@ -1,0 +1,2 @@
+#!/bin/sh
+sh /opt/crosstool/gcc-3.3.4-glibc-2.3.2/i386-linux/libexec/install-shared-lib.sh /opt/crosstool/gcc-3.3.4-glibc-2.3.2/i386-linux/i386-linux/lib/libgcc_s.so.1.dir

@@ -1,0 +1,561 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>Partition & Format</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!--  Start Script
+var usb_size=@usb_size#;
+var timeout_time;
+var time;
+
+function disButton()
+{
+	var cf=document.usb_disk;
+	
+	cf.do_apply.disabled=true;
+	cf.do_close.disabled=true;
+}
+
+var showit = "block";
+var hideit = "none";
+var pc = 0; 
+
+function setDisabled(OnOffFlag,formFields)
+{
+	for (var i = 1; i < setDisabled.arguments.length; i++)
+		setDisabled.arguments[i].disabled = OnOffFlag;
+}
+
+function show_hide(el,shownow)  // IE & NS6; shownow = true, false
+{
+	if (document.all)
+		document.all(el).style.display = (shownow) ? showit : hideit ;
+	else if (document.getElementById)
+		document.getElementById(el).style.display = (shownow) ? showit : hideit ;
+}
+
+function load() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc", pc+"%");
+	setHTML(self, "percent", pc+"%");
+	time = setTimeout("load()",timeout_time);//unit:0.001 second
+} 
+
+function setHTML(windowObj, el, htmlStr)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).innerHTML = htmlStr;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).innerHTML = htmlStr;
+	}
+}
+
+function setWidth(windowObj, el, newwidth)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).style.width = newwidth ;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).style.width = newwidth;
+	}
+}
+
+function checkSize(partition)
+{
+	var cf=document.usb_disk;
+	var error_msg="";
+	var used_size=0;
+	
+	if(partition==1){
+		if(cf.p1_enable.checked && cf.p1_size[0].checked){
+			error_msg = checkInt(cf.p1_space, "Size of Partition 1", 64, 9999999, true);
+			if (error_msg.length > 0){
+				alert(error_msg);
+				return false;
+			}		
+			if(parseInt(cf.p1_space.value) > usb_size){
+				alert("Size of Partition 1 is too large.");
+				return false;
+			}
+		
+		}
+	}
+	else if(partition==2){
+		if(cf.p2_enable.checked && cf.p2_size[0].checked){
+			error_msg = checkInt(cf.p2_space, "Size of Partition 2", 64, 9999999, true);
+			if (error_msg.length > 0){
+				alert(error_msg);
+				return false;
+			}		
+			if(cf.p1_enable.checked && cf.p1_size[0].checked)
+				used_size+=parseInt(cf.p1_space.value);
+			used_size+=parseInt(cf.p2_space.value);
+			if(used_size > usb_size){
+				alert("Size of Partition 2 is too large.");
+				return false;
+			}
+		}
+	}
+	else if(partition==3){
+		if(cf.p3_enable.checked && cf.p3_size[0].checked){
+			error_msg = checkInt(cf.p3_space, "Size of Partition 3", 64, 9999999, true);
+			if (error_msg.length > 0){
+				alert(error_msg);
+				return false;
+			}		
+			if(cf.p1_enable.checked && cf.p1_size[0].checked)
+				used_size+=parseInt(cf.p1_space.value);
+			if(cf.p2_enable.checked && cf.p2_size[0].checked)
+				used_size+=parseInt(cf.p2_space.value);				
+			used_size+=parseInt(cf.p3_space.value);
+			if(used_size > usb_size){
+				alert("Size of Partition 3 is too large.");
+				return false;
+			}
+		}
+	}
+	else if(partition==4){
+		if(cf.p4_enable.checked && cf.p4_size[0].checked){
+			error_msg = checkInt(cf.p4_space, "Size of Partition 4", 64, 9999999, true);
+			if (error_msg.length > 0){
+				alert(error_msg);
+				return false;
+			}		
+			if(cf.p1_enable.checked && cf.p1_size[0].checked)
+				used_size+=parseInt(cf.p1_space.value);
+			if(cf.p2_enable.checked && cf.p2_size[0].checked)
+				used_size+=parseInt(cf.p2_space.value);
+			if(cf.p3_enable.checked && cf.p3_size[0].checked)
+				used_size+=parseInt(cf.p3_space.value);								
+			used_size+=parseInt(cf.p4_space.value);
+			if(used_size > usb_size){
+				alert("Size of Partition 4 is too large.");
+				return false;
+			}
+		}
+	}		
+	return true;
+}
+
+function setDisable(partition)
+{
+	var cf=document.usb_disk;
+	
+	if(cf.removable_disk.value!="yes"){
+		if(partition==1 && !cf.p1_enable.checked)
+			return;
+		if(partition==2 && !cf.p2_enable.checked)
+			return;
+		if(partition==3 && !cf.p3_enable.checked)
+			return;
+	}				
+	if(partition==1){
+		cf.p2_enable.checked=false;
+		cf.p2_enable.disabled=true;
+		cf.p2_space.disabled=true;
+		cf.p2_size[0].disabled=true;
+		cf.p2_size[1].disabled=true;
+	}
+	if(partition==1 || partition==2){
+		cf.p3_enable.checked=false;
+		cf.p3_enable.disabled=true;
+		cf.p3_space.disabled=true;
+		cf.p3_size[0].disabled=true;
+		cf.p3_size[1].disabled=true;
+	}
+	if(partition==1 || partition==2 || partition==3){
+		cf.p4_enable.checked=false;
+		cf.p4_enable.disabled=true;
+		cf.p4_space.disabled=true;
+		cf.p4_size[0].disabled=true;
+		cf.p4_size[1].disabled=true;
+	}
+
+}
+
+function setEnable(partition)
+{
+	var cf=document.usb_disk;
+
+	if(partition==1 && !cf.p1_enable.checked)
+		return;
+	if(partition==2 && !cf.p2_enable.checked)
+		return;
+	if(partition==3 && !cf.p3_enable.checked)
+		return;
+	if(cf.removable_disk.value=="yes")
+		return;	
+	if(partition==1){
+		checkSize(1);
+		cf.p2_enable.disabled=false;
+		cf.p2_space.disabled=false;
+		cf.p2_size[0].disabled=false;
+		cf.p2_size[1].disabled=false;
+	}
+	if(partition==1 || partition==2){
+		if(partition==2)
+			checkSize(2);
+		cf.p3_enable.disabled=false;
+		cf.p3_space.disabled=false;
+		cf.p3_size[0].disabled=false;
+		cf.p3_size[1].disabled=false;
+	}
+	if(partition==1 || partition==2 || partition==3){
+		if(partition==3)
+			checkSize(3);	
+		cf.p4_enable.disabled=false;
+		cf.p4_space.disabled=false;
+		cf.p4_size[0].disabled=false;
+		cf.p4_size[1].disabled=false;
+	}
+	if(partition==4)
+		checkSize(4);
+	return;	
+}
+
+function setEnable_1(partition)
+{
+	var cf=document.usb_disk;
+
+	if(cf.removable_disk.value=="yes")
+		return;
+	if(partition==1){
+		cf.p2_enable.disabled=false;
+		cf.p2_space.disabled=false;
+		cf.p2_size[0].disabled=false;
+		cf.p2_size[1].disabled=false;
+	}
+	if(partition==1 || partition==2){
+		cf.p3_enable.disabled=false;
+		cf.p3_space.disabled=false;
+		cf.p3_size[0].disabled=false;
+		cf.p3_size[1].disabled=false;
+	}
+	if(partition==1 || partition==2 || partition==3){
+		cf.p4_enable.disabled=false;
+		cf.p4_space.disabled=false;
+		cf.p4_size[0].disabled=false;
+		cf.p4_size[1].disabled=false;
+	}
+
+	return;	
+}
+
+function checkDisable(partition)
+{
+	var cf=document.usb_disk;
+
+	if(partition==1){
+		if(cf.p1_size[1].checked && cf.p1_enable.checked)
+			setDisable(1);
+		else
+			setEnable_1(1);
+	}
+	else if(partition==2){
+		if(cf.p2_size[1].checked && cf.p2_enable.checked)
+			setDisable(2);
+		else
+			setEnable_1(2);
+	}
+	else if(partition==3){
+		if(cf.p3_size[1].checked && cf.p3_enable.checked)
+			setDisable(3);
+		else
+			setEnable_1(3);
+	}
+	else if(partition==4){
+		if(cf.p4_size[1].checked && cf.p4_enable.checked)
+			setDisable(4);
+		else
+			setEnable_1(4);
+	}				
+}
+
+function saveAll()
+{
+	var cf=document.usb_disk;
+
+	if(!cf.p1_enable.checked && !cf.p2_enable.checked && !cf.p3_enable.checked && !cf.p4_enable.checked){
+		alert("Please specify the partitions.");
+		return;
+	}
+	cf.h_p1_enable.value=(cf.p1_enable.checked)?"yes":"no";
+	if(cf.p1_size[0].checked){
+		if(cf.p1_enable.checked){
+			if(!checkSize(1))
+				return;
+		}
+		cf.h_p1_size.value="0";
+	}
+	else
+		cf.h_p1_size.value="1";
+	cf.h_p2_enable.value=(cf.p2_enable.checked)?"yes":"no";
+	if(cf.p2_size[0].checked){
+		if(cf.p2_enable.checked){
+			if(!checkSize(2))
+				return;
+		}	
+		cf.h_p2_size.value="0";
+	}
+	else
+		cf.h_p2_size.value="1";
+	cf.h_p3_enable.value=(cf.p3_enable.checked)?"yes":"no";
+	if(cf.p3_size[0].checked){
+		if(cf.p3_enable.checked){
+			if(!checkSize(3))
+				return;
+		}	
+		cf.h_p3_size.value="0";
+	}
+	else
+		cf.h_p3_size.value="1";
+	cf.h_p4_enable.value=(cf.p4_enable.checked)?"yes":"no";
+	if(cf.p4_size[0].checked){
+		if(cf.p4_enable.checked){
+			if(!checkSize(4))
+				return;
+		}	
+		cf.h_p4_size.value="0";
+	}
+	else
+		cf.h_p4_size.value="1";						
+	cf.todo.value = "format_usb";
+	disButton();
+	show_hide("formatStatus", true);
+    load();	
+	cf.submit();
+	return;
+}
+
+function loadparent()
+{
+	if(parent.opener && parent.opener.location)
+		parent.opener.location.href='/Administration/setup.cgi?next_file=status.htm';
+}
+
+function loadAll()
+{
+	var cf=document.usb_disk;
+
+	if(cf.removable_disk.value=="yes"){
+		setDisable(1);
+		setDisable(2);
+		setDisable(3);
+	}
+	if(usb_size<1000)
+		timeout_time=1000;
+	else if(usb_size<10000)	
+		timeout_time=1500;
+	else if(usb_size<100000)	
+		timeout_time=2000;	
+	else if(usb_size<500000)	
+		timeout_time=3000;	
+	else	
+		timeout_time=4000;					
+	cf.p1_enable.checked=(cf.h_p1_enable.value=="yes")?true:false;
+	if(cf.h_p1_size.value=="1"){
+		cf.p1_size[1].checked=true;
+		setDisable(1);
+	}
+	else
+		cf.p1_size[0].checked=true;
+	cf.p2_enable.checked=(cf.h_p2_enable.value=="yes")?true:false;
+	if(cf.h_p2_size.value=="1"){
+		cf.p2_size[1].checked=true;
+		setDisable(2);
+	}
+	else
+		cf.p2_size[0].checked=true;
+		
+	cf.p3_enable.checked=(cf.h_p3_enable.value=="yes")?true:false;
+	if(cf.h_p3_size.value=="1"){
+		cf.p3_size[1].checked=true;
+		setDisable(3);
+	}
+	else
+		cf.p3_size[0].checked=true;
+		
+	cf.p4_enable.checked=(cf.h_p4_enable.value=="yes")?true:false;
+	if(cf.h_p4_size.value=="1")
+		cf.p4_size[1].checked=true;
+	else
+		cf.p4_size[0].checked=true;
+	if(cf.finish.value=="yes"){
+//		loadparent();
+		pc=99;
+		show_hide("formatStatus", true);
+		load();		
+		showMsg();
+		show_hide("formatStatus", false);	
+	}	
+	else
+		 showMsg();						
+}
+
+
+// end script -->
+</script>
+</head>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+<BODY bgcolor="#ffffff" marginheight="0" marginwidth="0" leftmargin="0" topmargin="0"  onLoad="loadAll();">
+<FORM name="usb_disk" method="post" action="utility.cgi">
+  <div align="center"> 
+    <table width="550" border="0" cellspacing="0" cellpadding="4">
+      <tr> 
+        <td class="smsg" colspan="3">
+		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+	<td bgcolor="#6666cc" valign="top" width="18"><img src="../bluewhite_top_left.gif" alt="" border="0"></td>
+	<td bgcolor="#6666CC" align="center" width="98%">
+	<b><font face="Arial" size="3" color="white">Partition &amp; Format</font></b> </td>
+	<td bgcolor="#6666CC" valign="top" width="18" align="right"><img src="../bluewhite_top_right.gif" alt="" border="0"></td>
+	</tr>
+	</table>
+		</td>
+      </tr>
+      <tr> 
+        <td class="note"  colspan="3"><div align="left">Use this page to partition 
+            USB disk and create FAT32 file system on the partitions. Four partitions 
+            are allowed at most. Note that only one partition can be created on 
+            USB Flash.</div></td>
+        <center>
+        </center>
+      </tr>
+      <tr> 
+        <td align="left" nowrap> <div align="right"></div>
+          <div align="left"><strong>&nbsp;&nbsp; Model:</strong></div></td>
+        <td colspan="2" align="left">@usb_model# </td>
+      </tr>
+      <tr> 
+        <td align="left" nowrap> <div align="left"></div>
+          <div align="left"><strong>&nbsp;&nbsp; Total Disk Size:</strong></div></td>
+        <td align="left">@usb_size# MB</td>
+        <td align="left">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td align="left" nowrap> <div align="left"><strong>&nbsp;&nbsp; New Partitions:</strong></div></td>
+        <td align="left">&nbsp;</td>
+        <td align="left">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td align="right" nowrap> <div align="right"><strong>&nbsp;&nbsp; 
+            <input type="checkbox" name="p1_enable" value="checkbox" onClick="checkDisable(1)">
+            Partition:</strong></div></td>
+        <td align="right" nowrap> <div align="left"> 
+            <input type="radio" name="p1_size" value="custom" onClick="setEnable(1)" checked>
+            <input name="p1_space" type="num" onChange="checkSize(1)" value="@p1_space#" size="7" maxlength="7">
+            (MB) </div></td>
+        <td width="280" align="right"> <div align="left"> 
+            <input type="radio" name="p1_size" value="all_left" onClick="setDisable(1)">
+            Fill Up Free Space</div></td>
+      </tr>
+      <tr> 
+        <td align="right"><div align="right"><strong> &nbsp;&nbsp; 
+            <input type="checkbox" name="p2_enable" value="checkbox" onClick="checkDisable(2)">
+            Partition:</strong></div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p2_size" value="custom" onClick="setEnable(2)" checked>
+            <input name="p2_space" type="space" size="7" value="@p2_space#" maxlength="7" onChange="checkSize(2)">
+            (MB) </div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p2_size" value="all_left" onClick="setDisable(2)">
+            Fill Up Free Space</div></td>
+      </tr>
+      <tr> 
+        <td align="right"><div align="right"><strong>&nbsp;&nbsp; 
+            <input type="checkbox" name="p3_enable" value="checkbox" onClick="checkDisable(3)">
+            Partition:</strong></div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p3_size" value="custom" onClick="setEnable(3)" checked>
+            <input name="p3_space" type="num" size="7" value="@p3_space#" maxlength="7" onChange="checkSize(3)">
+            (MB) </div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p3_size" value="all_left" onClick="setDisable(3)">
+            Fill Up Free Space</div></td>
+      </tr>
+      <tr> 
+        <td align="right"><div align="right"><strong> &nbsp;&nbsp; 
+            <input type="checkbox" name="p4_enable" value="checkbox">
+            Partition:</strong></div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p4_size" value="custom" onClick="setEnable(4)" checked>
+            <input name="p4_space" type="num" size="7" value="@p4_space#" maxlength="7" onChange="checkSize(4)">
+            (MB) </div></td>
+        <td align="right"> <div align="left"> 
+            <input type="radio" name="p4_size" value="all_left" onClick="setDisable(4)">
+            Fill Up Free Space</div></td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="center"><div ID="formatStatus" style="display:none"> 
+            <table width="380" border="0" cellpadding="0" cellspacing="0" class="std">
+              <tr> 
+                <td width="340" align="left"> <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" id="AutoNumber19" style="border-style: solid; border-width: 1px">
+                    <tr> 
+                      <td align="left"> <table id="lpc" bgcolor="#999999" height="25">
+                          <tr> 
+                            <td></TD>
+                          </TR>
+                        </table></TD>
+                    </TR>
+                  </table></TD>
+                <td id="percent" width="40" align="center"></TD>
+              </TR>
+            </table>
+          </div></td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="center">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="right">
+		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+	<td bgcolor="#6666CC" valign="bottom"><img src="../bluewhite_bottom_left.gif" alt="" border="0"></td>
+	<td bgcolor="#6666CC" align="center" width="98%">
+		<input name="do_apply" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" id="do_apply" onClick="saveAll()" value="Apply"> &nbsp;
+		<input name="do_close" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="self.close()" value="Cancel"> &nbsp;
+	</td>
+	<td bgcolor="#6666CC" valign="bottom" align="right"><img src="../bluewhite_bottom_right.gif" alt="" border="0"></td>
+	</tr>
+	</table>
+		</td>
+      </tr>
+    </table>
+  </div>
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="this_file" value="format_usb.htm">
+<input type="Hidden" name="todo" value="@todo#">
+<input type="Hidden" name="h_p1_enable" value="@h_p1_enable#">
+<input type="Hidden" name="h_p1_size" value="@h_p1_size#">
+<input type="Hidden" name="h_p2_enable" value="@h_p2_enable#">
+<input type="Hidden" name="h_p2_size" value="@h_p2_size#">
+<input type="Hidden" name="h_p3_enable" value="@h_p3_enable#">
+<input type="Hidden" name="h_p3_size" value="@h_p3_size#">
+<input type="Hidden" name="h_p4_enable" value="@h_p4_enable#">
+<input type="Hidden" name="h_p4_size" value="@h_p4_size#">
+<input type="Hidden" name="usb" value="@usb#">
+<input type="Hidden" name="removable_disk" value="@removable_disk#">
+<input type="Hidden" name="finish" value="@finish#">
+</form>
+</body>
+</html>
+
+

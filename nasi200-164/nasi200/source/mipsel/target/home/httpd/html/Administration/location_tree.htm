@@ -1,0 +1,43 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+<HEAD>
+<TITLE>Folders List</TITLE>
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+
+var this_folder ="@this_folder#";
+
+function first_load()
+{
+	if (!parent.sh_bar.file_loaded)
+		load_timeout = setTimeout("first_load()", 500);
+	else{
+		parent.sh_bar.set_current(this_folder);
+		parent.sh_bar.document.path_form.do_create.disabled=false;
+		parent.sh_bar.document.path_form.new_folder.value="";
+	}
+}
+// End Script -->
+</SCRIPT>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</HEAD>
+
+<BODY onLoad="showMsg(); first_load()" bgcolor="#e5e5e5" marginheight="0" marginwidth="0" leftmargin="0" topmargin="0">
+<FORM name="path_form">
+<DL>
+    <DT><A href="javascript:(parent.sh_bar.open_dir('/'))"><IMG height=13 src="../folder_o.gif" width=16 border=0>/</A></DT> 
+    <DD>
+	<A href="javascript:(parent.sh_bar.uptoParent())"><IMG name='' src="../up_icon.gif" width="15" height="15" border=0></A> <A href="javascript:(parent.sh_bar.uptoParent())">.. (Parent Directory)</A><BR>
+      @folder_list_1# </DD>
+</DL>
+<p></p>
+<INPUT type="Hidden" name="message" value="@message#">  
+</form>
+</BODY>
+</HTML>

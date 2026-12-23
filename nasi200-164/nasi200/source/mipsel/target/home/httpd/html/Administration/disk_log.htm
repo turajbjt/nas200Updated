@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<title>Disk Log</title>
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+
+
+</head>
+
+<body>
+<form name="log" action="utility.cgi" method="get">
+<h2 align="center">Disk Log</h2>
+<hr>
+<TT>
+@disk_log#
+
+
+</tt>
+
+<hr>
+<div align="center">
+<BR>
+    <P align="center">
+      <input name="do_refresh" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="document.forms[0].submit()" value="Refresh"> &nbsp;
+      <input name="do_close" type="button" class="btstd90"  onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'"  onClick="self.close()" value="Close">
+  </div>
+
+<input type="hidden" name="next_file" value="disk_log.htm">
+</form>
+</body>
+</html>

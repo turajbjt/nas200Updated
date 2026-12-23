@@ -1,0 +1,639 @@
+[CGI_COMMON]
+Total=17
+1=Unknown error
+2=Error: HTML page tag string too large
+3=Error: HTML page too large - exceed HBufSize.
+4=Illegal IP address.
+5=Illegal input value in page.
+6=Error: Memory allocation failed.
+7=Error: Post function returned an error, operation aborted.
+8=Error: Process return error, operation aborted.
+9=Error: Unable to read data from file.
+10=Error: Unable to open file.
+11=Error: File not found.
+12=Error: Unable to save data to file.
+13=Data Saved to Server
+14=Error: Decode failed
+15=Warning: No enough disk space left for configuration files, action aborted.
+16=Error: USB device is busy, please try again later.
+17=Error: Failed to back up the configuration files.
+
+[USER_ERR]
+Total=28
+1=Error: Fail to get user list.
+2=Error: Fail to get number of users.
+3=Error: Fail to get group informaion of the user.
+4=Error: Fail to add the user to groups.
+5=Error: Fail to delete the user from groups.
+6=Error: Fail to create the user.
+7=Error: Fail to delete the user.
+8=Error: Fail to update the user.
+9=Error: The user is reserved, cannot be deleted.
+10=Error: The user is reserved, cannot be renamed.
+11=Error: Illegal character or characters in the user name.
+12=Error: Illegal character or characters in the user comment.
+13=Error: The user already exists.
+14=Error: Too many users exist, cannot add more.
+15=Error: Cannot delete the user's default groups.
+16=Error: Cannot add user 'guest' to group 'administrators'.
+17=Error: Password entries do not match.
+18=Error: Illegal character or characters in the quota size.
+19=Error: Space of the new disk is not enough.
+20=Error: Fail to move the Private Folder.
+21=Error: Other shared folders are under the Private Folder, remove them first.
+22=Error: One shared folder of the same name exists in the destination disk.
+23=Error: One group of the same name exists, action canceled.
+24=Error: One shared folder of the same name exists, action canceled.
+25=Error: Cannot change name here. You can do it in Advanced Mode.
+26=Error: Some shared folders in the destination disk conflicts with the Private Folder, action is canceled.
+27=Error: Cannot change Private Folder Location. 
+28=Error: User name cannot begin with one digital.
+
+[GROUP_ERR]
+Total=20
+1=Error: Fail to get list of groups.
+2=Error: Fail to get number of groups.
+3=Error: Fail to get shared folder information for the  group.
+4=Error: Fail to get user information for the  group.
+5=Error: Fail to add users to the group.
+6=Error: Fail to delete users from the group.
+7=Error: Fail to add shared folders to the group.
+8=Error: Fail to delete shared folders from the group.
+9=Error: Fail to create the group.
+10=Error: Fail to delete the group.
+11=Error: Fail to update the group.
+12=Error: The group is reserved, cannot delete it.
+13=Error: The group is reserved, cannot rename it.
+14=Error: Illegal character or characters in the group name.
+15=Error: The group already exists.
+16=Error: Too many groups exist, cannot add more.
+17=Error: Cannot delete the group's default users.
+18=Error: It is the default group, cannot delete it.
+19=Error: Administrators group can access all shared folders, cannot change this.
+20=Error: Group name cannot begin with one digital.
+
+[SHARE_ERR]
+Total=24
+1=Error: Fail to get list of shared folders.
+2=Error: Fail to get number of shared folders.
+3=Error: Fail to get group infomation for the shared folder.
+4=Error: Fail to create the shared folder.
+5=Error: Fail to update the shared folder.
+6=Error: Fail to delete the shared folder.
+7=Error: Fail to add the shared folder to groups.
+8=Error: Fail to delete the shared folder from groups.
+9=Error: The shared folder is reserved, cannot delete it.
+10=Error: The shared folder is reserved, cannot rename it.
+11=Error: The shared folder already exists.
+12=Error: Illegal character or characters in the shared folder name.
+13=Error: Illegal character or characters in the shared folder comment.
+14=Error: Illegal character or characters in the folder name.
+15=Error: The directory has already been shared.
+16=Error: Length of the directory is too long.
+17=Error: The name is reserved, cannot use it.
+18=Error: Too many shared folders exist, cannot add more.
+19=Error: The shared folder only belongs to administraors group, cannot change it.
+20=Error: It is a default shared folder, cannot delete it.
+21=Unavailable: Folder does not exist.
+22=Error: Disk 2 is FLASH drive, cannot create shared folder on it.
+23=Error: Cannot change access groups of shared folders with prefix 'HDD_' or 'FLASH_'.
+24=Error: Bad Location of Shared Folder.
+
+[SETUP_ERR]
+Total=98
+1=Error: Fail to get TCP/IP information.
+2=Error: Fail to get DHCP information.
+3=Error: Fail to get samba information.
+4=Error: Fail to get system information.
+5=Error: Fail to get system time information.
+6=Error: Fail to get notify information.
+7=Error: Fail to get system schl information.
+8=Error: Fail to get system shutdown information.
+9=Error: Fail to get idle time information.
+10=Error: Fail to get disk number information.
+11=Error: Fail to get disk information.
+12=Error: Fail to get disk partition information.
+13=Error: Fail to get disk status information.
+14=Error: Fail to get printer information.
+15=Error: Fail to get printer status information.
+16=Error: Fail to save TCP/IP information.
+17=Error: Fail to save DHCP information.
+18=Error: Fail to save samba information.
+19=Error: Fail to save server name information.
+20=Error: Fail to save system time information.
+21=Error: Fail to save notify information.
+22=Error: Fail to save system schl information.
+23=Error: Fail to save system shut information.
+24=Error: Fail to save idle time information.
+25=Error: Invalid input.
+26=Error: Fail to run some deamon.
+27=Error: If Fixed IP is enabled, IP Address must not be blank.
+28=Error: Illegal IP Address.
+29=Error: If Fixed IP is enabled, Network Mask must not be blank.
+30=Error: Illegal Network Mask.
+31=Error: Illegal Gateway IP Address.
+32=Error: Illegal DNS Server[Primary] IP Address.
+33=Error: Illegal DNS Server[Backup 1] IP Address.
+34=Error: Illegal DNS Server[Backup 2] IP Address.
+35=Error: Illegal IP Address: DHCP Server - Start IP Address.
+36=Error: Illegal IP Address: DHCP Server - End IP Address.
+37=Error: If DHCP Server is enabled, range of IP Addresses must be specified.
+38=Error: The range of DHCP Server IP Addresses is illegal.
+39=Error: Illegal character or characters in the server name.
+40=Error: Server name can not be blank.
+41=Error: Server name can not be all digits.
+42=Error: Illegal character or characters in the Comment.
+43=Error: Illegal character or characters in the Workgroup.
+44=Error: Workgroup can not be blank.
+45=Error: Illegal character or characters in the Printer Name.
+46=Error: Printer name can not be blank.
+47=Error: If WINS Server is enabled, WINS IP Address cannot be blank.
+48=Error: Illegal WINS Server IP address.
+49=Error: Illegal E-Mail Address format.
+50=Error: Illegal character or characters in the E-Mail Address.
+51=Error: Illegal character or characters in the E-Mail Subject.
+52=Error: DBCS characters are not allowed.
+53=Error: Illegal character or characters in the HTTP Port Number.
+54=Error: HTTP Port Number must be 80 or between 1024 and 65535.
+55=Error: Fail to change port number.
+56=Error: The port number has been used by other service.
+57=Error: Fail to save setting of guest logins.
+58=Error: Fail to save setting of printer icon.
+59=Error: Fail to read settings of schedule shutdown.
+60=Error: Fail to save settings of schedule shutdown.
+61=Error: Fail to read settings of schedule restart.
+62=Error: Fail to save settings of schedule restart.
+63=Error: Fail to save settings of FTP server.
+64=Error: Illegal character or characters in subdirectory of iTunes Server.
+65=Error: The directory of the Media Server doesn't exist.
+66=Error: Illegal character or characters in subdirectory of Music Broadcast.
+67=Error: Illegal character or characters in the server name of iTunes Server.
+68=Error: Illegal character or characters in the server name of Media Server.
+69=Error: Illegal character or characters in the server name of Music Broadcast.
+70=Error: Illegal port number of iTunes Server..
+71=Error: Illegal port number of Media Server.
+72=Error: Illegal port number of Music Broadcast.
+73=Error: If iTunes Server is enabled, its server name cannot be blank.
+74=Error: If iTunes Server is enabled, its port cannot be blank.
+75=Error: No shared folder available, cannot enable iTunes Server.
+76=Error: If Music Broadcast is enabled, its server name cannot be blank.
+77=Error: If Music Broadcast is enabled, its port cannot be blank.
+78=Error: No shared folder available, cannot enable Music Broadcast.
+79=Error: If Media Server is enabled, its server name cannot be blank.
+80=Error: If Media Server is enabled, its port cannot be blank.
+81=Error: No shared folder available, cannot enable Media Server.
+82=Error: Fail to save settings of HTTPs
+83=Error: Fail to read settings of NTP.
+84=Error: Fail to save settings of NTP.
+85=Error: Illegal character or characters in the NTP server.
+86=Error: Fail to read settings of DDNS.
+87=Error: Fail to save settings of DDNS.
+88=Error: Illegal character or characters in the FTP Port Number.
+89=Error: FTP Port Number must be 21 or between 1024 and 65535.
+90=Error: Illegal character or characters in the SMTP Port.
+91=Error: SMTP Port must be 25 or between 1024 and 65535.
+92=Error: The first directory of the Media Server doesn't exist.
+93=Error: The second directory of the Media Server doesn't exist.
+94=Error: The third directory of the Media Server doesn't exist.
+95=Error: The fourth directory of the Media Server doesn't exist.
+96=Error: Specified HTTP Port Number has been used by another service.
+97=Error: Specified SMTP Port Number has been used by another service.
+98=Error: Specified FTP Port Number has been used by another service.
+
+[PRINTER_STATUS]
+Total=8
+1=Off Line
+2=On Line
+3=Out Of Paper or No Printer
+4=System Error: Open /dev/port failed
+5=System Error: Lseek 0x378 failed
+6=Unknown
+7=System Error: Open spool dir failed
+8=Using LPR printer
+
+[SERVER_STATUS]
+Total=3
+1=Busy
+2=Not Available
+3=Ready
+
+[SCANDISK_STATUS]
+Total=7
+1=Cannot scan, disk in use.
+2=Scandisk failed.
+3=Scandisk is terminated.
+4=Scandisk ends, no errors found.
+5=Format failed.
+6=Format succeeded.
+7=Warning: Out of disk space, scandisk cannot proceed.
+
+[UPGRADE_STATUS]
+Total=14
+1=Upgrading now...
+2=Uploading:
+3=Uploading: 100%
+4=Upgrade: Error occured during upgrade process. Please retry.
+5=Upgrade: Bad file name or format.
+6=Upgrade: Succeed.
+7=Restore succeeded. System will reboot in 30 seconds.
+8=Upgrading OK. System will reboot in 30 seconds.
+9=Upload configuration file - 
+10=Upgrade: System is busy, please try again later.
+11=Upgrade: No enough free space.
+12=Restore: Bad file name or format.
+13=Error: Fail to restore the settings to default.
+14=Settings were restored to default. System will reboot in 30 seconds.
+
+[LANGUAGE]
+Total=10
+1=USA (437)
+2=Greek (737)
+3=Western Europe/Latin 1 (850)
+4=Slavic/Latin 2 (852)
+5=Icelandic (861)
+6=Cyrillic (866)
+7=Japan (932)
+8=Chinese - Simplified (936)
+9=Korean (949)
+10=Chinese - Traditional (950)
+
+[MONTH]
+Total=12
+1=Jan
+2=Feb
+3=Mar
+4=Apr
+5=May
+6=Jun
+7=Jul
+8=Aug
+9=Sep
+10=Oct
+11=Nov
+12=Dec
+
+[TIMEZONE]
+Total=62
+1=(GMT-12:00) Eniwetok,Kwajalein
+2=(GMT-11:00) Midway Island,Samoa
+3=(GMT-10:00) Hawaii
+4=(GMT-09:00) Alaska
+5=(GMT-08:00) Pacific Time(US, Canada); Tijuana
+6=(GMT-07:00) Arizona
+7=(GMT-07:00) Mountain Time(US, Canada)
+8=(GMT-06:00) Central Time(US, Canada)
+9=(GMT-06:00) Mexico City, Tegucigalpa
+10=(GMT-06:00) Saskatchewan
+11=(GMT-05:00) Bogota, Lima, Quito
+12=(GMT-05:00) Eastern Time(US, Canada)
+13=(GMT-05:00) Indiana(East)
+14=(GMT-04:00) Atlantic Time(Canada)
+15=(GMT-04:00) Caracas, La Paz
+16=(GMT-04:00) Santiago
+17=(GMT-03:30) Newfoundland
+18=(GMT-03:00) Brasilia
+19=(GMT-03:00) Buenos Aires, Georgetown
+20=(GMT-02:00) Mid-Atlantic
+21=(GMT-01:00) Azores, Cape Verde Is.
+22=(GMT) Casablanca, Monrovia
+23=(GMT) Greenwich Mean Time : Edinburgh, London
+24=(GMT+01:00) Amsterdam, Berlin, Rome, Vienna
+25=(GMT+01:00) Belgrade, Budapest, Prague
+26=(GMT+01:00) Brussels, Copenhagen, Madrid, Paris
+27=(GMT+01:00) Sarajevo, Skopje, Sofija, Warsaw
+28=(GMT+02:00) Athens, Istanbul, Minsk
+29=(GMT+02:00) Bucharest
+30=(GMT+02:00) Cairo
+31=(GMT+02:00) Harare, Pretoria
+32=(GMT+02:00) Helsinki, Riga, Tallinn
+33=(GMT+02:00) Israel
+34=(GMT+03:00) Baghdad, Kuwait, Riyadh
+35=(GMT+03:00) Moscow, St. Petersburg, Volgograd
+36=(GMT+03:00) Nairobi
+37=(GMT+03:30) Tehran
+38=(GMT+04:00) Abu Dhabi, Muscat
+39=(GMT+04:00) Baku, Tbilisi
+40=(GMT+04:30) Kabul
+41=(GMT+05:00) Ekaterinburg
+42=(GMT+05:00) Islamabad, Karachi, Tashkent
+43=(GMT+05:30) Bombay, Calcutta, Madras, New Delhi
+44=(GMT+06:00) Almaty, Dhaka
+45=(GMT+06:00) Colombo
+46=(GMT+07:00) Bangkok, Hanoi, Jakarta
+47=(GMT+08:00) Beijing, Chongqing, Hong Kong
+48=(GMT+08:00) Perth
+49=(GMT+08:00) Singapore
+50=(GMT+08:00) Taipei
+51=(GMT+09:00) Osaka, Sapporo, Tokyo
+52=(GMT+09:00) Seoul
+53=(GMT+09:00) Yakutsk
+54=(GMT+09:30) Adelaide
+55=(GMT+09:30) Darwin
+56=(GMT+10:00) Brisbane
+57=(GMT+10:00) Canberra, Melbourne, Sydney
+58=(GMT+10:00) Guam, Port Moresby
+59=(GMT+10:00) Hobart
+60=(GMT+10:00) Vladivostok
+61=(GMT+11:00) Magadan, Solomon Is., New Caledonia
+62=(GMT+12:00) Auckland, Wellington
+63=(GMT+12:00) Fiji, Kamchatka, Marshall Is.
+
+[DELAY_ACTION]
+Total=3
+1=None
+2=Reboot
+3=Shutdown
+
+[SHUTDOWN_HDD]
+Total=5
+1=Never
+2=Idle 10 minutes
+3=Idle 30 minutes
+4=Idle 1 hour
+5=Idle 2 hours
+
+[CHANGE_PASS]
+Total=6
+1=Password has been changed!
+2=Error: Invalid user name.
+3=Error: Invalid password.
+4=Error: New password entries do not match.
+5=Error: Fail to change the password.
+6=Error: No internal disk ready, cannot change the password.
+
+[DISK_NAME]
+Total=4
+1=None
+2=Disk 1
+3=Disk 2
+4=Both
+
+[BACKUP]
+Total=24
+1=Backup: Job '%s' ended.
+2=Backup: Job '%s' failed, cannot connect to file server '%s'.
+3=Backup: Error occurs in job '%s', cannot read file '%s'.
+4=Backup: Error occurs in job '%s', cannot write file '%s'.
+5=Backup: Error occurs in job '%s', cannot open source directory '%s'.
+6=Backup: Error occurs in job '%s', cannot open destination directory '%s'.
+7=Backup: Error occurs in job '%s', cannot access source file '%s'.
+8=Backup: Error occurs in job '%s', cannot access destination file '%s'.
+9=Backup: Error occurs in job '%s', cannot remove destination path '%s'.
+10=Backup: Error occurs in job '%s', cannot remove destination directory '%s'.
+11=Backup: Error occurs in job '%s', cannot remove destination file '%s'.
+12=Backup: Job '%s' started. 
+13=Backup: Scandisk in progress, job '%s' cannot proceed.
+14=Backup: Upgrade in progress, job '%s' cannot proceed.
+15=Backup: Prepare in progress, job '%s' cannot proceed.
+16=Backup: Erasing hard disk in progress, job '%s' cannot proceed.
+17=Backup: Error occurs in job '%s', permission is denied.
+18=Backup: Error occurs in job '%s', disk space is not enough in destination.
+19=Backup: Error occurs in job '%s', connection is lost.
+20=Backup: Maximum errors occur in job '%s', job is aborted.
+21=Backup: Too many jobs are running, job is aborted.
+22=Backup: No disk ready, job '%s' is aborted.
+23=Backup: No FLASH drive attached to the local device, job '%s' is aborted.
+24=Backup: Job '%s' was terminated.
+
+[BACKUP_MSG]
+Total=15
+1=Warning: No enough HDD ready. Drive Backup function is unavailable currently.
+2=Warning: No enough HDD ready. Drive Backup function cannot be enabled.
+3=Drive Backup: Backup started.
+4=Drive Backup: Backup completed.
+5=Warning: Upgrade in progress. Drive Backup function is unavailable currently.
+6=Warning: Format in progress. Drive Backup function is unavailable currently.
+7=Warning: S.M.A.R.T. in progress. Drive Backup function is unavailable currently.
+8=Warning: Scandisk in progress. Drive Backup function is unavailable currently.
+9=Warning: Defrag in progress. Drive Backup function is unavailable currently.
+10=Warning: Private Folder moving in progress. Drive Backup function is unavailable currently.
+11=Drive Backup: Disk 2 can not contain all files in Disk 1. Backup aborted.
+12=Drive Backup: Disk 2 does not match with Disk 1. Backup function is unavailable currently.
+13=Drive Backup: Backup fail.
+14=Drive Backup: Disk 2 is not ready. Backup aborted.
+15=Drive Backup: Disk 1 is not ready. Backup aborted.
+
+[BACKUP_CGI]
+Total=26
+1=Error: Can not open config file.
+2=Error: Can not read config file.
+3=Error: Can not allocate memory.
+4=Error: The job name already exists.
+5=Error: The job name does not exist.
+6=Error: Invalid job mode.
+7=Error: Job schedule is invalid.
+8=Error: Invalid job path.
+9=Error: Day of job schedule day invalid.
+10=Error: Hour of job schedule is invalid.
+11=Error: Minute of job schedule is invalid.
+12=Error: AM/PM of job schedule is invalid.
+13=Error: Can not write config file.
+14=Error: Too many jobs, cannot add more.
+15=Error: Job name cannot be blank.
+16=Error: File server cannot be localhost.
+17=Error: Illegal character or characters in job name.
+18=Error: Illegal character or characters in file server.
+19=Error: Illegal character or characters in user name.
+20=Error: The job is running, cannot update or delete it.
+21=Error: If backup mode is Full-Backup, the job cannot execute as a schedule.
+22=Error: The file server and folder has been used by other job.
+23=Error: Illegal character or characters in the sub folder under the shared folder.
+24=Error: The folder in this Network Storage System has been used by other job.
+25=Error: The job is already running, please try again later.
+26=Error: Source folder and target folder are nested in this internal job.
+
+[PREPARE_MSG]
+Total=5
+1=Error: Already in formatting.
+2=Error: Fail to umount disk.
+3=Error: Fail to format disk.
+4=Error: Fail to mount disk.
+5=Ready
+
+[SCANDISK_MSG]
+Total=3
+1=Error: Already in scanning.
+2=Error: Fail to mount disk.
+3=Error: Fail to scan disk.
+
+[DAYS_MSG]
+Total=9
+1=Every Monday
+2=Every Tuesday
+3=Every Wednesday
+4=Every Thursday
+5=Every Friday
+6=Every Saturday
+7=Every Sunday
+8=Every Day
+9=Never
+
+[SMART_ERR]
+Total=9
+1=S.M.A.R.T.: No records.
+2=S.M.A.R.T.: Check %s OK!
+3=S.M.A.R.T.: Fail to read values.
+4=S.M.A.R.T.: Fail to read thresholds from %s.
+5=S.M.A.R.T.: No device found.
+6=S.M.A.R.T.: Failed attribute in the device %s.
+7=S.M.A.R.T.: Attribute changed int the device %s.
+8=S.M.A.R.T.: Daemon is running.
+9=S.M.A.R.T.: Daemon is terminated, No Errors found.
+
+[SYSTEM_LOG]
+Total=3
+1=System is going to reboot now.
+2=System is going to shutdown now.
+3=System is restored to default configuration.
+
+[DISK_TYPE]
+Total=3
+1=Not Installed
+2=Ready, %ldMB (%ld%% Free)
+3=Not Formatted
+
+[TELNET_STATUS]
+Total=4
+1=Enabled
+2=Disabled
+3=Enable Telnet
+4=Disable Telnet
+
+[SHOW_DEFRAG]
+Total=7
+1=No Defrag performed
+2=Defrag completed
+3=Defrag terminated
+4=Defrag in progress...
+5=N/A
+6=No enough disk space, defrag aborted.
+7=Defrag aborted
+
+[SHOW_SCANDISK]
+Total=5
+1=N/A
+2=No Scan Performed
+3=Completed
+4=Terminated
+5=Scanning...
+
+[SHOW_PREPARE]
+Total=6
+1=Not Installed
+2=Not Formatted
+3=Formatted
+4=Formatting...
+5=Fail
+6=N/A
+
+[SMART]
+Total=13
+1=Not Supported
+2=Not Enabled
+3=Going to fail
+4=OK
+5=S.M.A.R.T.: S.M.A.R.T. isn't enabled in Disk %d.
+6=S.M.A.R.T.: S.M.A.R.T. isn't supported in Disk %d.
+7=S.M.A.R.T.: Disk %d is going to fail.
+8=S.M.A.R.T.: Disk %d not found.
+9=S.M.A.R.T.: Disk %d is OK.
+10=Not Tested
+11=N/A
+12=S.M.A.R.T.: Disk 1 is already being tested.
+13=S.M.A.R.T.: Disk 2 is already being tested.
+
+[ACTION]
+Total=13
+1=Warning: Scandisk in progress, please try again later.
+2=Warning: Upgrade in progress, please try again later.
+3=Warning: Format in progress, please try again later.
+4=Warning: S.M.A.R.T. in progress, please try again later.
+5=Warning: Erasing hard disk in progress, please try again later.
+6=Warning: No internal disk ready, operations on User and Shared Folder are disabled.
+7=Warning: Data backup in progress, please try again later.
+8=Warning: No internal disk ready, config backup is disabled.
+9=Warning: Private Folder moving in progress, please try again later.
+10=Warning: Drive backup in progress, please try again later.
+11=Warning: RAID 1 is on rebuilding, cannot do scandisk.
+12=Warning: RAID 1 is on rebuilding, cannot do S.M.A.R.T. test.
+13=Warning: No internal disk ready, data backup is disabled.
+
+[NTP_MSG]
+Total=11
+1=NTP: No enough memory.
+2=NTP: Resolv host fail.
+3=NTP: Open socket fail.
+4=NTP: Can't bind the socket to the NTP port.
+5=NTP: Set non-blocking fail.
+6=NTP: No suitable server found for synchronization.
+7=NTP: No servers found.
+8=NTP: Synchronization failed.
+9=NTP: Synchronization with time server %s succeeded%cCurrent Time: %s%cOffset: %s sec.
+10=NTP: NTP function not enabled.
+11=NTP: Illegal server name.
+
+[DISK]
+Total=6
+1=Disk 1 was removed.
+2=Disk 2 was removed.
+3=Disk 1 was attached.
+4=Disk 2 was attached.
+5=Disk 1 failed.
+6=Disk 2 failed.
+
+[DISK_MODE]
+Total=23
+1=Error: Fail to change Volume Mode.
+2=Error: Disk is busy, cannot change Volume Mode. 
+3=Volume Mode has been changed to Separate Disks. If a backup of system settings has been saved, it can be used to restore the settings now.
+4=Volume Mode has been changed to LVM. If a backup of system settings has been saved, it can be used to restore the settings now.
+5=Volume Mode has been changed to RAID 0. If a backup of system settings has been saved, it can be used to restore the settings now.
+6=Volume Mode has been changed to RAID 1. If a backup of system settings has been saved, it can be used to restore the settings now.
+7=Error: Disk 1 doesn't exist, cannot change to RAID 0 mode.
+8=Error: Disk 2 doesn't exist, cannot change to RAID 0 mode.
+9=Error: Disk 1 doesn't exist, cannot change to RAID 1 mode.
+10=Error: Disk 2 doesn't exist, cannot change to RAID 1 mode.
+11=Error: Fail to partition Disk 1, cannot change Volume Mode. 
+12=Error: Fail to partition Disk 2, cannot change Volume Mode. 
+13=Error: Fail to reset Volume Mode. 
+14=Error: Fail to create LVM device, cannot change Volume Mode. 
+15=Error: Fail to create RAID 0 device, cannot change Volume Mode. 
+16=Error: Fail to create RAID 1 device, cannot change Volume Mode. 
+17=Error: Fail to save settings of Volume Mode.
+18=Disk 1 was added into RAID 1.
+19=Disk 2 was added into RAID 1.
+20=Disk 1 was added into LVM.
+21=Disk 2 was added into LVM.
+22=Volume Mode has been resetted successfully.
+23=Error: No disk exist, cannot change to LVM mode.
+
+[DOWNLOAD]
+Total=12
+1=Error: Faill to open configuration file.
+2=Error: Faill to read configuration file.
+3=Error: Out of memory.
+4=Error: Task of the same URL already exist, cannot add it.
+5=Error: Task does't exist.
+6=Error: Faill to write configuration file.
+7=Error: Permission denied.
+8=Error: Maxmium tasks reach, cannot add more.
+9=Error: Illegal character or characters in the destination.
+10=Download Manager is disabled.
+11=Error: Bad URL.
+12=Error: Bad format of destination.
+
+[DDNS]
+Total=12
+1=TZO DDNS: Succeeded to update the IP Address.
+2=TZO DDNS: The account has been blocked temporarily.
+3=TZO DDNS: The account has expired. The TZO DDNS function will be disabled. Please check your settings
+4=TZO DDNS: Failed to get the IP Address.
+5=TZO DDNS: Failed to update the IP Address.
+6=TZO DDNS: IP Address doesn't change, don't update.
+7=TZO DDNS: Check the WAN IP Address for changes.
+8=TZO DDNS: Authentication Failed. The TZO DDNS function will be disabled. Please check your settings.
+9=TZO DDNS: The Domain Name specified is blocked for update abuse. The TZO DDNS function will be disabled.
+10=TZO DDNS: The User Agent that was sent has been blocked. The TZO DDNS function will be disabled.
+11=TZO DDNS: The account has been blocked. The TZO DDNS function will be disabled. Please check your settings.
+12=TZO DDNS: The Domain Name specified is blocked because account is suspended by TZO. The TZO DDNS function will be disabled.
+

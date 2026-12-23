@@ -1,0 +1,252 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<title>Disk Mode</title>
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+
+var showit = "block";
+var hideit = "none";
+var el_h;
+var el_s;
+var pc = 0; 
+var hdd_num=@hdd_num#;
+
+function load() 
+{ 
+	pc+=1; 
+ 
+	if (pc > 100){ 
+		clearTimeout(time); 
+		return;
+	} 
+	setWidth(self, "lpc", pc+"%");
+	setHTML(self, "percent", pc+"%");
+	time = setTimeout("load()",1800);//unit:0.001 second
+} 
+
+function setHTML(windowObj, el, htmlStr)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).innerHTML = htmlStr;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).innerHTML = htmlStr;
+	}
+}
+
+function setWidth(windowObj, el, newwidth)
+{
+    if (document.all)
+	{
+	  if (windowObj.document.all(el) )
+        windowObj.document.all(el).style.width = newwidth ;
+	}
+	else if (document.getElementById)
+	{
+	  if (windowObj.document.getElementById(el) )
+	    windowObj.document.getElementById(el).style.width = newwidth;
+	}
+}
+
+function show_hide(el)
+{
+	if(el==0)
+	{
+		el_h="mode_select";
+		el_s="changeMode";
+	}
+	else
+	{
+		el_s="mode_select";
+		el_h="changeMode";
+	}
+
+	if (document.all)
+	{
+		document.all(el_h).style.display = hideit ;
+		document.all(el_s).style.display = showit ;
+	}
+	else if (document.getElementById)
+	{
+		document.getElementById(el_h).style.display = hideit ;
+		document.getElementById(el_s).style.display = showit ;
+	}
+}
+
+function showAll()
+{
+	var cf=document.disk;
+	var index=cf.h_disk_mode.value-'1';
+	
+	if(index>=0){
+		if(index==3)
+			cf.disk_mode[2].checked=true;
+		else if(index==2)
+			cf.disk_mode[3].checked=true;
+		else
+			cf.disk_mode[index].checked=true;
+	}
+	else
+		cf.disk_mode[0].checked=true;
+	if(hdd_num==0){
+		cf.disk_mode[0].disabled=true;
+		cf.disk_mode[1].disabled=true;
+		cf.disk_mode[2].disabled=true;
+		cf.disk_mode[3].disabled=true;
+	}
+	else if(hdd_num==1){
+		cf.disk_mode[2].disabled=true; //RAID 1
+		cf.disk_mode[3].disabled=true; //RAID 0
+	}
+	parent.document.forms[0].do_save.disabled=false;
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';	
+	if(cf.finish.value=="yes"){
+		show_hide(0);
+		pc=99;
+		load();
+		showMsg();
+		show_hide(1);
+	}
+	else{
+		show_hide(1);
+		showMsg();
+	}
+	return;
+}
+
+var warning_msg="All data on the disk and system settings (including user account/password and shared folders) will be reset to default.\nMake sure all your data and system settings are backed up before continue.\n\nIf Administrator's password has been changed, use default password while being asked during the process.\nClick OK to continue, Cancel to abort."
+
+function saveIt()
+{
+	var cf=document.disk;
+	var new_mode=0;
+	
+	cf.todo.value = "change_mode";
+	if(cf.disk_mode[0].checked)
+		new_mode=1;
+	else if(cf.disk_mode[1].checked)
+		new_mode=2;
+	else if(cf.disk_mode[2].checked)
+		new_mode=4
+	else if(cf.disk_mode[3].checked)
+		new_mode=3;		
+	if(new_mode!=cf.h_disk_mode.value){
+		if(!confirm(warning_msg))
+			return;
+	}
+	cf.h_disk_mode.value=new_mode;
+	parent.document.forms[0].do_save.disabled=true;
+	show_hide(0);
+	pc=0;
+	load();
+	cf.submit();
+}
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+
+<body onLoad="showAll();"  LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0">
+<FORM name="disk" method="post" action="utility.cgi">
+
+          <table height="100%" border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111">
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="note" height="36" colspan="3">Use this screen to select the working mode of the disks.</td>
+            </tr>
+      <tr> 
+              <td width="10"></td>
+			  <td width="594" class="subject" height="36" colspan="3">Volume Mode</td>
+            </tr>
+            <tr> 
+              <td>&nbsp; </td>
+              <td valign="top"> <BR> 
+			   <div ID="mode_select">
+                <table class="std" width="500" border="0" cellpadding="2" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+                  <tr> 
+              		<td nowrap colspan="3"><strong>Maximum Storage</strong> </td>
+                  </tr>
+                  <tr> 
+                    <td width="24" nowrap>&nbsp;</td>
+					<td nowrap width="10"><input type="radio" name="disk_mode" value="1"> 
+                    </td>
+                    
+              <td nowrap>Two separate disks (Recommended)</td>
+                  </tr>
+				  <tr> 
+                    <td width="24" nowrap>&nbsp;</td>
+					<td> <input type="radio" name="disk_mode" value="2"> </td>
+                    
+              <td>Two disks configured as one large disk (JBOD/LVM)</td>
+                  </tr>
+                  <tr> 
+              		<td nowrap colspan="3">&nbsp;</td>
+                  </tr>
+				  <tr> 
+              		<td nowrap colspan="3"><strong>Maximum Security</strong></td>
+                  </tr>
+				  <tr> 
+                    <td width="24" nowrap>&nbsp;</td>
+					<td> <input type="radio" name="disk_mode" value="4"> </td>
+                    <td>Mirroring (RAID 1)</td>
+                  </tr>
+                  <tr> 
+              		<td nowrap colspan="3">&nbsp;</td>
+                  </tr>
+                  <tr> 
+              		<td nowrap colspan="3"><strong>Maximum Speed</strong></td>
+                  </tr>
+				  <tr> 
+                    <td width="24" nowrap>&nbsp;</td>
+					<td> <input type="radio" name="disk_mode" value="3"> </td>
+                    <td>Striping (RAID 0)</td>
+                  </tr>
+                </table>
+		  </div>
+          <div ID="changeMode" style="display:none">
+          <table class="std" width="458" border="0" cellpadding="0" cellspacing="0">
+            <tr> 
+              <td width="357" align="left"> <table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" bordercolor="#999999" id="AutoNumber19" style="border-style: solid; border-width: 1px">
+                  <tr> 
+                    <td align="left"> <table id="lpc" bgcolor="#999999" height="25">
+                        <tr> 
+                          <td></TD>
+                        </TR>
+                      </table></TD>
+                  </TR>
+                </table></TD>
+              <td id="percent" width="101" align="center"></TD>
+            </TR>
+			<tr>
+                <td colspan="2"><font face="Arial" size="2" color="#FF0000">Do 
+                  not power-off the Network Storage System while changing Volume 
+                  Mode. </font></td>
+              </tr>
+          </table><br> 
+		  </div>
+          </td>
+            </tr>
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="this_file" value="disk_mode.htm">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="h_disk_mode" value="@h_disk_mode#">
+<input type="Hidden" name="finish" value="@finish#">
+</table>
+</form>
+</body>
+</html>

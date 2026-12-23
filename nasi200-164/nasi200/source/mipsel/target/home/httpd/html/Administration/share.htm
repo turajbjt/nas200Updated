@@ -1,0 +1,356 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+
+<meta name="description" content="NMS120 1008">
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+var version =0;
+var platform = "";	
+
+if (search_string(navigator.appVersion,"MSIE 5.") > -1)
+	version = 5;
+else if (isNaN(parseFloat(navigator.appVersion.substring(0,4))))
+	version = 0;
+else
+	version = parseFloat(navigator.appVersion.substring(0,4));
+
+if ((search_string(navigator.appVersion.toLowerCase(),"win") > -1) && (search_string(navigator.appName.toLowerCase(),"microsoft") > -1))
+	platform = "ms_win";
+
+var br_win = null; 
+var subWin = null;
+@sh_array#
+@sh_grey_array#
+
+var user_num=@user_num#;
+
+function brShare()
+{
+	var selObj = document.forms[0].share_select;
+	var selIndex = selObj.selectedIndex;
+	if (selIndex < 0 || selIndex > (selObj.options.length - 1)){
+		alert(noShare_msg);
+		return;
+	}
+	var share_name = selObj.options[selIndex].value;
+	if (!(share_name.length > 0)){
+		alert(noFolder_msg);
+		return;
+	}
+	if (!((platform == "ms_win") && (version > 3))){
+		return;
+	}
+	br_win = window.open(selObj.options[selObj.selectedIndex].value,"br_win");
+}
+
+function setShCheck(name_str, value_int)
+{
+	var inputs = document.getElementsByTagName("INPUT");
+	var cf = document.share;
+	var num=0,index=cf.share_select.selectedIndex;
+	
+	if(index<0 || index>cf.share_select.options.length-1)
+		return;
+	for(var i=0; i<inputs.length; i++){
+  		if(inputs[i].type=="radio"){
+//			alert(inputs[i].name + ":" + name_str);
+  			if(inputs[i].name==name_str){
+				inputs[i].checked=false;
+  				inputs[i].disabled=false;
+				if(inputs[i].value==value_int)
+					inputs[i].checked=true;
+				num=inputs[i].name.charAt(2)-'1';
+				if(a_grey_share[index][num]==1 && !inputs[i].checked)
+					inputs[i].disabled=true;		
+			}
+		}
+	}
+}
+
+function getShCheck(name_str)
+{
+	var inputs = document.getElementsByTagName("INPUT");
+	var right=0;
+	
+	for(var i=0; i<inputs.length; i++){
+  		if(inputs[i].type=="radio"){
+  			if(inputs[i].name==name_str && inputs[i].checked){
+				return inputs[i].value;						
+			}
+		}
+	}
+	return 0;
+}
+
+function getShName(name_str)
+{
+	var inputs = document.getElementsByTagName("INPUT");
+	var sh_name="";
+	
+	for(var i=0; i<inputs.length; i++){
+  		if(inputs[i].type=="radio"){
+  			if(inputs[i].name==name_str && inputs[i].checked){
+				sh_name="USER_" + inputs[i].id;
+				break;						
+			}
+		}
+	}
+	return sh_name;
+}
+
+function setShValue(name_str, value_str)
+{
+	var inputs = document.getElementsByTagName("INPUT");
+
+	for(var i=0; i<inputs.length; i++){
+  		if(inputs[i].type=="hidden" && inputs[i].name && (inputs[i].name==name_str)){
+			inputs[i].value=value_str;
+			break;
+		}
+	}
+}
+
+function doAction(action)
+{
+	var cf = document.share;
+	var index=cf.share_select.selectedIndex;
+	var len=0;
+	var index1=0;
+	
+	if(action=="create")
+	{
+		if(index<0||index>(cf.share_select.options.length-1)){
+			index1=index;
+		}
+		subWin=window.open('file_sharing.cgi?next_file=new_share.htm','update_sh_win',sersub);
+	}
+	else if(action=="modify")
+	{
+		if(index<0||index>(cf.share_select.options.length-1)){
+			alert(noShare_msg);
+			return;
+		}
+		cf.current_share.value = cf.share_select.options[index].text;	
+		subWin=window.open('file_sharing.cgi?next_file=mod_share.htm&current_share='+escape(cf.current_share.value),'update_sh_win',sersub);
+	}
+	else if(action=="delete")
+	{
+		var del_folder_content_msg="Do you want to delete the content in the Shared Folder.";
+	
+		if(index<0||index>(cf.share_select.options.length-1))	{
+			alert(noShare_msg);
+			return;
+		}
+		cf.current_share.value = cf.share_select.options[index].text;
+		if(!confirm(delshare_msg+cf.current_share.value+delshare_msg1))
+			return;        
+		if(confirm(del_folder_content_msg))
+			cf.todo.value="delete_share_content";
+		else
+			cf.todo.value="delete_share";
+		cf.do_delete.disabled=true;
+		cf.do_modify.disabled=true;
+		cf.do_create.disabled=true;		
+		parent.document.forms[0].do_save.disabled=true;
+		cf.flag.value="yes";
+		cf.submit();
+	}
+	else if(action=="save")
+	{
+		var right;
+		
+		if(index<0||index>(cf.share_select.options.length-1)){
+			alert(noShare_msg);
+			return;
+		}
+		for(i=1;i <= user_num; i++){
+			right=getShCheck("u_"+i);
+			sh_name=getShName("u_"+i);
+			if(sh_name.length)
+				setShValue(sh_name, right);
+		}		
+		cf.current_share.value = cf.share_select.options[index].text;
+		cf.todo.value="users_to_share";
+		parent.document.forms[0].do_save.disabled=true;
+		cf.do_delete.disabled=true;
+		cf.do_modify.disabled=true;
+		cf.do_create.disabled=true;		
+		cf.flag.value="yes";
+		cf.submit();
+	}	
+	else if(action=="update")
+	{
+		if(index<0||index>(cf.share_select.options.length-1))
+		{
+			alert(noShare_msg);
+			return;
+		}
+		subWin=window.open('file_sharing.cgi?next_file=mod_share.htm&current_share='+escape(cf.share_select.options[index].text), 'update_sh_win',sersub);
+	}
+}
+
+function shutSubWin()
+{
+	if ( ((subWin != null) && (subWin.close)) ||
+		((subWin != null) && (subWin.closed==false)) ){
+		subWin.close();
+	}
+}
+
+function disableAnother(name)
+{
+	var cf=document.share;
+	
+	setShCheck(name, 0);
+}
+
+function setCurrentSh()
+{
+	var cf=document.share;
+	var index=cf.share_select.selectedIndex;
+	
+	if(index<0 || index>(cf.share_select.options.length-1)){
+		return ;
+	}
+	cf.current_share.value=cf.share_select.options[index].text;
+}
+
+function showSelectedUser()
+{
+	var cf=document.share;
+	var index=cf.share_select.selectedIndex;
+	var num=0;
+	
+	if(index<0 || index>(cf.share_select.options.length-1)){
+		return ;
+	}
+	for(i=0; i < user_num; i++){
+		num=i+1;
+		setShCheck("u_"+num, a_share[index][i]);
+	}		
+}
+
+function loadAll()
+{
+	var cf = document.share;
+	var index = 0;
+
+	parent.document.forms[0].do_save.disabled=false;
+	parent.document.forms[0].do_save.style.color='white';
+	parent.document.forms[0].do_save.style.background='url(../button/bt_blank90.gif)';	
+	if(cf.share_select.length==0)
+		return;	
+	if(cf.current_share.value.length>0)	{
+		index = getSelIndex(cf.share_select, cf.current_share.value);		
+	}
+	if(index<0){
+		cf.share_select.selectedIndex=0;
+		index=0;
+	}		
+	else
+		cf.share_select.selectedIndex=index;	
+	cf.current_share.value=cf.share_select.options[index].text;
+	showSelectedUser();
+}
+
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+<title>Share Settings</title>
+
+</head>
+
+<body  onLoad="loadAll(); showMsg()" LEFTMARGIN="0" RIGHTMARGIN="0" TOPMARGIN="0" BOTTOMMARGIN="0"  onUnload="shutSubWin();">
+<form name="share" method="post" action="file_sharing.cgi" onSubmit="if(this.flag.value=='') return false;">
+<div align="left">
+          
+    <table width="700" border="0" cellpadding="0" cellspacing="0" bordercolor="#111111" style="border-collapse: collapse">
+      <tr> 
+        <td  height="36">&nbsp;</td>
+        <td class="note" height="36" colspan="4">Use this screen to share existing 
+          folders with other users.</td>
+      </tr>
+      <tr> 
+        <td width="1"  height="36">&nbsp;</td>
+        <td height="36" colspan="2" class="subject">Shared Folder List</td>
+        <td height="36" class="subject">&nbsp;</td>
+        <td width="429" height="36" class="subject">User List</td>
+      </tr>
+      <tr> 
+        <td width="1" height="100%" rowspan="8">&nbsp; </td>
+        <td width="12" valign="top"> <BR> </td>
+        <td width="210" valign="top"><input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'"  name="do_create" value="Share" onClick="doAction('create')"></td>
+        <td width="48" valign="top">&nbsp;&nbsp;&nbsp;</td>
+        <td valign="top" arligh="center">&nbsp; </td>
+      </tr>
+      <tr> 
+        <td valign="top">&nbsp;&nbsp;&nbsp;</td>
+        <td valign="top">&nbsp;</td>
+        <td valign="top">&nbsp;</td>
+        <td class="note" valign="top" align="left">&nbsp;All users have Read/Write 
+          right to Shared Folders of USB disks. </td>
+      </tr>
+      <tr> 
+        <td rowspan="6" valign="top">&nbsp;</td>
+        <td rowspan="6" valign="top"><table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="210">
+            <tr> 
+              <td width="210" valign="top"> <select style="width:160pt" name="share_select" size="10" onChange="setCurrentSh(); showSelectedUser()">
+@share_list#
+			</select></td>
+            </tr>
+            <tr> 
+              <td><br> <input name="do_modify" type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" id="do_modify2" onClick="doAction('modify')" value="Edit"> 
+                &nbsp; <input type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" name="do_delete" value="Delete" onClick="doAction('delete')"></td>
+            </tr>
+          </table></td>
+        <td valign="top">&nbsp;</td>
+        <td rowspan="6" valign="top" align="right"><table width="420" border="1" cellspacing="0" cellpadding="0" style="border-collapse: collapse; border-color: #0000FF; border-width: 1" bordercolor="#111111" bordercolorlight="#0000FF" bordercolordark="#0000FF">
+            <tr> 
+              <td width="120"> <div align="center"><strong>Name</strong></div></td>
+              <td width="90"> <div align="center"><strong>No Access</strong></div></td>
+              <td width="90"> <div align="center"><strong>Read Only</strong></div></td>
+              <td width="90"> <div align="center"><strong>Read/Write</strong></div></td>
+            </tr>
+            @right_users# </table></td>
+      </tr>
+      <tr> 
+        <td valign="top">&nbsp;</td>
+      </tr>
+      <tr>
+        <td width="48" valign="top"><img src="arrow.jpg" width="44" height="34"></td>
+      </tr>
+      <tr>
+        <td valign="top">&nbsp;</td>
+      </tr>
+      <tr>
+        <td valign="top">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td valign="top">&nbsp;</td>
+      </tr>
+    </table>
+</div>
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="h_where" value="">
+<input type="Hidden" name="h_driver" value="">
+<input type="Hidden" name="next_file" value="">
+<input type="Hidden" name="this_file" value="share.htm">
+<input type="Hidden" name="todo" value="">
+<input type="Hidden" name="flag" value="">
+<input type="Hidden" name="current_share" value="@current_share#">
+@sh_right#
+</form>
+
+</body>
+
+</html>

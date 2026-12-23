@@ -1,0 +1,91 @@
+This is ld.info, produced by makeinfo version 4.1 from
+/home/demonweb/tools/ecos-gnutools-v1.4/r2/i386-elf/x86_linux_lsb1_3/tar_bz2/source/binutils-2.13.1/ld/ld.texinfo.
+
+START-INFO-DIR-ENTRY
+* Ld: (ld).                       The GNU linker.
+END-INFO-DIR-ENTRY
+
+   This file documents the GNU linker LD version 2.13.1.
+
+   Copyright (C) 1991, 92, 93, 94, 95, 96, 97, 98, 99, 2000, 2001, 2002
+Free Software Foundation, Inc.
+
+
+Indirect:
+ld.info-1: 424
+ld.info-2: 2711
+ld.info-3: 64259
+ld.info-4: 113644
+ld.info-5: 161783
+ld.info-6: 197511
+
+Tag Table:
+(Indirect)
+Node: Top424
+Node: Overview1191
+Node: Invocation2304
+Node: Options2711
+Node: Environment64259
+Node: Scripts66014
+Node: Basic Script Concepts67747
+Node: Script Format70449
+Node: Simple Example71307
+Node: Simple Commands74397
+Node: Entry Point74843
+Node: File Commands75593
+Node: Format Commands78646
+Node: Miscellaneous Commands80603
+Node: Assignments82824
+Node: Simple Assignments83156
+Node: PROVIDE84852
+Node: SECTIONS86025
+Node: Output Section Description87911
+Node: Output Section Name88896
+Node: Output Section Address89763
+Node: Input Section91397
+Node: Input Section Basics92189
+Node: Input Section Wildcards94524
+Node: Input Section Common97331
+Node: Input Section Keep98800
+Node: Input Section Example99269
+Node: Output Section Data100226
+Node: Output Section Keywords102995
+Node: Output Section Discarding106427
+Node: Output Section Attributes107372
+Node: Output Section Type108206
+Node: Output Section LMA109347
+Node: Output Section Region111451
+Node: Output Section Phdr111864
+Node: Output Section Fill112515
+Node: Overlay Description113644
+Node: MEMORY117883
+Node: PHDRS121960
+Node: VERSION126999
+Node: Expressions133997
+Node: Constants134831
+Node: Symbols135387
+Node: Location Counter136119
+Node: Operators138432
+Node: Evaluation139343
+Node: Expression Section140697
+Node: Builtin Functions142173
+Node: Implicit Linker Scripts148224
+Node: Machine Dependent148992
+Node: H8/300149579
+Node: i960150375
+Node: ARM152055
+Node: HPPA ELF32153209
+Node: MMIX154827
+Node: TI COFF156038
+Node: BFD156540
+Node: BFD outline157994
+Node: BFD information loss159275
+Node: Canonical format161783
+Node: Reporting Bugs166129
+Node: Bug Criteria166822
+Node: Bug Reporting167516
+Node: MRI174476
+Node: GNU Free Documentation License179100
+Node: Index197511
+
+End Tag Table

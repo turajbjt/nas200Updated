@@ -1,0 +1,174 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>Restore Configuration File</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="admin.css">
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT">
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!--  Start Script
+function disButton()
+{
+	var cf=document.upgrade;
+	
+	cf.do_restore.disabled=true;
+	cf.do_reset.disabled=true;
+	cf.do_close.disabled=true;
+}
+
+function doReset()
+{
+	var cf=document.upgrade;
+
+	if(!cf.system_en.checked && !cf.ugs_en.checked && !cf.share_en.checked 
+		&& !cf.util_en.checked && !cf.all_en.checked){
+		alert("No options selected. At least one must be selected.");
+		return;
+	}
+	if(!confirm('Warning!\nAfter restore, system will reboot.\nClick OK to continue, Cancel to abort. '))
+		return;		
+	cf.config_filename.disabled=true;
+	cf.todo.value = "restore_default";
+	disButton();
+	cf.submit();
+	return;
+}
+
+function checkValue()
+{
+	var cf=document.upgrade;
+	if(cf.config_filename.value.length == 0)
+	{
+		alert("Please input the upload file name!");
+		return;
+	}
+	else if(cf.config_filename.value.length<3)
+		return;	
+	else{
+		if(cf.config_filename.value.charAt(0)=='\\' && cf.config_filename.value.charAt(1)=='\\'){
+			if(cf.config_filename.value.charAt(2)=='\\')
+				return;
+			else
+				;
+		}
+		else if(cf.config_filename.value.charAt(1)!=':')
+			return;	
+	}	
+	if(!cf.system_en.checked && !cf.ugs_en.checked && !cf.share_en.checked 
+		&& !cf.util_en.checked && !cf.all_en.checked){
+		alert("No options selected. At least one must be selected.");
+		return;
+	}	
+	if(!confirm('Warning!\nAfter restore, system will reboot.\nClick OK to continue, Cancel to abort. '))
+		return;
+
+	cf.todo.value = "upload";
+	disButton();
+	cf.submit();
+	return;
+}
+
+// end script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+
+</head>
+
+<BODY bgcolor="#ffffff" marginheight="0" marginwidth="0" leftmargin="0" topmargin="0"  onLoad="showMsg();">
+<FORM name="upgrade" method="post" action="backup_upload.cgi" ENCTYPE="multipart/form-data">
+  <div align="center"> 
+    <table width="604" border="0" cellspacing="0" cellpadding="6">
+      <tr> 
+        <td class="smsg" colspan="3">
+		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+	<td bgcolor="#6666cc" valign="top" width="18"><img src="../bluewhite_top_left.gif" alt="" border="0"></td>
+	<td bgcolor="#6666CC" align="center" width="98%">
+	<b><font face="Arial" size="3" color="white">Restore Configuration File</font></b> </td>
+	<td bgcolor="#6666CC" valign="top" width="18" align="right"><img src="../bluewhite_top_right.gif" alt="" border="0"></td>
+	</tr>
+	</table>
+		</td>
+      </tr>
+      <tr> 
+        <td class="note"  colspan="3">- To restore a previously-saved configuration file, click Browse to 
+            choose the file, and select appropriate options. Then click &quot;Restore&quot; 
+            button.</td>
+        <center>
+        </center>
+      </tr>
+      <tr> 
+        <td class="note"  colspan="3">- To reset the settings to factory defaults, select appropriate options 
+            and then click &quot;Restore to Default&quot; button.</td>
+        <center>
+        </center>
+      </tr>
+      <tr> 
+        <td width="113" nowrap> <p align="left"><strong>Select File:</strong></p></td>
+        <td colspan=2 nowrap> <input type="file" name="config_filename" value="" size=36 maxlength=255 onKeyDown="this.blur()"></td>
+        <center>
+        </center>
+      </tr>
+      <tr> 
+        <td align="left"><strong>Options:</strong></td>
+        <td width="176" align="right"> <div align="left"> 
+            <input type="checkbox" name="system_en" value="checked">
+            System Options</div></td>
+        <td width="279" align="right"> <div align="left"> 
+            <input type="checkbox" name="ugs_en" value="checked">
+            Users</div></td>
+      </tr>
+      <tr> 
+        <td align="right"> </td>
+        <td align="right"> <div align="left">
+            <input type="checkbox" name="share_en" value="checked">
+            Shared Folders</div></td>
+        <td align="right"> <div align="left">
+            <input type="checkbox" name="util_en" value="checked" >
+            Utility Settings </div></td>
+      </tr>
+      <tr> 
+        <td align="right"></td>
+        <td align="center"><div align="left"> 
+            <input type="checkbox" name="all_en" value="checked">
+            All Settings </div></td>
+        <td align="center"><div align="left"> </div></td>
+      </tr>
+      <tr> 
+        <td align="right"></td>
+        <td align="center"><div align="left"></div></td>
+        <td align="center"></td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="center" class="smsg">&nbsp;</td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="center"><font color="#FF0000">Do not power-off 
+          the Network Storage System while restore is in progress!</font></td>
+      </tr>
+      <tr> 
+        <td colspan="3" align="right">
+		<table border="0" cellpadding="0" cellspacing="0" width="100%">
+	<tr>
+	<td bgcolor="#6666CC" valign="bottom"><img src="../bluewhite_bottom_left.gif" alt="" border="0"></td>
+	<td bgcolor="#6666CC" align="center" width="98%">
+	<input name="do_restore" type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="checkValue()" value="Restore"> &nbsp;
+	<input name="do_reset" type="button" class="btstd160" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank160_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank160_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank160.gif)'" onClick="doReset()" value="Restore to Default">
+     &nbsp; <input name="do_close" type="button" class="btstd90" onMouseDown="this.style.color='#000000';this.style.background='url(../button/bt_blank90_down.gif)'" onMouseOver="this.style.color='#222222';this.style.background='url(../button/bt_blank90_over.gif)'" onMouseOut="this.style.color='white';this.style.background='url(../button/bt_blank90.gif)'" onClick="self.close()" value="Cancel"> &nbsp;
+	</td>
+	<td bgcolor="#6666CC" valign="bottom" align="right"><img src="../bluewhite_bottom_right.gif" alt="" border="0"></td>
+	</tr>
+	</table>
+		</td>
+      </tr>
+    </table>
+  </div>
+
+<input type="Hidden" name="message" value="@message#">
+<input type="Hidden" name="this_file" value="util_cfg.htm">
+<input type="Hidden" name="todo" value="@todo#">
+<input type="Hidden" name="finish" value="">
+</form>
+</body>
+</html>
+
+

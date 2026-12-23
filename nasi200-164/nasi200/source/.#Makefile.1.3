@@ -1,0 +1,91 @@
+#========================================================
+#
+# Makefile for NAS storage project
+#
+# Author :          Argon Cheng (argon@suzhou.sercomm.com)
+# Date   :          2004-07-22
+#
+LINUXDIR        :=../linux269
+PLATFORMDIR     :=mipsel
+TRX	:=$(PLATFORMDIR)/trx
+#========================================================
+#-------------------------------------------------------#
+#                       SUBLIBS                         #
+#-------------------------------------------------------#
+
+
+SUBLIBS   =   library
+SUBDIRS  +=  cgi
+SUBDIRS  +=  cron
+SUBDIRS  +=  cups
+SUBDIRS  +=  date
+#SUBDIRS  +=  drivers
+SUBDIRS  +=  inetd
+#SUBDIRS  += samba-3.0.8 
+SUBDIRS  +=  sercomm_dl
+SUBDIRS  +=  sfdisk-3.07
+SUBDIRS  +=  smart
+SUBDIRS  +=  smtpclient-1.0.0
+SUBDIRS  +=  tinylogin
+SUBDIRS  +=  thttpd-2.23beta1
+SUBDIRS  +=  bftpd-1.0.22
+SUBDIRS  +=  udhcp-0.9.8
+SUBDIRS  +=  upnp
+SUBDIRS  +=  hwclock
+SUBDIRS  +=  utility
+#SUBDIRS  +=  pivot_root
+SUBDIRS  +=  hdparm-5.8
+SUBDIRS  +=  init
+#SUBDIRS  +=  e2fsprogs-1.35
+#SUBDIRS  +=  reiserfsprogs
+SUBDIRS  += xfsprogs-2.6.3 
+#SUBDIRS  +=  stunnel-4.05
+SUBDIRS  +=  mdadm-2.4
+#SUBDIRS  +=  ample-0.5.7
+#SUBDIRS  +=  mt-daapd-0.2.1-pre3 
+SUBDIRS  +=  ntp
+
+
+.PHONY:  all libs dirs install clean
+all:libs dirs
+libs:${SUBLIBS}
+	@for i in ${SUBLIBS} ;  do                                                    \
+        echo "-----------------------------------------------------------------"; \
+	echo -e "\033[;34m                         $$i                 \033[;0m"; \
+	echo "-----------------------------------------------------------------"; \
+	make -C $$i || exit 1 ;                                                   \
+	done
+dirs : ${SUBDIRS}
+	@for i in ${SUBDIRS} ;  do                                                    \
+	echo "-----------------------------------------------------------------"; \
+	echo -e "\033[;34m                         $$i                 \033[;0m"; \
+	echo "-----------------------------------------------------------------"; \
+	make -C $$i || exit 1 ;                                                   \
+	done
+install: 
+	rm -rf $(PLATFORMDIR)/target/
+	tar -xvzf $(PLATFORMDIR)/target-default.tgz -C $(PLATFORMDIR)/	
+	@for i in ${SUBLIBS} ;  do                                                    \
+	echo "-----------------------------------------------------------------"; \
+	echo -e "\033[;35m                         $$i                 \033[;0m"; \
+	echo "-----------------------------------------------------------------"; \
+	make -C $$i install || exit 1 ;                                           \
+	done
+	@for i in ${SUBDIRS} ;  do                                                    \
+	echo "-----------------------------------------------------------------"; \
+	echo -e "\033[;35m                         $$i                 \033[;0m"; \
+	echo "-----------------------------------------------------------------"; \
+	make -C $$i install || exit 1 ;                                           \
+	done
+	chown root.root $(PLATFORMDIR)/target -R
+	mkcramfs $(PLATFORMDIR)/target $(PLATFORMDIR)/romdisk	
+image:
+	cp -f $(LINUXDIR)/arch/i386/boot/bzImage ../images -f
+	cp $(PLATFORMDIR)/romdisk ../images  -f
+
+clean:
+	for i in ${SUBLIBS} ; do make -C $$i clean || exit 1 ; done
+	for i in ${SUBDIRS} ; do make -C $$i clean || exit 1 ; done
+	rm -f lib/*
+
+#=====================================================================================

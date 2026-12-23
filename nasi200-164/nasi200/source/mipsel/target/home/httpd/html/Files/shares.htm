@@ -1,0 +1,65 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="description" content="LCS 3097">
+<title>Network Storage System</title>
+<LINK REL="stylesheet" TYPE="text/css" HREF="../std.css">
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<META http-equiv="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">	
+<meta HTTP-EQUIV="Expires" CONTENT="Mon, 06 Jan 1990 00:00:01 GMT"> 
+<script language="JavaScript" type="text/javascript" src="../stdlib.js"></script>
+<script language="JavaScript" type="text/javascript" src="../message.js"></script>
+<script language="JavaScript" type="text/javascript">
+<!-- Start Script
+function doGrey(id_num)
+{
+	var cf=document.sh_list;
+	
+	var inputs = document.getElementsByTagName("td");
+
+	for(var i=0; i<inputs.length; i++){
+		if(inputs[i].id!=""){	
+			inputs[i].style.backgroundColor='#e5e5e5';
+			if(inputs[i].id==id_num){
+				inputs[i].style.backgroundColor='#99CCFF';
+				parent.current_id=id_num;
+			}
+		}
+	}	
+}
+
+function loadAll()
+{
+	doGrey(parent.current_id);
+}
+// End Script -->
+</script>
+<noscript><p align='center'><b><font face="Arial" size="3" color="#FF0000">You need to enable JavaScript to browse this website.</font></b></p></noscript>
+</head>
+
+<body link="#0033CC" vlink="#0033CC" alink="#0033CC" marginheight="0" marginwidth="0" leftmargin="0" topmargin="20" bgcolor="#e5e5e5" onLoad="loadAll()">
+<form name="sh_list" method="post" action="login.cgi">
+  <table class="file_list" border="0" cellpadding="0" cellspacing="0" width="150">
+    <tr>
+      <td valign="top" align="left"> <table width="150" border=0 cellpadding=2 cellspacing=0>
+          <tr valign="top"> 
+            <td height="18" colspan="2" align="left" nowrap > <div align="left"><strong><font color="#6766CC" size="2">Login: 
+                @login_data# </font></strong></div></td>
+          </tr>
+          <tr valign="top"> 
+            <td height="18" colspan="2" align="left" nowrap > <div align="left"><strong><font color="#6766CC" size="2">Shared 
+                Folders</font></strong></div></td>
+          </tr>
+          <!-- spacer -->
+          @share_name_list# </table>
+		</td>
+    </tr>
+  </table>
+
+<input type="hidden" name="todo" value="">
+<input type="hidden" name="message" value="@message#">
+<input type="hidden" name="this_file" value="sh_list.htm">
+</form>
+</body>
+</html>

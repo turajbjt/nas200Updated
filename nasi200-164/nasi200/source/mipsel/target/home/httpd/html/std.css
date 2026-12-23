@@ -1,0 +1,140 @@
+BODY, P, TABLE, TD, UL, OL, LI, DD 
+        { color: black;   font: normal 9pt    Arial,Helvetica,sans-serif; }
+B       { font-weight: bold; }
+b.gray  { color: #666666; font: bold 10pt     Arial,Helvetica,sans-serif; }
+b.main  { color: white; font: bold 10pt    Arial Narrow,Helvetica,sans-serif; }
+b.wh    { color: white; font-weight: bold; }
+b.help  { color: black;  font: bold 10pt    Arial,Helvetica,sans-serif; }
+b.blk    { color: black;  font: bold small    Arial,Helvetica,sans-serif; }
+BIG     { color: black;  font: bold 10pt    Arial,Helvetica,sans-serif; text-indent: 10pt; }
+caption { color: black;   font: bold 8pt      Arial,Helvetica,sans-serif; }
+DL, DT  { color: #666666; font: bold 10pt     Arial,Helvetica,sans-serif; }
+H1      { color: #333366;   font: bold 14pt   Arial,Helvetica,sans-serif; }
+H2      { color: white;   font: bold 16pt    Arial,Helvetica,sans-serif; }
+H3      { color: black;   font: bold 14pt      Arial,Helvetica,sans-serif; }
+H4      { color: white;   font: bold 12pt     Arial,Helvetica,sans-serif; }
+small   { color: black;   font: normal 8pt  Arial,Helvetica,sans-serif; }
+tt      { color: black;   font: normal 8pt    Courier,serif; }
+table.std_1
+{
+	margin-top: 80px;
+	margin-left: 150px;
+}
+table.file_list
+{
+	margin-left: 10px;
+}
+
+TH      { color: white;  font: bold 10pt Arial,Helvetica,sans-serif; padding-top:6px;}
+TH.help { color: black; font: bold 10pt Arial,Helvetica,sans-serif;  text-align:left;}
+TD.help { color: white; font: bold 10pt Arial,Helvetica,sans-serif;}
+td.title  { background: #B2B2B2; color : #FFFFFF; font: bold 12pt Arial,Helvetica,sans-serif; text-align: center; }
+td.note  	{ color: #FF9900; font: normal 9pt     Arial,Helvetica,sans-serif; }
+
+A.mainmenu { 
+color : white; 
+font: bold 10pt Arial,Helvetica,sans-serif;
+text-decoration: none;
+padding-left: 8px; padding-right: 8px;
+}
+
+A.mainmenugrey { 
+color : #00FFFF; 
+font: bold 10pt Arial,Helvetica,sans-serif;
+text-decoration: none;
+padding-left: 8px; padding-right: 8px;
+}
+
+A.mainmenu:hover { color: #00FFFF; }
+
+.mainmenuitem { 
+color : #00FFFF; 
+font: bold 10pt Arial,Helvetica,sans-serif;
+padding-left: 8px; padding-right: 8px;
+}
+
+.admin  { color : #00FFFF; font: bold 12pt Arial,Helvetica,sans-serif;  text-indent: 10px; }
+.menuhead { color : #FFFFFF; font: bold 12pt Arial,Helvetica,sans-serif; text-align: center;}
+		  
+
+A.shbar       { color: #6766CC;  font: bold 10pt Arial,Helvetica,sans-serif; text-decoration: none; }
+A.shbar:hover { text-decoration: underline;}
+A.menubar       { color: white;  font: bold 10pt Arial,Helvetica,sans-serif; text-decoration: none; }
+A.menubar:hover { text-decoration: underline;}
+A.submenu       { color: white;  font: bold 9pt Arial,Helvetica,sans-serif; text-decoration: none; }
+A.submenu:hover { text-decoration: underline;}
+A.helplink      { color: #FF9933; font-weight: bold;}
+A.sp            { color: #0000ff; font: bold 9pt Arial, Helvetica,sans-serif; }
+
+A.leftmenu      { 
+color: white; 
+font: bold 10pt Arial,Helvetica,sans-serif; 
+text-decoration: none;
+}
+
+BIG.sw  { color: white;  font: bold 14pt      Arial,Helvetica,sans-serif; }
+BIG.wh  { color: white;  font: bold 12pt    Arial,Helvetica,sans-serif; text-indent: 10pt; }
+BIG.blk { color: black;  font: bold medium  Arial,Helvetica,sans-serif; text-indent: 0pt; }
+
+div.ind     { margin-left : 15px; }
+td.sp       { color: #002653; font: bold 9pt Arial, Helvetica,sans-serif; }
+td.down       { color: #6766CC; font: bold 9pt Arial, Helvetica,sans-serif; }
+
+.bignum    { color: blue;  font: bold 12pt Courier,serif; }
+.hlight	   { color:red;}
+.smallnum  { color: black;  font: normal 9pt Courier New,Courier,serif; }
+.smsg	   { color:#169ac0; font: bold 10pt Arial,Helvetica,sans-serif; }
+.swhead    { background: #333366; }
+.stdata    { color: white;  font: bold 9pt Arial,Helvetica,sans-serif; }
+.data    { color: white;  font: bold 7pt Arial,Helvetica,sans-serif; }
+.tabtitle  { color: #40e883;  font: bold 9pt Arial,Helvetica,sans-serif; }
+.version   { color: white;  font: bold 10pt Arial,Helvetica,sans-serif; }
+.menutext  { color: white;  font: bold 11pt Arial,Helvetica,sans-serif; }
+.model     { color: white;  font: bold 11pt Arial,Helvetica,sans-serif; }
+.num       { font: normal 10pt Courier New,Courier,serif; }
+.weptext   {
+	color: black;
+	font: bold 9pt Arial,Helvetica,sans-serif;
+	margin : 10px;
+	line-height : 150%;
+}
+.bigtext  { color: black;   font: bold 14pt      Arial,Helvetica,sans-serif; }
+.tin   { margin-left :10px; margin-right : 10px; }
+
+/* New button style Demo */
+.btstd90
+{
+	background: transparent url(./button/bt_blank90.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:84px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+
+.btstd120
+{
+	background: transparent url(./button/bt_blank120.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:122px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+
+.btstd160
+{
+	background: transparent url(./button/bt_blank160.gif) no-repeat;
+	border: none;
+	height: 24px;
+	width:160px;
+	color: white;
+	font:  bold 10pt Arial,Helevtical,Sans-Serif;
+	text-align:center;
+	padding-bottom:3px;
+}
+

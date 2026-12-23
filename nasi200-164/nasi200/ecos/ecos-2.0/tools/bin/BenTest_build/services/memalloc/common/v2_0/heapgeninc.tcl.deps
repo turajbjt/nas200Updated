@@ -1,0 +1,5 @@
+heapgeninc.tcl:  \
+ /opt/ecos/ecos-2.0/packages/services/memalloc/common/v2_0/src/heapgen.cpp \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/system.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/pkgconf/memalloc.h \
+  /opt/ecos/ecos-2.0/tools/bin/BenTest_install/include/cyg/memalloc/dlmalloc.hxx

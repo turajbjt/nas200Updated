@@ -1,0 +1,18 @@
+#!/bin/sh
+
+# Check and turn on disk quota.
+if [ -x "/usr/bin/quotacheck" ]
+then
+    echo -e "Checking quotas. This may take some time.\n"
+    /usr/bin/quotacheck -a
+    echo "Done."
+fi
+
+if [ -x "/usr/bin/quotaon" ]
+then
+    echo "Turning on quota."
+	sleep 4
+	/usr/bin/quotaon -a
+fi
+
+
