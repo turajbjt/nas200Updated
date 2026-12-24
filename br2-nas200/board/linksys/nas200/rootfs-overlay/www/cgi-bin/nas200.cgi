@@ -960,7 +960,7 @@ printf "Content-Type: text/html; charset=utf-8\r\n"
 printf "X-Frame-Options: DENY\r\n"
 printf "X-Content-Type-Options: nosniff\r\n"
 printf "Referrer-Policy: no-referrer\r\n"
-printf "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'\r\n"
+printf "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'\r\n"
 printf "Cache-Control: no-store\r\n\r\n"
 
 CUR_IP="$(ip -4 addr show dev eth0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2; exit}')"
@@ -1088,7 +1088,7 @@ status)
 	SWP_USED="$(free -m 2>/dev/null | awk 'NR==3{print $3}')"
 	SWP_PCT="$(awk -v u="${SWP_USED:-0}" -v t="${SWP_TOT:-0}" 'BEGIN{printf "%d", (t>0 ? (u*100)/t : 0)}')"
 	if [ "$HEALTH_SEV" != "OK" ]; then
-		printf '<div class="warn"><b>Health Alert (%s):</b> %s &nbsp;<form method="post" action="/cgi-bin/nas200.cgi?tab=status" style="display:inline"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Re-check</button></form></div>\n' \
+		printf '<div class="warn"><b>Health Alert (%s):</b> %s &nbsp;<form method="post" action="/cgi-bin/nas200.cgi?tab=status" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Re-check</button></form></div>\n' \
 			"$H_HSEV" "$H_HTXT"
 	fi
 	cat <<EOF
@@ -1115,7 +1115,7 @@ EOF
 		bar_html "$mp" "$sz" "${pnum:-0}"
 	done
 	if ! df 2>/dev/null | grep -q '/mnt/nas/'; then
-		echo '<p style="color:var(--muted);font-size:0.86rem">No NAS data volumes mounted yet. Visit <b>Storage &amp; RAID</b> to format or mount drives.</p>'
+		echo '<p class="muted mt-sm">No NAS data volumes mounted yet. Visit <b>Storage &amp; RAID</b> to format or mount drives.</p>'
 	fi
 	cat <<EOF
   </div>
@@ -1173,8 +1173,8 @@ EOF
 		printf '<tr><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>' \
 			"$ed" "$(esc "$bus")" "$(esc "$mod")" "$(esc "$sz")" "$GTB" "$(esc "$pt")" "$(esc "$fs")" "$(esc "$mnt")" "$(esc "$st")" "$(esc "${tmp:--}")"
 		if [ "$bus" = "SATA" ]; then
-			printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline;margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="smart_test"><input type="hidden" name="dev" value="%s"><input type="hidden" name="mode" value="short"><button type="submit" class="secondary sm">Short</button></form> ' "$ed"
-			printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline;margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="smart_test"><input type="hidden" name="dev" value="%s"><input type="hidden" name="mode" value="long"><button type="submit" class="secondary sm">Long</button></form>' "$ed"
+			printf '<span class="cell-actions"><form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="smart_test"><input type="hidden" name="dev" value="%s"><input type="hidden" name="mode" value="short"><button type="submit" class="secondary sm">Short</button></form>' "$ed"
+			printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="smart_test"><input type="hidden" name="dev" value="%s"><input type="hidden" name="mode" value="long"><button type="submit" class="secondary sm">Long</button></form></span>' "$ed"
 		else
 			printf '&mdash;'
 		fi
@@ -1183,22 +1183,24 @@ EOF
 	cat <<EOF
   </table>
   </div>
-  <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-    <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="storage_remount">
-    <button type="submit">Rescan &amp; Mount All</button>
-  </form>
-  <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-    <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="standby_now">
-    <button type="submit" class="secondary">Spin Down Drives Now</button>
-  </form>
-  <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-    <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="eject_usb"><input type="hidden" name="usb_port" value="1">
-    <button type="submit" class="secondary">Eject USB 1</button>
-  </form>
-  <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-    <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="eject_usb"><input type="hidden" name="usb_port" value="2">
-    <button type="submit" class="secondary">Eject USB 2</button>
-  </form>
+  <div class="actions">
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="storage_remount">
+      <button type="submit">Rescan &amp; Mount All</button>
+    </form>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="standby_now">
+      <button type="submit" class="secondary">Spin Down Drives Now</button>
+    </form>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="eject_usb"><input type="hidden" name="usb_port" value="1">
+      <button type="submit" class="secondary">Eject USB 1</button>
+    </form>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="eject_usb"><input type="hidden" name="usb_port" value="2">
+      <button type="submit" class="secondary">Eject USB 2</button>
+    </form>
+  </div>
 </div>
 <div class="grid">
   <div class="card">
@@ -1252,14 +1254,16 @@ EOF
     <h2>Swapfile &amp; ZRAM (&gt;2 TB fsck Safety Net)</h2>
     <div class="note">Enabling a 256 MiB disk swapfile prevents out-of-memory errors when running <code>e2fsck</code> on large (&gt;2 TB) drives with 32 MiB RAM.</div>
     <pre>$(cat /proc/swaps 2>/dev/null | html_escape)</pre>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="swap_on"><input type="hidden" name="swap_mb" value="256">
-      <button type="submit">Enable 256 MiB Swapfile</button>
-    </form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="swap_off">
-      <button type="submit" class="secondary">Disable Swapfile</button>
-    </form>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+        <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="swap_on"><input type="hidden" name="swap_mb" value="256">
+        <button type="submit">Enable 256 MiB Swapfile</button>
+      </form>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+        <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="swap_off">
+        <button type="submit" class="secondary">Disable Swapfile</button>
+      </form>
+    </div>
   </div>
   <div class="card">
     <h2>Filesystem Check &amp; Repair</h2>
@@ -1316,7 +1320,7 @@ EOF
       </div>
       <button type="submit">Create / Update Folder Permissions</button>
     </form>
-    <div class="tbl-scroll" style="margin-top:0.8rem">
+    <div class="tbl-scroll mt-md">
     <table>
       <tr><th>Folder</th><th>Owner</th><th>Mode</th><th>Size</th><th>Action</th></tr>
 EOF
@@ -1329,7 +1333,7 @@ EOF
 			MOD="$(stat -c '%a' "$dir" 2>/dev/null || echo 755)"
 			DSZ="$(du -sh "$dir" 2>/dev/null | awk '{print $1}')"
 			edir="$(esc "$dir")"
-			printf '<tr><td><code>%s</code></td><td>%s</td><td><code>%s</code></td><td>%s</td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_folder"><input type="hidden" name="folder_path" value="%s"><button type="submit" class="danger sm">Remove Empty</button></form></td></tr>\n' \
+			printf '<tr><td><code>%s</code></td><td>%s</td><td><code>%s</code></td><td>%s</td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_folder"><input type="hidden" name="folder_path" value="%s"><button type="submit" class="danger sm">Remove Empty</button></form></td></tr>\n' \
 				"$edir" "$(esc "$OWN")" "$(esc "$MOD")" "$(esc "${DSZ:--}")" "$edir"
 		done
 	done
@@ -1350,10 +1354,12 @@ $(if [ -b /dev/md0 ]; then echo ""; echo "--- mdadm --detail /dev/md0 ---"; mdad
       </select>
       <button type="submit" class="secondary">Rebuild / Add Replacement Drive</button>
     </form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="raid_scrub">
-      <button type="submit" class="secondary">Run RAID-1 Integrity Scrub</button>
-    </form>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" class="inline-form">
+        <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="raid_scrub">
+        <button type="submit" class="secondary">Run RAID-1 Integrity Scrub</button>
+      </form>
+    </div>
   </div>
 </div>
 EOF
@@ -1408,9 +1414,9 @@ EOF
 		ep="$(esc "$(printf '%s' "$rule" | awk '{print $1}')")"
 		host_hint="$(esc "${CUR_IP:-${HOSTNAME}.local}")"
 		elno="$(esc "$lno")"
-		printf '<tr><td><code>%s</code></td><td><code>mount -t nfs -o vers=3 %s:%s /mnt</code><br><small style="color:var(--muted)">fstab: <code>%s:%s /mnt nfs vers=3,_netdev 0 0</code></small></td><td>' \
+		printf '<tr><td><code>%s</code></td><td><code>mount -t nfs -o vers=3 %s:%s /mnt</code><br><small class="muted">fstab: <code>%s:%s /mnt nfs vers=3,_netdev 0 0</code></small></td><td>' \
 			"$(esc "$rule")" "$host_hint" "$ep" "$host_hint" "$ep"
-		printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=nfs" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_nfs_export"><input type="hidden" name="line_no" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' "$elno"
+		printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=nfs" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_nfs_export"><input type="hidden" name="line_no" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' "$elno"
 	done
 	cat <<EOF
   </table>
@@ -1537,7 +1543,7 @@ EOF
 		eu="$(esc "$u")"
 		printf '<tr><td><b>%s</b></td><td>%s</td><td><code>%s</code></td><td><code>%s</code></td><td>' "$eu" "$(esc "$uid")" "$(esc "$h")" "$(esc "$sh")"
 		if [ "$u" != "root" ]; then
-			printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=users" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_user"><input type="hidden" name="username" value="%s"><button type="submit" class="danger sm">Delete</button></form>' "$eu"
+			printf '<form method="post" action="/cgi-bin/nas200.cgi?tab=users" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_user"><input type="hidden" name="username" value="%s"><button type="submit" class="danger sm">Delete</button></form>' "$eu"
 		else
 			printf '&mdash;'
 		fi
@@ -1598,7 +1604,7 @@ EOF
 			[ -z "$klno" ] && continue
 			eklno="$(esc "$klno")"
 			kshort="$(printf '%s' "$ktxt" | awk '{print $1 " " substr($2,1,24) "... " $3}' | html_escape)"
-			printf '<tr><td><b>%s</b></td><td>%s</td><td><code>%s</code></td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=users" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_ssh_key"><input type="hidden" name="key_user" value="%s"><input type="hidden" name="key_line" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' \
+			printf '<tr><td><b>%s</b></td><td>%s</td><td><code>%s</code></td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=users" class="inline-form"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_ssh_key"><input type="hidden" name="key_user" value="%s"><input type="hidden" name="key_line" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' \
 				"$eu" "$eklno" "$kshort" "$eu" "$eklno"
 		done
 	done
@@ -1642,7 +1648,7 @@ network)
     <div class="kv"><span>NIC Link (eth0)</span><span><span class="badge $([ "$NIC_STATE" = "up" ] && echo ok || echo off)">$(esc "${NIC_LINK}")</span></span></div>
     <div class="kv"><span>MAC Address</span><span><code>${H_MAC}</code></span></div>
     <div class="kv"><span>mDNS Address</span><span><code>${H_HOST}.local</code></span></div>
-    <div class="note" style="margin-top:0.8rem">
+    <div class="note mt-md">
       <b>Private LAN Only:</b> Remote WAN access (UPnP, DDNS, SSH TCP port forwarding) is disabled, and the Web UI is restricted to RFC1918 private LAN subnets.
     </div>
     <pre>$(ip addr show eth0 2>/dev/null | html_escape)
@@ -1681,18 +1687,22 @@ system)
       <input type="number" min="1" max="65535" name="web_port" value="$(esc "${WEB_PORT}")" required>
       <button type="submit">Save System Settings</button>
     </form>
-    <div class="kv" style="margin-top:0.6rem"><span>NTP Status</span><span><span class="badge $([ "$NTP_SEV" = "SYNCED" ] && echo ok || echo off)">${H_NSEV}</span> ${H_NTXT}</span></div>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="sync_ntp">
-      <button type="submit" class="secondary">Sync Time Now</button>
-    </form>
-    <hr style="border:0;border-top:1px solid var(--border);margin:0.8rem 0">
+    <div class="kv mt-sm"><span>NTP Status</span><span><span class="badge $([ "$NTP_SEV" = "SYNCED" ] && echo ok || echo off)">${H_NSEV}</span> ${H_NTXT}</span></div>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form">
+        <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="sync_ntp">
+        <button type="submit" class="secondary">Sync Time Now</button>
+      </form>
+    </div>
+    <hr>
     <form method="post" action="/cgi-bin/nas200.cgi?tab=system">
       <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="set_time">
       <label>Manual UTC Clock Set (for air-gapped LANs without NTP)</label>
       <input type="text" id="mtime" name="manual_time" value="$(date -u '+%Y-%m-%d %H:%M:%S')" maxlength="19" required>
-      <button type="submit" class="secondary">Set Clock &amp; RTC</button>
-      <button type="button" class="secondary" onclick="var d=new Date(),p=function(n){return (n<10?'0':'')+n};document.getElementById('mtime').value=d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())">Use Browser UTC Time</button>
+      <div class="actions">
+        <button type="submit" class="secondary">Set Clock &amp; RTC</button>
+        <button type="button" class="secondary" onclick="var d=new Date(),p=function(n){return (n<10?'0':'')+n};document.getElementById('mtime').value=d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())">Use Browser UTC Time</button>
+      </div>
     </form>
   </div>
   <div class="card">
@@ -1725,9 +1735,11 @@ system)
       <input type="number" min="50" max="99" name="disk_full_pct" value="$(esc "${DISK_FULL_PERCENT:-95}")" required>
       <button type="submit">Save Hardware Settings</button>
     </form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="beep"><button type="submit" class="secondary">Beep</button></form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="fan_on"><button type="submit" class="secondary">Fan On</button></form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="fan_off"><button type="submit" class="secondary">Fan Off</button></form>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="beep"><button type="submit" class="secondary">Beep</button></form>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="fan_on"><button type="submit" class="secondary">Fan On</button></form>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="hw_test"><input type="hidden" name="hw_cmd" value="fan_off"><button type="submit" class="secondary">Fan Off</button></form>
+    </div>
   </div>
 </div>
 <div class="grid">
@@ -1751,10 +1763,12 @@ system)
       </div>
       <button type="submit">Save Health Alert Settings</button>
     </form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="test_alert_email">
-      <button type="submit" class="secondary">Send Test Email</button>
-    </form>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form">
+        <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="test_alert_email">
+        <button type="submit" class="secondary">Send Test Email</button>
+      </form>
+    </div>
   </div>
   <div class="card">
     <h2>Admin Password, Config Backup &amp; Restore</h2>
@@ -1764,17 +1778,21 @@ system)
       <input type="password" name="admin_pass" minlength="4" maxlength="128" required>
       <button type="submit">Change Admin Password</button>
     </form>
-    <hr style="border:0;border-top:1px solid var(--border);margin:0.8rem 0">
-    <p><a class="btn" href="/cgi-bin/nas200.cgi?tab=export_cfg">Download Config (.tar.gz)</a></p>
+    <hr>
+    <div class="actions">
+      <a class="btn" href="/cgi-bin/nas200.cgi?tab=export_cfg">Download Config (.tar.gz)</a>
+    </div>
     <form method="post" action="/cgi-bin/restore.cgi?csrf=${CSRF_TOKEN}" enctype="multipart/form-data" onsubmit="return confirm('Restore uploaded configuration archive and save to flash?')">
       <label>Restore Config Backup (.tar.gz)</label>
       <input type="file" name="config" accept=".gz,.tgz" required>
       <button type="submit" class="secondary">Upload &amp; Restore Config</button>
     </form>
-    <hr style="border:0;border-top:1px solid var(--border);margin:0.8rem 0">
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="reboot"><button type="submit" class="secondary">Reboot</button></form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="poweroff"><button type="submit" class="danger">Power Off</button></form>
-    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline" onsubmit="return confirm('Restore factory defaults and reboot?')"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="factory_reset"><button type="submit" class="danger">Factory Reset</button></form>
+    <hr>
+    <div class="actions">
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="reboot"><button type="submit" class="secondary">Reboot</button></form>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="poweroff"><button type="submit" class="danger">Power Off</button></form>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=system" class="inline-form" onsubmit="return confirm('Restore factory defaults and reboot?')"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="factory_reset"><button type="submit" class="danger">Factory Reset</button></form>
+    </div>
   </div>
 </div>
 EOF
@@ -1783,10 +1801,11 @@ EOF
 logs)
 	cat <<EOF
 <div class="card">
-  <h2>Latest Health Monitor Report
-    <span style="float:right">
-      <a class="btn secondary sm" href="/cgi-bin/nas200.cgi?tab=diag_bundle" style="text-decoration:none;margin-right:0.4rem">Download Diagnostic Bundle (.txt)</a>
-      <form method="post" action="/cgi-bin/nas200.cgi?tab=logs" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Run Health Check Now</button></form>
+  <h2>
+    <span>Latest Health Monitor Report</span>
+    <span class="card-actions">
+      <a class="btn secondary sm" href="/cgi-bin/nas200.cgi?tab=diag_bundle">Download Diagnostic Bundle (.txt)</a>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=logs" class="inline-form"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Run Health Check Now</button></form>
     </span>
   </h2>
   <pre>$(cat /var/run/nas200-health.log 2>/dev/null | html_escape || echo "Health check has not run yet.")</pre>

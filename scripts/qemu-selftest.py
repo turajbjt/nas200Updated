@@ -135,6 +135,9 @@ def main():
         st, _, up_body = http_text("/cgi-bin/nas200.cgi?tab=upgrade")
         check("upgrade.cgi form carries CSRF query param", f"/cgi-bin/upgrade.cgi?csrf={csrf}" in up_body)
 
+        st, chdrs, css_body = http_text("/style.css")
+        check("Stylesheet /style.css serves modern layered CSS", st == 200 and "@layer reset" in css_body and "color-scheme: dark" in css_body)
+
         # 2. All tabs render cleanly (including Logs diagnostic link & Storage RAID panel)
         for t in ("status", "storage", "nfs", "backup", "users", "network", "system", "logs", "upgrade"):
             st, _, tb = http_text(f"/cgi-bin/nas200.cgi?tab={t}")
