@@ -1,0 +1,45 @@
+#!/bin/sh
+# S51nfsd: Linux 6.12 kernel NFSv3 server (rpcbind + rpc.mountd + rpc.nfsd)
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/nfs.conf ] && . /etc/nas200/nfs.conf
+
+case "$1" in
+start)
+	[ "${NFS_ENABLE:-1}" = "1" ] || exit 0
+	echo "Starting NFSv3 server..."
+	for m in sunrpc lockd nfsd; do
+		modprobe "$m" 2>/dev/null || true
+	done
+
+	mkdir -p /run/nfs/sm /run/nfs/sm.bak /run/nfs/v4recovery /run/rpcbind /var/lib/nfs
+	touch /run/nfs/etab /run/nfs/rmtab /run/nfs/xtab
+	[ -f /etc/exports ] || touch /etc/exports
+
+	mountpoint -q /proc/fs/nfsd 2>/dev/null || mount -t nfsd nfsd /proc/fs/nfsd 2>/dev/null || true
+	# Cap RPC payload size to 32 KiB for 32 MiB RAM stability while saturating 100 Mbps LAN
+	[ -w /proc/fs/nfsd/max_block_size ] && echo 32768 > /proc/fs/nfsd/max_block_size 2>/dev/null || true
+
+	pidof rpcbind >/dev/null 2>&1 || rpcbind
+	rpc.statd --no-notify 2>/dev/null || true
+	exportfs -ra 2>/dev/null || true
+	rpc.nfsd --no-nfs-version 4 --nfs-version 3 "${NFS_THREADS:-2}" 2>/dev/null || rpc.nfsd "${NFS_THREADS:-2}"
+	rpc.mountd --no-nfs-version 4 --nfs-version 3 2>/dev/null || rpc.mountd
+	;;
+stop)
+	echo "Stopping NFSv3 server..."
+	killall rpc.mountd rpc.statd 2>/dev/null || true
+	rpc.nfsd 0 2>/dev/null || true
+	exportfs -au 2>/dev/null || true
+	killall rpcbind 2>/dev/null || true
+	umount /proc/fs/nfsd 2>/dev/null || true
+	;;
+reload)
+	exportfs -ra 2>/dev/null || true
+	;;
+restart)
+	$0 stop
+	sleep 1
+	$0 start
+	;;
+esac

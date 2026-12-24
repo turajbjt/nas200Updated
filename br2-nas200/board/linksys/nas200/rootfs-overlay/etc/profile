@@ -1,0 +1,4 @@
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export HOME=${HOME:-/root}
+export PS1='\u@\h:\w\$ '
+[ -f /etc/TZ ] && export TZ="$(cat /etc/TZ)"

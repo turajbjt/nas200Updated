@@ -1,0 +1,18 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+echo "Shutting down Linksys NAS200..."
+/usr/bin/nas200-ctl booting 2>/dev/null
+
+# Stop services in reverse order
+for s in $(ls -r /etc/init.d/S??* 2>/dev/null); do
+	[ -x "$s" ] || continue
+	"$s" stop
+done
+
+# Unmount all NAS data volumes and stop RAID arrays cleanly
+/usr/sbin/nas200-storage stop 2>/dev/null
+
+swapoff -a 2>/dev/null
+sync
+sleep 1

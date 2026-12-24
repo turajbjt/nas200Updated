@@ -1,0 +1,412 @@
+#!/bin/sh
+# nas200-storage: >2TB GPT Disk (sfdisk), RAID (0/1), ext4/ext3/FAT32/exFAT, USB hot-plug, Swapfile & SMART
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/hardware.conf ] && . /etc/nas200/hardware.conf
+
+is_usb_disk() {
+	DEVNAME="$(basename "$1")"
+	READLINK="$(readlink -f "/sys/block/$DEVNAME" 2>/dev/null || true)"
+	case "$READLINK" in
+		*/usb*) return 0 ;;
+		*)      return 1 ;;
+	esac
+}
+
+mount_part() {
+	PART="$1"
+	DEST="$2"
+	[ -b "$PART" ] || return 1
+	mkdir -p "$DEST"
+	mountpoint -q "$DEST" 2>/dev/null && return 0
+
+	FSTYPE="$(blkid "$PART" 2>/dev/null | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')"
+	case "$FSTYPE" in
+		swap)
+			swapon "$PART" 2>/dev/null || true
+			return 0
+			;;
+		ext4|ext3|ext2)
+			mount -t ext4 -o noatime,nodiratime,commit=60 "$PART" "$DEST" 2>/dev/null && return 0
+			;;
+		vfat)
+			mount -t vfat -o noatime,nodiratime,iocharset=utf8,umask=0002 "$PART" "$DEST" 2>/dev/null && return 0
+			;;
+		exfat)
+			mount -t exfat -o noatime,nodiratime,umask=0002 "$PART" "$DEST" 2>/dev/null && return 0
+			;;
+		"")
+			return 1
+			;;
+		*)
+			mount -o noatime,nodiratime "$PART" "$DEST" 2>/dev/null && return 0
+			;;
+	esac
+	return 1
+}
+
+activate_swapfiles() {
+	for m in /mnt/nas/raid /mnt/nas/volume*; do
+		if [ -f "$m/.nas200.swap" ]; then
+			swapon -p 10 "$m/.nas200.swap" 2>/dev/null || true
+		fi
+	done
+}
+
+deactivate_swapfiles() {
+	for m in /mnt/nas/raid /mnt/nas/volume*; do
+		if [ -f "$m/.nas200.swap" ]; then
+			swapoff "$m/.nas200.swap" 2>/dev/null || true
+		fi
+	done
+}
+
+tune_block_queues() {
+	for blk in /sys/block/sd*; do
+		[ -d "$blk/queue" ] || continue
+		echo mq-deadline > "$blk/queue/scheduler" 2>/dev/null || true
+		echo 256 > "$blk/queue/read_ahead_kb" 2>/dev/null || true
+		echo 32 > "$blk/queue/nr_requests" 2>/dev/null || true
+		echo 0 > "$blk/queue/add_random" 2>/dev/null || true
+	done
+}
+
+apply_spindown() {
+	MINS="${HDD_SPINDOWN_MINUTES:-30}"
+	if [ "$MINS" -le 0 ] 2>/dev/null; then
+		VAL=0
+	elif [ "$MINS" -le 20 ]; then
+		VAL=$((MINS * 12))
+	else
+		VAL=$((240 + MINS / 30))
+		[ "$VAL" -gt 251 ] && VAL=251
+	fi
+	for d in /dev/sda /dev/sdb; do
+		[ -b "$d" ] && ! is_usb_disk "$d" && hdparm -S "$VAL" "$d" >/dev/null 2>&1 || true
+	done
+}
+
+start_storage() {
+	mkdir -p /mnt/nas/volume1 /mnt/nas/volume2 /mnt/nas/raid /mnt/nas/usb1 /mnt/nas/usb2
+
+	# Assemble Linux software RAID arrays (RAID0 / RAID1, including >2TB metadata 1.2)
+	mdadm --assemble --scan 2>/dev/null || true
+	mdev -s 2>/dev/null || true
+
+	for md in /dev/md0 /dev/md1 /dev/md127; do
+		[ -b "$md" ] || continue
+		mount_part "$md" /mnt/nas/raid && break
+	done
+
+	SATA_IDX=1
+	USB_IDX=1
+	ROOT_DEV="$(awk '$2=="/" {print $1; exit}' /proc/mounts 2>/dev/null)"
+	for blk in /sys/block/sd*; do
+		[ -d "$blk" ] || continue
+		DEV="/dev/$(basename "$blk")"
+		[ -b "$DEV" ] || continue
+		[ "$DEV" = "$ROOT_DEV" ] && continue
+
+		if is_usb_disk "$DEV"; then
+			MNT="/mnt/nas/usb${USB_IDX}"
+			MOUNTED=0
+			for p in "${DEV}1" "${DEV}2" "$DEV"; do
+				[ -b "$p" ] && mount_part "$p" "$MNT" && { MOUNTED=1; break; }
+			done
+			[ "$MOUNTED" = "1" ] && /usr/bin/nas200-ctl "usb${USB_IDX}_on" 2>/dev/null || true
+			USB_IDX=$((USB_IDX + 1))
+		else
+			for p in "${DEV}3" "${DEV}2" "${DEV}1"; do
+				[ -b "$p" ] || continue
+				FT="$(blkid "$p" 2>/dev/null | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')"
+				[ "$FT" = "swap" ] && swapon "$p" 2>/dev/null || true
+			done
+			if ! grep -q "$(basename "$DEV")" /proc/mdstat 2>/dev/null; then
+				MNT="/mnt/nas/volume${SATA_IDX}"
+				for p in "${DEV}2" "${DEV}1" "$DEV"; do
+					[ -b "$p" ] || continue
+					FT="$(blkid "$p" 2>/dev/null | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')"
+					[ "$FT" = "swap" ] && continue
+					mount_part "$p" "$MNT" && break
+				done
+			fi
+			SATA_IDX=$((SATA_IDX + 1))
+		fi
+	done
+
+	activate_swapfiles
+	tune_block_queues
+	apply_spindown
+}
+
+stop_storage() {
+	sync
+	deactivate_swapfiles
+	# Pause NFS exports before unmounting so busy filesystems unmount cleanly
+	exportfs -au 2>/dev/null || true
+	for m in /mnt/nas/*; do
+		[ -d "$m" ] || continue
+		if mountpoint -q "$m" 2>/dev/null; then
+			umount "$m" 2>/dev/null || umount -l "$m" 2>/dev/null || true
+		fi
+	done
+	mdadm --stop --scan 2>/dev/null || true
+	/usr/bin/nas200-ctl usb1_off 2>/dev/null || true
+	/usr/bin/nas200-ctl usb2_off 2>/dev/null || true
+}
+
+partition_gpt() {
+	DEV="$1"
+	TYPECODE="${2:-8300}" # 8300 = Linux filesystem, fd00 = Linux RAID
+	if command -v sgdisk >/dev/null 2>&1; then
+		# Clean GPT with 1 MiB (2048-sector) 4K alignment; supports >2TB (3TB..16TB+)
+		sgdisk --zap-all "$DEV" >/dev/null 2>&1 || true
+		sgdisk -o -a 2048 -n 1:0:0 -t "1:${TYPECODE}" "$DEV" || return 1
+	else
+		printf "o\nn\np\n1\n\n\nw\n" | fdisk "$DEV" >/dev/null 2>&1 || return 1
+	fi
+	sync
+	mdev -s 2>/dev/null || true
+	sleep 1
+}
+
+format_fs() {
+	DEV="$1"
+	FS="$2"
+	LABEL="${3:-NAS200}"
+	case "$FS" in
+		ext4) mkfs.ext4 -F -O 64bit,metadata_csum -m 1 -i 65536 -E lazy_itable_init=1,lazy_journal_init=1 -L "$LABEL" "$DEV" ;;
+		ext3) mkfs.ext3 -F -m 1 -i 65536 -L "$LABEL" "$DEV" ;;
+		vfat) mkfs.vfat -n "$LABEL" "$DEV" ;;
+		*)    echo "Unsupported filesystem: $FS (use ext4, ext3, or vfat)"; return 1 ;;
+	esac
+}
+
+get_drive_temp() {
+	DEV="$1"
+	# -n standby ensures we never spin up an idle/sleeping disk
+	T="$(smartctl -n standby -A "$DEV" 2>/dev/null | awk '
+		$1=="194" || $1=="190" || /Temperature_Celsius/ {
+			for (i=10; i<=NF; i++) {
+				if ($i ~ /^[0-9]+$/) { print $i; exit }
+			}
+		}')"
+	if [ -n "$T" ]; then
+		printf '%sC' "$T"
+	else
+		printf '-'
+	fi
+}
+
+list_disks() {
+	# Output: dev|bus|model|size_human|gt2tb|pttype|fstype|mount|state|temp
+	for blk in /sys/block/sd* /sys/block/md*; do
+		[ -d "$blk" ] || continue
+		NAME="$(basename "$blk")"
+		DEV="/dev/$NAME"
+		[ -b "$DEV" ] || continue
+		SECTORS="$(cat "$blk/size" 2>/dev/null || echo 0)"
+		[ "$SECTORS" = "0" ] && continue
+
+		SIZE_INFO="$(awk -v s="$SECTORS" 'BEGIN {
+			gb = (s * 512.0) / (1000.0*1000.0*1000.0);
+			gt2 = (s > 4294967295) ? "yes" : "no";
+			if (gb >= 1000.0) printf "%.2f TB|%s", gb/1000.0, gt2;
+			else if (gb >= 1.0) printf "%.1f GB|%s", gb, gt2;
+			else printf "%.1f MB|%s", (s*512.0)/(1024.0*1024.0), gt2;
+		}')"
+
+		TEMP="-"
+		if echo "$NAME" | grep -q '^md'; then
+			BUS="RAID"
+			MODEL="Linux Software RAID"
+			STATE="$(awk -v d="$NAME" '$1==d {print $3 " " $4; exit}' /proc/mdstat 2>/dev/null || echo active)"
+		elif is_usb_disk "$DEV"; then
+			BUS="USB"
+			MODEL="$(cat "$blk/device/model" 2>/dev/null | tr -s ' ' | sed 's/^ //;s/ $//' || echo 'USB Storage')"
+			STATE="connected"
+		else
+			BUS="SATA"
+			MODEL="$(cat "$blk/device/model" 2>/dev/null | tr -s ' ' | sed 's/^ //;s/ $//' || echo 'SATA Disk')"
+			STATE="$(hdparm -C "$DEV" 2>/dev/null | awk -F: '/drive state/{gsub(/^ +/,"",$2); print $2}' || echo 'unknown')"
+			TEMP="$(get_drive_temp "$DEV")"
+		fi
+
+		PTTYPE="$(blkid "$DEV" 2>/dev/null | sed -n 's/.*PTTYPE="\([^"]*\)".*/\1/p')"
+		[ -z "$PTTYPE" ] && PTTYPE="none"
+
+		FSTYPE=""
+		MNT=""
+		for p in "${DEV}2" "${DEV}1" "$DEV"; do
+			[ -b "$p" ] || continue
+			F="$(blkid "$p" 2>/dev/null | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')"
+			[ "$F" = "swap" ] && continue
+			if [ -n "$F" ]; then
+				FSTYPE="$F"
+				MNT="$(awk -v d="$p" '$1==d {print $2; exit}' /proc/mounts 2>/dev/null)"
+				break
+			fi
+		done
+		[ -z "$FSTYPE" ] && FSTYPE="unformatted"
+		[ -z "$MNT" ] && MNT="-"
+
+		printf '%s|%s|%s|%s|%s|%s|%s|%s|%s\n' "$DEV" "$BUS" "$MODEL" "$SIZE_INFO" "$PTTYPE" "$FSTYPE" "$MNT" "$STATE" "$TEMP"
+	done
+}
+
+case "$1" in
+start)
+	start_storage
+	;;
+stop)
+	stop_storage
+	;;
+restart)
+	stop_storage
+	start_storage
+	exportfs -ra 2>/dev/null || true
+	;;
+spindown)
+	apply_spindown
+	;;
+disks)
+	list_disks
+	;;
+mount-usb)
+	PART="$2"
+	[ -b "$PART" ] || exit 1
+	grep -q "^${PART} " /proc/mounts 2>/dev/null && exit 0
+	mkdir -p /mnt/nas/usb1 /mnt/nas/usb2
+	for idx in 1 2; do
+		MNT="/mnt/nas/usb${idx}"
+		mountpoint -q "$MNT" 2>/dev/null && continue
+		if mount_part "$PART" "$MNT"; then
+			/usr/bin/nas200-ctl "usb${idx}_on" 2>/dev/null || true
+			logger -t nas200-usb "Auto-mounted USB device $PART at $MNT" 2>/dev/null || true
+			exit 0
+		fi
+	done
+	exit 1
+	;;
+eject-usb)
+	PORT="${2:-1}"
+	MNT="/mnt/nas/usb${PORT}"
+	if mountpoint -q "$MNT" 2>/dev/null; then
+		sync
+		umount "$MNT" 2>/dev/null || umount -l "$MNT" 2>/dev/null
+		/usr/bin/nas200-ctl "usb${PORT}_off" 2>/dev/null || true
+		/usr/bin/nas200-ctl beep2 2>/dev/null || true
+		echo "USB port $PORT safely ejected."
+	else
+		echo "USB port $PORT is not mounted."
+	fi
+	;;
+swap-on)
+	TARGET_MNT="$2"
+	SIZE_MB="${3:-256}"
+	if [ -z "$TARGET_MNT" ]; then
+		for m in /mnt/nas/raid /mnt/nas/volume*; do
+			mountpoint -q "$m" 2>/dev/null && { TARGET_MNT="$m"; break; }
+		done
+	fi
+	[ -n "$TARGET_MNT" ] && mountpoint -q "$TARGET_MNT" 2>/dev/null || { echo "No mounted NAS volume available for swapfile."; exit 1; }
+	SWAPF="${TARGET_MNT}/.nas200.swap"
+	swapoff "$SWAPF" 2>/dev/null || true
+	rm -f "$SWAPF"
+	dd if=/dev/zero of="$SWAPF" bs=1M count="$SIZE_MB" 2>/dev/null || { rm -f "$SWAPF"; echo "Failed to allocate ${SIZE_MB} MiB swapfile."; exit 1; }
+	chmod 600 "$SWAPF"
+	mkswap "$SWAPF" >/dev/null || { rm -f "$SWAPF"; exit 1; }
+	swapon -p 10 "$SWAPF" || { rm -f "$SWAPF"; exit 1; }
+	echo "Enabled ${SIZE_MB} MiB disk swapfile at $SWAPF (safe for >2TB e2fsck)."
+	;;
+swap-off)
+	FOUND=0
+	for m in /mnt/nas/raid /mnt/nas/volume*; do
+		if [ -f "$m/.nas200.swap" ]; then
+			swapoff "$m/.nas200.swap" 2>/dev/null || true
+			rm -f "$m/.nas200.swap"
+			FOUND=1
+		fi
+	done
+	[ "$FOUND" = "1" ] && echo "Disk swapfile disabled and removed." || echo "No disk swapfile active."
+	;;
+format-single)
+	DEV="$2"
+	FS="${3:-ext4}"
+	[ -b "$DEV" ] || { echo "Block device not found: $DEV"; exit 1; }
+	stop_storage
+	partition_gpt "$DEV" 8300 || { echo "GPT partitioning failed on $DEV"; exit 1; }
+	PART="${DEV}1"
+	[ -b "$PART" ] || PART="$DEV"
+	format_fs "$PART" "$FS" "NAS_DATA" || exit 1
+	start_storage
+	exportfs -ra 2>/dev/null || true
+	echo "Created 4K-aligned GPT partition on $DEV (>2TB ready), formatted $PART as $FS, and mounted."
+	;;
+create-raid)
+	LEVEL="$2"
+	FS="${3:-ext4}"
+	[ -b /dev/sda ] && [ -b /dev/sdb ] || { echo "Both Bay 1 (/dev/sda) and Bay 2 (/dev/sdb) are required for RAID."; exit 1; }
+	case "$LEVEL" in
+		0|1) ;;
+		*) echo "Unsupported RAID level: $LEVEL (use 0 or 1)"; exit 1 ;;
+	esac
+	stop_storage
+	mdadm --zero-superblock /dev/sda /dev/sdb /dev/sda1 /dev/sdb1 2>/dev/null || true
+	for d in /dev/sda /dev/sdb; do
+		partition_gpt "$d" fd00 || { echo "GPT partitioning failed on $d"; exit 1; }
+	done
+	yes | mdadm --create /dev/md0 --metadata=1.2 --level="$LEVEL" --raid-devices=2 /dev/sda1 /dev/sdb1 || exit 1
+	mdadm --detail --scan > /etc/mdadm.conf
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	format_fs /dev/md0 "$FS" "NAS_RAID" || exit 1
+	start_storage
+	exportfs -ra 2>/dev/null || true
+	echo "Created GPT RAID-$LEVEL (/dev/md0, >2TB ready) with $FS."
+	;;
+check)
+	DEV="$2"
+	[ -b "$DEV" ] || { echo "Device not found: $DEV"; exit 1; }
+	FSTYPE="$(blkid "$DEV" 2>/dev/null | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')"
+	exportfs -au 2>/dev/null || true
+	# Only deactivate swapfile if it lives on the device being checked
+	MNT_DEV="$(awk -v d="$DEV" '$1==d {print $2; exit}' /proc/mounts 2>/dev/null)"
+	[ -n "$MNT_DEV" ] && [ -f "$MNT_DEV/.nas200.swap" ] && swapoff "$MNT_DEV/.nas200.swap" 2>/dev/null || true
+	umount "$DEV" 2>/dev/null || true
+	case "$FSTYPE" in
+		ext*) e2fsck -p "$DEV" ;;
+		vfat) fsck.vfat -a "$DEV" ;;
+		*)    echo "Cannot check filesystem type: ${FSTYPE:-unknown}"; exit 1 ;;
+	esac
+	start_storage
+	exportfs -ra 2>/dev/null || true
+	;;
+smart)
+	DEV="${2:-/dev/sda}"
+	[ -b "$DEV" ] || { echo "Device not found: $DEV"; exit 1; }
+	smartctl -H -A -i -l selftest "$DEV" 2>&1 || true
+	;;
+smart-test)
+	DEV="$2"
+	MODE="${3:-short}"
+	[ -b "$DEV" ] || { echo "Device not found: $DEV"; exit 1; }
+	case "$MODE" in
+		short|long) smartctl -t "$MODE" "$DEV" 2>&1 || true ;;
+		*) echo "Usage: nas200-storage smart-test <dev> <short|long>"; exit 1 ;;
+	esac
+	;;
+status)
+	echo "=== Block Devices ==="
+	blkid 2>/dev/null || true
+	echo "=== Mounts ==="
+	df -h /mnt/nas/* 2>/dev/null | awk 'NR==1 || /\/mnt\/nas\//' || true
+	echo "=== Swap ==="
+	cat /proc/swaps 2>/dev/null || true
+	echo "=== RAID ==="
+	cat /proc/mdstat 2>/dev/null || true
+	;;
+*)
+	echo "Usage: nas200-storage <start|stop|restart|status|disks|spindown|mount-usb <part>|eject-usb <1|2>|swap-on [mnt] [mb]|swap-off|format-single <dev> <ext4|ext3|vfat>|create-raid <0|1> <ext4|ext3>|check <dev>|smart <dev>|smart-test <dev> <short|long>>"
+	exit 1
+	;;
+esac

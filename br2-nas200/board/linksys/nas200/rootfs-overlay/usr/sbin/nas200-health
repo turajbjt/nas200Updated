@@ -1,0 +1,116 @@
+#!/bin/sh
+# nas200-health: Periodic RAID, SMART, temperature, and disk-space health monitor
+# Writes /var/run/nas200-health.status ("OK|...", "WARN|...", "CRIT|...") and /var/run/nas200-health.log
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/system.conf ] && . /etc/nas200/system.conf
+[ -f /etc/nas200/hardware.conf ] && . /etc/nas200/hardware.conf
+[ -f /etc/nas200/health.conf ] && . /etc/nas200/health.conf
+
+STATUS_FILE="/var/run/nas200-health.status"
+LOG_FILE="/var/run/nas200-health.log"
+ALERT_STAMP="/var/run/nas200-alert.sent"
+
+LEVEL="OK"
+ISSUES=""
+
+add_issue() {
+	SEV="$1"
+	MSG="$2"
+	if [ "$SEV" = "CRIT" ]; then
+		LEVEL="CRIT"
+	elif [ "$SEV" = "WARN" ] && [ "$LEVEL" = "OK" ]; then
+		LEVEL="WARN"
+	fi
+	if [ -z "$ISSUES" ]; then
+		ISSUES="[$SEV] $MSG"
+	else
+		ISSUES="${ISSUES}; [$SEV] $MSG"
+	fi
+}
+
+{
+	echo "NAS200 Health Check: $(date)"
+
+	# 1. RAID array health
+	if grep -q '^md[0-9]' /proc/mdstat 2>/dev/null; then
+		if grep -qE '\[.*_.*\]|\(F\)' /proc/mdstat 2>/dev/null; then
+			add_issue CRIT "RAID array degraded or drive failed!"
+			echo "RAID: DEGRADED"
+		else
+			echo "RAID: healthy"
+		fi
+	else
+		echo "RAID: none configured"
+	fi
+
+	# 2. SATA drive SMART health & temperature (never wakes standby drives)
+	for blk in /sys/block/sd*; do
+		[ -d "$blk" ] || continue
+		NAME="$(basename "$blk")"
+		DEV="/dev/$NAME"
+		[ -b "$DEV" ] || continue
+		RL="$(readlink -f "$blk" 2>/dev/null || true)"
+		case "$RL" in */usb*) continue ;; esac
+
+		OUT="$(smartctl -n standby -H -A "$DEV" 2>/dev/null || true)"
+		if echo "$OUT" | grep -qi 'STANDBY'; then
+			echo "$DEV: standby (skipped SMART poll)"
+			continue
+		fi
+		if echo "$OUT" | grep -qiE 'overall-health self-assessment test result:[[:space:]]*FAILED|SMART Health Status:[[:space:]]*BAD|FAILED!'; then
+			add_issue CRIT "SMART health FAILED on $DEV!"
+			echo "$DEV: SMART FAILED"
+		elif echo "$OUT" | grep -qiE 'overall-health self-assessment test result:[[:space:]]*PASSED|SMART Health Status:[[:space:]]*OK'; then
+			echo "$DEV: SMART PASSED"
+		else
+			echo "$DEV: SMART unavailable"
+		fi
+
+		TEMP="$(echo "$OUT" | awk '$1=="194" || $1=="190" || /Temperature_Celsius/ { for (i=10;i<=NF;i++) if ($i~/^[0-9]+$/) {print $i; exit} }')"
+		if [ -n "$TEMP" ]; then
+			echo "$DEV: temperature ${TEMP}C"
+			if [ "$TEMP" -ge 65 ] 2>/dev/null; then
+				add_issue CRIT "$DEV temperature critical (${TEMP}C)"
+			elif [ "$TEMP" -ge 55 ] 2>/dev/null; then
+				add_issue WARN "$DEV temperature high (${TEMP}C)"
+			fi
+		fi
+	done
+
+	# 3. Mounted NAS volume capacity
+	THRESH="${DISK_FULL_PERCENT:-95}"
+	df -P 2>/dev/null | awk '$6 ~ /^\/mnt\/nas\// {gsub(/%/,"",$5); print $6 " " $5}' | while read -r mp pct; do
+		echo "Volume $mp: ${pct}% used"
+	done
+	for line in $(df -P 2>/dev/null | awk '$6 ~ /^\/mnt\/nas\// {gsub(/%/,"",$5); print $6 ":" $5}'); do
+		MP="${line%%:*}"
+		PCT="${line##*:}"
+		if [ "$PCT" -ge "$THRESH" ] 2>/dev/null; then
+			add_issue WARN "Volume $MP is ${PCT}% full (threshold ${THRESH}%)"
+		fi
+	done
+} > "$LOG_FILE"
+
+if [ "$LEVEL" = "OK" ]; then
+	echo "OK|All monitored drives, RAID arrays, and volumes are healthy ($(date '+%H:%M'))." > "$STATUS_FILE"
+else
+	echo "${LEVEL}|${ISSUES}" > "$STATUS_FILE"
+	logger -t nas200-health "${LEVEL}: ${ISSUES}" 2>/dev/null || true
+	if [ "$LEVEL" = "CRIT" ]; then
+		/usr/bin/nas200-ctl beep2 2>/dev/null || true
+	fi
+	# Optional SMTP email alert (rate-limited to once per 6 hours)
+	if [ -n "$ALERT_EMAIL" ] && [ -n "$ALERT_SMTP" ]; then
+		NOW="$(date +%s)"
+		LAST="$(cat "$ALERT_STAMP" 2>/dev/null || echo 0)"
+		if [ $((NOW - LAST)) -ge 21600 ]; then
+			{
+				printf 'From: %s\nTo: %s\nSubject: [%s] NAS200 (%s) Health Alert\n\n' \
+					"${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" "$LEVEL" "${HOSTNAME:-nas200}"
+				cat "$LOG_FILE"
+			} | sendmail -S "$ALERT_SMTP" -f "${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" 2>/dev/null && \
+				echo "$NOW" > "$ALERT_STAMP" || true
+		fi
+	fi
+fi

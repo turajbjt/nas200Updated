@@ -1,0 +1,49 @@
+#!/bin/sh
+# nas200-backup: One-Touch Backup & scheduled rsync backup runner
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/backup.conf ] && . /etc/nas200/backup.conf
+
+LOCK="/var/lock/nas200-backup.lock"
+LOG="/var/log/nas200-backup.log"
+
+case "$1" in
+run)
+	[ -n "$BACKUP_SRC" ] && [ -n "$BACKUP_DST" ] || {
+		echo "Backup source/destination not configured." >> "$LOG"
+		exit 1
+	}
+	[ -d "$BACKUP_SRC" ] || {
+		echo "$(date): Backup source $BACKUP_SRC not found" >> "$LOG"
+		/usr/bin/nas200-ctl beep3 2>/dev/null || true
+		exit 1
+	}
+
+	exec 9>"$LOCK"
+	flock -n 9 || { echo "Backup already running."; exit 0; }
+
+	mkdir -p "$BACKUP_DST"
+	/usr/bin/nas200-ctl backup_blink 2>/dev/null || true
+	echo "=== $(date): Starting backup $BACKUP_SRC -> $BACKUP_DST ===" >> "$LOG"
+
+	OPTS="-a --stats"
+	[ "${BACKUP_DELETE:-0}" = "1" ] && OPTS="$OPTS --delete"
+
+	if rsync $OPTS "$BACKUP_SRC/" "$BACKUP_DST/" >> "$LOG" 2>&1; then
+		echo "=== $(date): Backup completed successfully ===" >> "$LOG"
+		/usr/bin/nas200-ctl backup_on 2>/dev/null || true
+		/usr/bin/nas200-ctl beep2 2>/dev/null || true
+		sleep 2
+		/usr/bin/nas200-ctl backup_off 2>/dev/null || true
+	else
+		echo "=== $(date): Backup FAILED ===" >> "$LOG"
+		/usr/bin/nas200-ctl backup_off 2>/dev/null || true
+		/usr/bin/nas200-ctl beep3 2>/dev/null || true
+		exit 1
+	fi
+	;;
+*)
+	echo "Usage: nas200-backup run"
+	exit 1
+	;;
+esac

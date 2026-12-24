@@ -1,0 +1,32 @@
+#!/bin/sh
+# S60httpd: Lightweight BusyBox httpd serving the NAS200 Web Management UI (Private LAN Only)
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/system.conf ] && . /etc/nas200/system.conf
+
+CSRF_FILE="/var/run/nas200-csrf.token"
+
+gen_csrf_token() {
+	if [ ! -s "$CSRF_FILE" ]; then
+		umask 077
+		dd if=/dev/urandom bs=16 count=1 2>/dev/null | hexdump -v -e '16/1 "%02x"' > "$CSRF_FILE"
+		chmod 600 "$CSRF_FILE" 2>/dev/null || true
+	fi
+}
+
+case "$1" in
+start)
+	echo "Starting NAS200 Web Management UI on port ${WEB_PORT:-80}..."
+	chmod 600 /etc/httpd.conf 2>/dev/null || true
+	gen_csrf_token
+	httpd -p "${WEB_PORT:-80}" -h /www -c /etc/httpd.conf
+	;;
+stop)
+	killall httpd 2>/dev/null || true
+	;;
+restart)
+	$0 stop
+	sleep 1
+	$0 start
+	;;
+esac

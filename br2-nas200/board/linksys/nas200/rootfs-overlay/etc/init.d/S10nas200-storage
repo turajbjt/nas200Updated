@@ -1,0 +1,16 @@
+#!/bin/sh
+# S10nas200-storage: Assemble RAID, activate swap, mount internal SATA & USB volumes
+
+case "$1" in
+start)
+	echo "Mounting NAS200 storage volumes..."
+	/usr/sbin/nas200-storage start
+	;;
+stop)
+	/usr/sbin/nas200-storage stop
+	;;
+restart)
+	$0 stop
+	$0 start
+	;;
+esac

@@ -1,0 +1,89 @@
+#!/bin/sh
+# S05nas200-hw: Load hardware modules, enable ZRAM, start mdev hotplug, restore config, set MAC & RTC
+
+load_mod() {
+	modprobe "$1" 2>/dev/null || true
+}
+
+set_mac_from_mtd3() {
+	[ -c /dev/mtd3 ] || return 0
+	[ -d /sys/class/net/eth0 ] || return 0
+	MAC="$(dd if=/dev/mtd3 bs=1 skip=129520 count=6 2>/dev/null | hexdump -v -e '6/1 "%02x:"' | sed 's/:$//')"
+	case "$MAC" in
+		""|"00:00:00:00:00:00"|"ff:ff:ff:ff:ff:ff")
+			return 0
+			;;
+		??:??:??:??:??:??)
+			ip link set dev eth0 address "$MAC" 2>/dev/null || true
+			;;
+	esac
+}
+
+setup_zram() {
+	[ "${ZRAM_ENABLE:-1}" = "1" ] || return 0
+	load_mod zram
+	[ -b /dev/zram0 ] || return 0
+	SZ_MB="${ZRAM_SIZE_MB:-16}"
+	echo "${SZ_MB}M" > /sys/block/zram0/disksize 2>/dev/null || return 0
+	mkswap /dev/zram0 >/dev/null 2>&1 || return 0
+	swapon -p 100 /dev/zram0 2>/dev/null || true
+}
+
+case "$1" in
+start)
+	echo "Initializing Linksys NAS200 hardware..."
+	# RDC321x SoC peripherals, LEDs, buttons, RTC
+	for m in rdc321x-southbridge gpio-rdc321x rdc321x_wdt \
+	         ledtrig-timer ledtrig-heartbeat leds-gpio evdev \
+	         i2c-gpio rtc-s35390a; do
+		load_mod "$m"
+	done
+
+	/usr/bin/nas200-ctl booting 2>/dev/null || true
+	/usr/bin/nas200-ctl fan_on 2>/dev/null || true
+
+	# Network drivers (R6040 on NAS200, e1000 for QEMU)
+	load_mod r6040
+	load_mod e1000
+
+	# Storage, RAID (0/1), USB 2.0, and filesystems (ext4/ext3/ext2, vfat, exfat)
+	for m in scsi_mod sd_mod libata sata_sil \
+	         ehci-pci ohci-pci usb-storage \
+	         md-mod raid0 raid1 \
+	         nls_utf8 nls_cp437 nls_iso8859-1 \
+	         ext4 vfat exfat; do
+		load_mod "$m"
+	done
+
+	mdev -s 2>/dev/null || true
+
+	# Apply 32 MiB RAM / 100 Mbps LAN kernel sysctl tuning
+	[ -f /etc/sysctl.conf ] && sysctl -p /etc/sysctl.conf >/dev/null 2>&1 || true
+
+	# Restore saved configuration from /dev/mtd2 (or initialize defaults)
+	/usr/sbin/nas200-config load
+
+	# Apply hostname, timezone, and ZRAM swap
+	. /etc/nas200/defaults.conf
+	[ -f /etc/nas200/system.conf ] && . /etc/nas200/system.conf
+	[ -f /etc/nas200/hardware.conf ] && . /etc/nas200/hardware.conf
+	hostname "${HOSTNAME:-nas200}"
+	echo "${HOSTNAME:-nas200}" > /etc/hostname
+	echo "${TZ:-UTC0}" > /etc/TZ
+	setup_zram
+
+	# Start BusyBox netlink mdev daemon for USB hot-plug auto-mount
+	mdev -d 2>/dev/null || true
+
+	# Program factory MAC address from RedBoot partition if present
+	set_mac_from_mtd3
+
+	# Restore hardware RTC if available
+	[ -c /dev/rtc0 ] && hwclock -s -u 2>/dev/null || true
+	;;
+stop)
+	killall mdev 2>/dev/null || true
+	swapoff /dev/zram0 2>/dev/null || true
+	[ -c /dev/rtc0 ] && hwclock -w -u 2>/dev/null || true
+	;;
+esac

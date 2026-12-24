@@ -1,0 +1,64 @@
+#!/bin/sh
+# nas200-sftp-shell: Hardened restricted shell allowing ONLY SFTP and safe SCP (no shell escape)
+
+if [ "$1" != "-c" ] || [ -z "$2" ]; then
+	echo "This account is restricted to SFTP/SCP file transfer only." >&2
+	exit 1
+fi
+
+CMD="$2"
+
+# Exact SFTP server invocations
+case "$CMD" in
+	"/usr/libexec/sftp-server"|"/usr/libexec/gesftpserver"|"sftp-server")
+		exec /usr/libexec/sftp-server
+		;;
+esac
+
+# Reject any shell metacharacters, newlines, quotes, backslashes, or path traversal
+case "$CMD" in
+	*[\;\&\|\$\`\<\>\(\)\{\}\[\]\'\"\\]*|*".."*)
+		echo "Disallowed characters in command." >&2
+		exit 1
+		;;
+esac
+if printf '%s' "$CMD" | grep -q '
+'; then
+	echo "Disallowed newline in command." >&2
+	exit 1
+fi
+
+# Allow ONLY scp server-side transfer flags (-t/-f/-r/-p/-d) + single safe path (no sh -c!)
+set -f
+# shellcheck disable=SC2086
+set -- $CMD
+if [ "$1" != "scp" ] && [ "$1" != "/usr/bin/scp" ]; then
+	echo "This account is restricted to SFTP/SCP file transfer only." >&2
+	exit 1
+fi
+shift
+
+HAS_MODE=0
+PATH_COUNT=0
+for arg in "$@"; do
+	case "$arg" in
+		-t|-f) HAS_MODE=1 ;;
+		-r|-p|-d|-v|-tr|-fr|-rt|-rf|-pt|-pf|-dt|-df)
+			case "$arg" in *t*|*f*) HAS_MODE=1 ;; esac
+			;;
+		-*)
+			echo "Disallowed scp option: $arg" >&2
+			exit 1
+			;;
+		*)
+			PATH_COUNT=$((PATH_COUNT + 1))
+			;;
+	esac
+done
+
+if [ "$HAS_MODE" != "1" ] || [ "$PATH_COUNT" -ne 1 ]; then
+	echo "Invalid scp transfer request." >&2
+	exit 1
+fi
+
+exec /usr/bin/scp "$@"

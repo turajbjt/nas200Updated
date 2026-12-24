@@ -1,0 +1,118 @@
+#!/bin/sh
+# nas200-config: Persistent configuration manager on /dev/mtd2 (128 KiB NOR flash)
+# Format: [8B magic "NAS200CF"][8B decimal size][32B md5 hex][\n\0 padding to 64B][tar.gz]
+
+umask 077
+MTD_CONF="/dev/mtd2"
+MAX_PAYLOAD=130944
+MAGIC="NAS200CF"
+BACKUP_PATHS="etc/nas200 etc/dropbear etc/httpd.conf etc/passwd etc/shadow etc/group etc/mdadm.conf etc/exports etc/rsyncd.conf root/.ssh"
+
+save_tar() {
+	OUT="$1"
+	EXISTING=""
+	for p in $BACKUP_PATHS; do
+		[ -e "/$p" ] && EXISTING="$EXISTING $p"
+	done
+	tar -czf "$OUT" -C / $EXISTING 2>/dev/null
+}
+
+case "$1" in
+save)
+	TMP_TAR="/tmp/.nas200_cfg.tgz"
+	TMP_IMG="/tmp/.nas200_cfg.img"
+	save_tar "$TMP_TAR" || { echo "Failed to pack config"; exit 1; }
+	SZ="$(wc -c < "$TMP_TAR")"
+	if [ "$SZ" -gt "$MAX_PAYLOAD" ]; then
+		echo "Config archive too large ($SZ > $MAX_PAYLOAD bytes)"
+		rm -f "$TMP_TAR"
+		exit 1
+	fi
+	MD5="$(md5sum "$TMP_TAR" | awk '{print $1}')"
+	printf "%-8s%08d%32s%-16s" "$MAGIC" "$SZ" "$MD5" "" > "$TMP_IMG"
+	cat "$TMP_TAR" >> "$TMP_IMG"
+	rm -f "$TMP_TAR"
+
+	if [ -c "$MTD_CONF" ]; then
+		flashcp "$TMP_IMG" "$MTD_CONF" || {
+			echo "flashcp failed on $MTD_CONF"
+			rm -f "$TMP_IMG"
+			exit 1
+		}
+		echo "Saved $SZ bytes of configuration to $MTD_CONF (md5=$MD5)"
+	else
+		cp -f "$TMP_IMG" /tmp/nas200-config.sim
+		echo "No $MTD_CONF present (QEMU/sim): saved $SZ bytes to /tmp/nas200-config.sim"
+	fi
+	rm -f "$TMP_IMG"
+	;;
+
+load)
+	SRC=""
+	if [ -c "$MTD_CONF" ]; then
+		SRC="$MTD_CONF"
+	elif [ -f /tmp/nas200-config.sim ]; then
+		SRC="/tmp/nas200-config.sim"
+	else
+		exit 0
+	fi
+
+	HDR="$(dd if="$SRC" bs=64 count=1 2>/dev/null | tr -d '\0')"
+	HDR_MAGIC="$(printf '%s' "$HDR" | cut -c1-8)"
+	if [ "$HDR_MAGIC" != "$MAGIC" ]; then
+		echo "No saved NAS200 v2 config found on $SRC; using defaults."
+		exit 0
+	fi
+	SZ="$(printf '%s' "$HDR" | cut -c9-16 | sed 's/^0*//')"
+	MD5_EXP="$(printf '%s' "$HDR" | cut -c17-48)"
+	[ -n "$SZ" ] && [ "$SZ" -gt 0 ] && [ "$SZ" -le "$MAX_PAYLOAD" ] || {
+		echo "Invalid config size in $SRC; using defaults."
+		exit 0
+	}
+
+	TMP_TAR="/tmp/.nas200_cfg_load.tgz"
+	dd if="$SRC" bs=1 skip=64 count="$SZ" of="$TMP_TAR" 2>/dev/null
+	MD5_GOT="$(md5sum "$TMP_TAR" | awk '{print $1}')"
+	if [ "$MD5_GOT" != "$MD5_EXP" ]; then
+		echo "Config MD5 mismatch on $SRC ($MD5_GOT != $MD5_EXP); using defaults."
+		rm -f "$TMP_TAR"
+		exit 0
+	fi
+
+	tar -xzf "$TMP_TAR" -C / 2>/dev/null
+	rm -f "$TMP_TAR"
+	echo "Restored configuration ($SZ bytes) from $SRC."
+	;;
+
+export)
+	[ -n "$2" ] || { echo "Usage: nas200-config export <file.tgz>"; exit 1; }
+	save_tar "$2"
+	;;
+
+import)
+	[ -f "$2" ] || { echo "Usage: nas200-config import <file.tgz>"; exit 1; }
+	LIST="$(tar -tzf "$2" 2>/dev/null)" || { echo "Invalid tar.gz archive"; exit 1; }
+	if printf '%s\n' "$LIST" | grep -qE '(^/|\.\.)'; then
+		echo "Unsafe path detected in archive; aborting restore."
+		exit 1
+	fi
+	tar -xzf "$2" -C / || exit 1
+	"$0" save
+	;;
+
+reset)
+	if [ -c "$MTD_CONF" ]; then
+		flash_erase "$MTD_CONF" 0 0 >/dev/null 2>&1 || true
+	fi
+	rm -f /tmp/nas200-config.sim
+	if [ -d /etc.default ]; then
+		cp -a /etc.default/. /etc/
+	fi
+	echo "Factory defaults restored."
+	;;
+
+*)
+	echo "Usage: nas200-config <save|load|reset|export <file>|import <file>>"
+	exit 1
+	;;
+esac

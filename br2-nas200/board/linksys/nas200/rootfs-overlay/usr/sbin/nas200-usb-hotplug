@@ -1,0 +1,32 @@
+#!/bin/sh
+# nas200-usb-hotplug: Called by BusyBox mdev daemon on sd[a-z][0-9]* add/remove events
+
+[ -n "$MDEV" ] || exit 0
+DEV="/dev/$MDEV"
+BASE="$(printf '%s' "$MDEV" | sed 's/[0-9]*$//')"
+
+is_usb() {
+	RL="$(readlink -f "/sys/block/$BASE" 2>/dev/null || true)"
+	case "$RL" in
+		*/usb*) return 0 ;;
+		*)      return 1 ;;
+	esac
+}
+
+case "$ACTION" in
+add)
+	is_usb || exit 0
+	[ -b "$DEV" ] || exit 0
+	/usr/sbin/nas200-storage mount-usb "$DEV" >/dev/null 2>&1 || true
+	;;
+remove)
+	# Unmount if this partition was mounted on /mnt/nas/usb*
+	MNT="$(awk -v d="$DEV" '$1==d && $2 ~ /^\/mnt\/nas\/usb/ {print $2; exit}' /proc/mounts 2>/dev/null)"
+	if [ -n "$MNT" ]; then
+		umount -l "$MNT" 2>/dev/null || true
+		PORT="$(printf '%s' "$MNT" | sed 's/.*usb//')"
+		/usr/bin/nas200-ctl "usb${PORT}_off" 2>/dev/null || true
+		logger -t nas200-usb "Unmounted removed USB device $DEV from $MNT" 2>/dev/null || true
+	fi
+	;;
+esac

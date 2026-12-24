@@ -1,0 +1,10 @@
+#!/bin/sh
+# S99nas200-ready: Signal boot complete with solid green LED and double beep
+
+case "$1" in
+start)
+	/usr/bin/nas200-ctl ready 2>/dev/null || true
+	/usr/bin/nas200-ctl beep2 2>/dev/null || true
+	echo "Linksys NAS200 boot complete."
+	;;
+esac

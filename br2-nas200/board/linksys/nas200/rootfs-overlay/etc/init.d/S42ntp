@@ -1,0 +1,15 @@
+#!/bin/sh
+# S42ntp: Synchronize system clock & hardware RTC via NTP right after network comes up
+# Runs before NFSv3, rsyncd, and scheduled backup jobs so file timestamps and TLS checks are accurate.
+
+case "$1" in
+start)
+	/usr/sbin/nas200-ntp boot
+	;;
+stop)
+	/usr/sbin/nas200-ntp stop
+	;;
+restart)
+	/usr/sbin/nas200-ntp restart
+	;;
+esac

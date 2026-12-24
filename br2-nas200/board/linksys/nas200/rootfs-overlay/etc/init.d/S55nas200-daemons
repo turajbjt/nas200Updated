@@ -1,0 +1,58 @@
+#!/bin/sh
+# S55nas200-daemons: Button daemon, smart fan, mDNS, hardware watchdog, cron, ntp, health monitor
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/system.conf ] && . /etc/nas200/system.conf
+[ -f /etc/nas200/network.conf ] && . /etc/nas200/network.conf
+[ -f /etc/nas200/hardware.conf ] && . /etc/nas200/hardware.conf
+[ -f /etc/nas200/health.conf ] && . /etc/nas200/health.conf
+
+rebuild_crontab() {
+	mkdir -p /var/spool/cron/crontabs
+	: > /var/spool/cron/crontabs/root
+	if [ "${HEALTH_CHECK_ENABLE:-1}" = "1" ]; then
+		echo "*/15 * * * * /usr/sbin/nas200-health" >> /var/spool/cron/crontabs/root
+	fi
+	if [ "${NTP_ENABLE:-1}" = "1" ]; then
+		echo "*/15 * * * * /usr/sbin/nas200-ntp ensure" >> /var/spool/cron/crontabs/root
+	fi
+	if [ -f /etc/nas200/crontab ]; then
+		grep -vE '/usr/sbin/nas200-(health|ntp)' /etc/nas200/crontab >> /var/spool/cron/crontabs/root 2>/dev/null || true
+	fi
+}
+
+case "$1" in
+start)
+	echo "Starting NAS200 daemons (buttons, fan, mDNS, watchdog, cron, ntp)..."
+	start-stop-daemon -S -b -m -p /var/run/nas200-buttond.pid -x /usr/sbin/nas200-buttond 2>/dev/null || /usr/sbin/nas200-buttond &
+	start-stop-daemon -S -b -m -p /var/run/nas200-fand.pid -x /usr/sbin/nas200-fand 2>/dev/null || /usr/sbin/nas200-fand &
+
+	# Lightweight mDNS responder (<hostname>.local)
+	if [ "${MDNS_ENABLE:-1}" = "1" ] && [ -x /usr/sbin/nas200-mdnsd ]; then
+		start-stop-daemon -S -b -m -p /var/run/nas200-mdnsd.pid -x /usr/sbin/nas200-mdnsd -- eth0 2>/dev/null || /usr/sbin/nas200-mdnsd eth0 &
+	fi
+
+	# Hardware watchdog (auto-reboots on kernel hang; gracefully skipped if /dev/watchdog absent)
+	if [ "${WATCHDOG_ENABLE:-1}" = "1" ] && [ -c /dev/watchdog ]; then
+		watchdog -t 10 -T 30 /dev/watchdog 2>/dev/null || true
+	fi
+
+	# Cron (periodic health checks + scheduled rsync backups)
+	rebuild_crontab
+	crond -c /var/spool/cron/crontabs 2>/dev/null || true
+
+	# Initial background health check
+	if [ "${HEALTH_CHECK_ENABLE:-1}" = "1" ]; then
+		(/usr/sbin/nas200-health >/dev/null 2>&1 &)
+	fi
+	;;
+stop)
+	killall crond nas200-fand nas200-buttond nas200-mdnsd watchdog 2>/dev/null || true
+	rm -f /var/run/nas200-buttond.pid /var/run/nas200-fand.pid /var/run/nas200-mdnsd.pid
+	;;
+restart)
+	$0 stop
+	sleep 1
+	$0 start
+	;;
+esac

@@ -1,0 +1,93 @@
+#!/bin/sh
+# nas200-users: Manage Linux/SSH/SFTP users and authorized keys
+
+case "$1" in
+add)
+	USER="$2"
+	PASS="$3"
+	MODE="${4:-sftp}" # sftp or shell
+	HOME_DIR="${5:-/mnt/nas}"
+	[ -n "$USER" ] && [ -n "$PASS" ] || { echo "Usage: nas200-users add <user> <pass> [sftp|shell] [homedir]"; exit 1; }
+	case "$USER" in
+		*[!a-zA-Z0-9_-]*|root|admin) echo "Invalid username"; exit 1 ;;
+	esac
+	case "$HOME_DIR" in
+		/mnt/nas|/mnt/nas/*) ;;
+		*) echo "Home directory must be under /mnt/nas"; exit 1 ;;
+	esac
+	case "$HOME_DIR" in
+		*".."*|*[!a-zA-Z0-9/_.-]*) echo "Invalid home directory path"; exit 1 ;;
+	esac
+	if [ "$MODE" = "shell" ]; then
+		SHELL_BIN="/bin/sh"
+	else
+		SHELL_BIN="/usr/sbin/nas200-sftp-shell"
+	fi
+	if ! grep -q "^${USER}:" /etc/passwd; then
+		adduser -D -H -h "$HOME_DIR" -s "$SHELL_BIN" "$USER" || exit 1
+	fi
+	printf '%s:%s\n' "$USER" "$PASS" | chpasswd || exit 1
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "User $USER added ($MODE)."
+	;;
+passwd)
+	USER="$2"
+	PASS="$3"
+	[ -n "$USER" ] && [ -n "$PASS" ] || { echo "Usage: nas200-users passwd <user> <pass>"; exit 1; }
+	printf '%s:%s\n' "$USER" "$PASS" | chpasswd || exit 1
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "Password updated for $USER."
+	;;
+del)
+	USER="$2"
+	[ -n "$USER" ] || exit 1
+	case "$USER" in
+		root|bin|daemon|nobody) echo "Cannot delete system user"; exit 1 ;;
+	esac
+	deluser "$USER" 2>/dev/null || exit 1
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "User $USER removed."
+	;;
+addkey)
+	USER="${2:-root}"
+	KEY="$(printf '%s' "$3" | tr -d '\r\n')"
+	[ -n "$KEY" ] || exit 1
+	case "$KEY" in
+		"ssh-ed25519 "*|"ssh-rsa "*|"ecdsa-sha2-nistp"*|"sk-ssh-"*) ;;
+		*) echo "Invalid SSH public key format (expected ssh-ed25519 / ssh-rsa / ecdsa-sha2-nistp*)."; exit 1 ;;
+	esac
+	HDIR="$(awk -F: -v u="$USER" '$1==u {print $6}' /etc/passwd)"
+	[ -n "$HDIR" ] || { echo "User not found"; exit 1; }
+	mkdir -p "$HDIR/.ssh"
+	chmod 700 "$HDIR/.ssh"
+	printf '%s\n' "$KEY" >> "$HDIR/.ssh/authorized_keys"
+	chmod 600 "$HDIR/.ssh/authorized_keys"
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "SSH key added for $USER."
+	;;
+delkey)
+	USER="${2:-root}"
+	LNO="$3"
+	[ -n "$LNO" ] || exit 1
+	HDIR="$(awk -F: -v u="$USER" '$1==u {print $6}' /etc/passwd)"
+	AK="$HDIR/.ssh/authorized_keys"
+	[ -f "$AK" ] || { echo "No authorized_keys for $USER"; exit 1; }
+	awk -v n="$LNO" 'NR != n {print}' "$AK" > "${AK}.tmp" && mv "${AK}.tmp" "$AK"
+	chmod 600 "$AK"
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "SSH key #$LNO removed for $USER."
+	;;
+listkeys)
+	USER="${2:-root}"
+	HDIR="$(awk -F: -v u="$USER" '$1==u {print $6}' /etc/passwd)"
+	AK="$HDIR/.ssh/authorized_keys"
+	[ -f "$AK" ] && awk 'NF > 0 && !/^[[:space:]]*#/ {print NR "|" $0}' "$AK"
+	;;
+list)
+	awk -F: '($3 >= 1000 && $3 < 65000) || $1 == "root" {printf "%s:%s:%s:%s\n", $1, $3, $6, $7}' /etc/passwd
+	;;
+*)
+	echo "Usage: nas200-users <add|passwd|del|addkey|delkey|listkeys|list>"
+	exit 1
+	;;
+esac

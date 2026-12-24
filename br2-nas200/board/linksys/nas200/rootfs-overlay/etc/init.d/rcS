@@ -1,0 +1,40 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+# Mount virtual filesystems
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+mkdir -p /dev/pts /dev/shm
+mount -a 2>/dev/null
+
+# Make /etc and /root writable on tmpfs (since / is read-only SquashFS on mtd1)
+if [ -d /etc.default ] && ! touch /etc/.rw_test 2>/dev/null; then
+	mount -t tmpfs -o noatime,nodiratime,mode=0755,size=2M tmpfs /etc
+	cp -a /etc.default/. /etc/
+else
+	rm -f /etc/.rw_test 2>/dev/null
+fi
+if ! touch /root/.rw_test 2>/dev/null; then
+	mount -t tmpfs -o noatime,nodiratime,mode=0700,size=256k tmpfs /root
+else
+	rm -f /root/.rw_test 2>/dev/null
+fi
+
+# Standard runtime directories
+mkdir -p /var/log /var/run /var/lock /var/lib/seedrng /var/spool/cron/crontabs /var/tmp \
+         /etc/dropbear /etc/nas200 /mnt/nas /mnt/nas/volume1 /mnt/nas/volume2 \
+         /mnt/nas/raid /mnt/nas/usb1 /mnt/nas/usb2
+
+# Populate /dev with mdev
+[ -e /proc/sys/kernel/hotplug ] && echo /sbin/mdev > /proc/sys/kernel/hotplug 2>/dev/null || true
+mdev -s 2>/dev/null
+
+# Start syslog early
+syslogd -C64 2>/dev/null
+klogd 2>/dev/null
+
+# Run init scripts in order
+for s in /etc/init.d/S??*; do
+	[ -x "$s" ] || continue
+	"$s" start
+done

@@ -1,0 +1,57 @@
+#!/bin/sh
+# S40network: Configure loopback and eth0 (DHCP or Static IP)
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/network.conf ] && . /etc/nas200/network.conf
+
+mask_to_cidr() {
+	case "$1" in
+		255.255.255.0)   echo 24 ;;
+		255.255.0.0)     echo 16 ;;
+		255.0.0.0)       echo 8 ;;
+		255.255.255.128) echo 25 ;;
+		255.255.255.192) echo 26 ;;
+		255.255.255.224) echo 27 ;;
+		255.255.255.240) echo 28 ;;
+		255.255.254.0)   echo 23 ;;
+		255.255.252.0)   echo 22 ;;
+		*)               echo 24 ;;
+	esac
+}
+
+case "$1" in
+start)
+	echo "Starting network..."
+	ip link set lo up 2>/dev/null || true
+	ip addr add 127.0.0.1/8 dev lo 2>/dev/null || true
+
+	if [ -d /sys/class/net/eth0 ]; then
+		ip link set eth0 up
+		ip addr flush dev eth0 2>/dev/null || true
+		if [ "$NET_MODE" = "static" ]; then
+			CIDR="$(mask_to_cidr "${NET_MASK:-255.255.255.0}")"
+			ip addr add "${NET_IP:-192.168.1.77}/${CIDR}" dev eth0
+			[ -n "$NET_GW" ] && ip route replace default via "$NET_GW" dev eth0
+			: > /etc/resolv.conf
+			for ns in $NET_DNS; do
+				echo "nameserver $ns" >> /etc/resolv.conf
+			done
+		else
+			# Start udhcpc in background (also request DHCP option 42 ntpsrv); fall back to static IP if no lease
+			udhcpc -i eth0 -x hostname:"${HOSTNAME:-nas200}" -O ntpsrv -b -p /var/run/udhcpc.eth0.pid -t 5 -T 2 2>/dev/null || {
+				ip addr add "${NET_IP:-192.168.1.77}/24" dev eth0
+			}
+		fi
+	fi
+	;;
+stop)
+	[ -f /var/run/udhcpc.eth0.pid ] && kill "$(cat /var/run/udhcpc.eth0.pid)" 2>/dev/null || true
+	rm -f /var/run/udhcpc.eth0.pid
+	ip link set eth0 down 2>/dev/null || true
+	;;
+restart)
+	$0 stop
+	sleep 1
+	$0 start
+	;;
+esac

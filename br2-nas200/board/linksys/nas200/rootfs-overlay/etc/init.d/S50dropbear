@@ -1,0 +1,49 @@
+#!/bin/sh
+# S50dropbear: SSH / SCP / SFTP daemon (replaces legacy FTP)
+
+. /etc/nas200/defaults.conf
+[ -f /etc/nas200/ssh.conf ] && . /etc/nas200/ssh.conf
+
+PIDFILE="/var/run/dropbear.pid"
+
+case "$1" in
+start)
+	[ "${SSH_ENABLE:-1}" = "1" ] || exit 0
+	echo "Starting Dropbear SSH/SFTP server on port ${SSH_PORT:-22}..."
+	mkdir -p /etc/dropbear
+	chmod 700 /etc/dropbear
+
+	NEW_KEY=0
+	if [ ! -f /etc/dropbear/dropbear_ed25519_host_key ]; then
+		dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null 2>&1
+		NEW_KEY=1
+	fi
+	if [ ! -f /etc/dropbear/dropbear_rsa_host_key ]; then
+		dropbearkey -t rsa -s 2048 -f /etc/dropbear/dropbear_rsa_host_key >/dev/null 2>&1
+		NEW_KEY=1
+	fi
+	chmod 600 /etc/dropbear/* 2>/dev/null || true
+	# Persist newly generated host keys to mtd2 so clients don't see MITM warnings on reboot
+	[ "$NEW_KEY" = "1" ] && /usr/sbin/nas200-config save >/dev/null 2>&1 || true
+
+	# -j -k: runtime belt-and-suspenders disable of TCP forwarding; -I 1800: 30-min idle timeout
+	ARGS="-p ${SSH_PORT:-22} -P $PIDFILE -j -k -I 1800"
+	[ "${SSH_ROOT_LOGIN:-1}" = "0" ] && ARGS="$ARGS -w"
+	[ "${SSH_PASSWORD_AUTH:-1}" = "0" ] && ARGS="$ARGS -s"
+
+	dropbear $ARGS
+	;;
+stop)
+	if [ -f "$PIDFILE" ]; then
+		kill "$(cat "$PIDFILE")" 2>/dev/null || true
+		rm -f "$PIDFILE"
+	else
+		killall dropbear 2>/dev/null || true
+	fi
+	;;
+restart)
+	$0 stop
+	sleep 1
+	$0 start
+	;;
+esac

@@ -1,0 +1,3 @@
+# NFSv3 Exports (managed via Linksys NAS200 Web UI -> NFSv3)
+# Example:
+# /mnt/nas/volume1 192.168.0.0/16(rw,sync,no_subtree_check,no_root_squash)

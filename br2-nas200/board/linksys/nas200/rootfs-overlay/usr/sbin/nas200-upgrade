@@ -1,0 +1,90 @@
+#!/bin/sh
+# nas200-upgrade: Verify and flash an 8 MiB Linksys/Sercomm NAS200 firmware .bin
+# Flashes ONLY mtd0 (Kernel 1.75 MiB) and mtd1 (RootFS 6.00 MiB) using zero-extra-RAM streaming;
+# preserves mtd2 (Config) and mtd3 (RedBoot bootloader + MAC address).
+
+set -e
+
+IMG="$1"
+ACTION="${2:-flash}" # verify or flash
+
+[ -f "$IMG" ] || { echo "ERROR: Firmware file not found: $IMG"; exit 1; }
+
+# 1. Exact size must be 8 MiB (0x800000 = 8388608 bytes)
+SZ="$(wc -c < "$IMG")"
+if [ "$SZ" -ne 8388608 ]; then
+	echo "ERROR: Invalid firmware size ($SZ bytes; expected 8388608 bytes)."
+	exit 1
+fi
+
+# 2. Check x86 bzImage header magic ("HdrS" at 0x202 = 514)
+HDRS="$(dd if="$IMG" bs=1 skip=514 count=4 2>/dev/null)"
+if [ "$HDRS" != "HdrS" ]; then
+	echo "ERROR: Invalid Linux bzImage header (missing HdrS magic)."
+	exit 1
+fi
+
+# 3. Check SquashFS superblock magic ("hsqs" at 0x1c0000 = 1835008)
+SQSH="$(dd if="$IMG" bs=1 skip=1835008 count=4 2>/dev/null)"
+if [ "$SQSH" != "hsqs" ]; then
+	echo "ERROR: Invalid RootFS at 0x1c0000 (missing SquashFS magic)."
+	exit 1
+fi
+
+# 4. Check Sercomm PID magic ("sErCoMm" at 0x7bffba = 8126394)
+PIDM="$(dd if="$IMG" bs=1 skip=8126394 count=7 2>/dev/null)"
+if [ "$PIDM" != "sErCoMm" ]; then
+	echo "ERROR: Invalid Sercomm PID trailer at 0x7bffba (not a NAS200 image)."
+	exit 1
+fi
+
+# 5. Verify embedded MD5 checksum at 0x7dffe0 (8257504)
+MD5_EMBED="$(dd if="$IMG" bs=1 skip=8257504 count=32 2>/dev/null)"
+MD5_CALC="$( (
+	dd if="$IMG" bs=4096 count=2015 2>/dev/null
+	dd if="$IMG" bs=1 skip=8253440 count=4064 2>/dev/null
+	dd if=/dev/zero bs=32 count=1 2>/dev/null
+	dd if="$IMG" bs=4096 skip=2016 count=32 2>/dev/null
+) | md5sum | awk '{print $1}' )"
+
+if [ "$MD5_EMBED" != "$MD5_CALC" ]; then
+	echo "ERROR: Firmware MD5 verification failed! (embedded=$MD5_EMBED calc=$MD5_CALC)"
+	exit 1
+fi
+
+echo "Firmware verification PASSED (size=8MiB, bzImage=OK, SquashFS=OK, PID=sErCoMm, MD5=$MD5_CALC)."
+
+if [ "$ACTION" = "verify" ]; then
+	exit 0
+fi
+
+if [ ! -c /dev/mtd0 ] || [ ! -c /dev/mtd1 ]; then
+	echo "ERROR: /dev/mtd0 or /dev/mtd1 not present (refusing to flash)."
+	exit 1
+fi
+
+echo "Flashing Kernel (mtd0, 1.75 MiB) and RootFS (mtd1, 6.00 MiB)..."
+echo "DO NOT POWER OFF!"
+/usr/bin/nas200-ctl upgrading 2>/dev/null || true
+
+# Stop non-essential daemons and pause NFS exports to keep RAM free & prevent flash/disk activity
+exportfs -au 2>/dev/null || true
+killall nas200-fand nas200-buttond nas200-mdnsd crond ntpd rsync rpc.mountd rpc.statd rpcbind mdev 2>/dev/null || true
+
+# Stream Kernel -> /dev/mtd0 (0x000000..0x1c0000 = 448 * 4096)
+echo "Erasing /dev/mtd0..."
+flash_erase /dev/mtd0 0 0
+echo "Writing Kernel to /dev/mtd0..."
+dd if="$IMG" of=/dev/mtd0 bs=4096 count=448 conv=fsync 2>/dev/null
+
+# Stream RootFS -> /dev/mtd1 (0x1c0000..0x7c0000 = 1536 * 4096)
+echo "Erasing /dev/mtd1..."
+flash_erase /dev/mtd1 0 0
+echo "Writing RootFS to /dev/mtd1..."
+dd if="$IMG" of=/dev/mtd1 bs=4096 skip=448 count=1536 conv=fsync 2>/dev/null
+
+sync
+/usr/bin/nas200-ctl beep2 2>/dev/null || true
+echo "Upgrade complete! Rebooting in 3 seconds..."
+sleep 3
+reboot
