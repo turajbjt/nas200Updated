@@ -17,6 +17,8 @@
 - All single-drive and RAID formats write a **4K-aligned GPT partition table** (`sgdisk`, 2048-sector alignment), supporting **3 TB, 4 TB, 8 TB, 12 TB, and 16 TB+** drives.
 - New `ext4` volumes are formatted with `-O 64bit,metadata_csum -m 1 -i 65536 -E lazy_itable_init=1,lazy_journal_init=1` and mounted with `noatime,nodiratime,commit=60` for maximum throughput and minimal disk thrashing on i486SX.
 - Two SATA bays can be combined into **RAID 1 (mirroring)** or **RAID 0 (striping)** using `mdadm` v1.2 metadata.
+- **Shared Folders & Permissions**: Create/manage folders under `/mnt/nas/volume1`, `/mnt/nas/volume2`, or `/mnt/nas/raid` with owner and permission presets (`0775`, `0755`, `0770`, `0700`, `0777`) and live folder sizes directly from **Storage & RAID**.
+- **RAID-1 Maintenance & Drive Spin-Down**: Add a replacement SATA drive to a degraded `/dev/md0` mirror, trigger a RAID-1 integrity scrub, or spin down idle drives immediately from **Storage & RAID**.
 
 ### ZRAM & 256 MiB Disk Swapfile (Important for >2 TB `e2fsck`)
 - **ZRAM**: A **16 MiB LZO-RLE ZRAM** compressed swap device (priority `100`) is automatically active at boot, keeping day-to-day operations fast without spinning up the HDD.
@@ -51,9 +53,9 @@ Configure exports under **NFSv3 Shares** (restricted to paths under `/mnt/nas/`)
 
 - **SFTP / SCP**: Connect with any SFTP client (FileZilla, WinSCP, `sftp`, `scp`, Finder/Nautilus `sftp://`).
 - **Restricted SFTP-only users**: Create non-root users under **Users & SSH/SFTP** with mode **SFTP / SCP Only** — they are confined to `/usr/sbin/nas200-sftp-shell` with no interactive shell access.
-- **SSH Public Keys**: Add or individually delete `/root/.ssh/authorized_keys` entries from **Users & SSH/SFTP**.
+- **SSH Passwords & Public Keys**: Update passwords and add/delete individual authorized SSH keys for `root` **and** any non-root SFTP/SSH user directly from **Users & SSH/SFTP**.
 - **Fastest LAN Rsync (bypasses SSH crypto & delta CPU overhead)**:
-  1. Enable **Rsync Daemon** under **Rsync & Backup** (restricted to RFC1918 LAN subnets by default).
+  1. Enable **Rsync Daemon** and configure **Allowed LAN Subnets** (`hosts allow`) under **Rsync & Backup**.
   2. From a LAN client:
      ```bash
      rsync -aW --inplace /path/to/source/ rsync://nas200.local:873/volume1/
@@ -69,13 +71,14 @@ Configure exports under **NFSv3 Shares** (restricted to paths under `/mnt/nas/`)
 
 - `S42ntp` runs right after `S40network` and **before** NFSv3, `rsyncd`, and `crond`, stepping the clock accurately from up to 5 fallback peers (plus any DHCP option 42 LAN NTP server) and immediately updating the Seiko S-35390A hardware RTC (`/dev/rtc0`).
 - If the NAS boots while your router/WAN is offline, a build-time sanity floor avoids 1970 timestamps and a 15-minute cron watchdog (`nas200-ntp ensure`) automatically syncs once connectivity returns.
-- Force an immediate sync anytime via **System & Hardware → Sync Time Now** or `nas200-ntp sync`.
+- Force an immediate sync anytime via **System & Hardware → Sync Time Now** (or `nas200-ntp sync`), or set UTC time + RTC manually using **Use Browser UTC Time** on air-gapped LANs without NTP.
 
 ---
 
 ## 6. Monitoring, Health Alerts & CLI Tools
 
-- **Background Health Monitor (`nas200-health`)**: Runs every 15 minutes via `crond` (without waking spun-down drives) to check RAID array state, SMART overall health, drive temperatures (warn ≥ 55 °C, critical ≥ 65 °C), and volume fullness. Alerts appear on the Dashboard, trigger the buzzer on critical faults, and can email via a LAN SMTP relay (**System & Hardware**).
+- **Background Health Monitor (`nas200-health`)**: Runs every 15 minutes via `crond` (without waking spun-down drives) to check RAID array state, SMART overall health, drive temperatures (warn ≥ 55 °C, critical ≥ 65 °C), and volume fullness. Alerts appear on the Dashboard, trigger the buzzer on critical faults, and can email via a LAN SMTP relay (**System & Hardware**, with a one-click **Send Test Email** button).
+- **System Logs & Active Clients**: View the in-memory `syslog` (`logread`), active NFSv3 mounts (`showmount -a`), active SSH/HTTP/Rsync/NFS TCP connections, and running processes under **Logs & SMART**.
 - **SMART Self-Tests**: Trigger short or long SMART self-tests per drive under **Storage & RAID** and view results under **Logs & SMART**.
 - **Hardware Watchdog**: Enabled by default (`rdc321x_wdt` + BusyBox `watchdog`); automatically reboots the NAS200 if the kernel ever hangs.
 - **Config Backup & Restore**: Download `.tar.gz` config archives or upload one to restore under **System & Hardware** (or `nas200-config export` / `import` via SSH).

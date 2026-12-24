@@ -11,6 +11,25 @@ STATUS_FILE="/var/run/nas200-health.status"
 LOG_FILE="/var/run/nas200-health.log"
 ALERT_STAMP="/var/run/nas200-alert.sent"
 
+if [ "$1" = "test-email" ]; then
+	if [ -z "$ALERT_EMAIL" ] || [ -z "$ALERT_SMTP" ]; then
+		echo "Please configure both LAN SMTP Relay and Alert Recipient Email first."
+		exit 1
+	fi
+	if {
+		printf 'From: %s\nTo: %s\nSubject: [TEST] Linksys NAS200 (%s) Health Alert\n\n' \
+			"${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" "${HOSTNAME:-nas200}"
+		printf 'This is a test health alert from your Linksys NAS200 (%s) at %s.\n\n' "${HOSTNAME:-nas200}" "$(date)"
+		cat "$LOG_FILE" 2>/dev/null || echo "No health report logged yet."
+	} | sendmail -S "$ALERT_SMTP" -f "${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" 2>&1; then
+		echo "Test alert email sent to $ALERT_EMAIL via $ALERT_SMTP."
+		exit 0
+	else
+		echo "Failed to send test email via $ALERT_SMTP."
+		exit 1
+	fi
+fi
+
 LEVEL="OK"
 ISSUES=""
 

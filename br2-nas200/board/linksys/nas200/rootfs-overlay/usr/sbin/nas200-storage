@@ -269,6 +269,45 @@ restart)
 spindown)
 	apply_spindown
 	;;
+standby-now)
+	sync
+	COUNT=0
+	for blk in /sys/block/sd*; do
+		[ -d "$blk" ] || continue
+		DEV="/dev/$(basename "$blk")"
+		[ -b "$DEV" ] || continue
+		is_usb_disk "$DEV" && continue
+		if hdparm -y "$DEV" >/dev/null 2>&1; then
+			COUNT=$((COUNT + 1))
+		fi
+	done
+	echo "Issued standby command to $COUNT SATA drive(s)."
+	;;
+raid-rebuild)
+	DEV="$2"
+	[ -b "$DEV" ] || { echo "Block device not found: $DEV"; exit 1; }
+	[ -b /dev/md0 ] || { echo "No active RAID array (/dev/md0) found."; exit 1; }
+	BNAME="$(basename "$DEV")"
+	if grep -q "${BNAME}" /proc/mdstat 2>/dev/null; then
+		echo "$DEV is already a member of an active RAID array."
+		exit 1
+	fi
+	mdadm --zero-superblock "$DEV" "${DEV}1" 2>/dev/null || true
+	partition_gpt "$DEV" fd00 || { echo "GPT partitioning failed on $DEV"; exit 1; }
+	mdadm --manage /dev/md0 --add "${DEV}1" || exit 1
+	mdadm --detail --scan > /etc/mdadm.conf
+	/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+	echo "Added ${DEV}1 to /dev/md0. Mirror rebuild started in background (monitor /proc/mdstat)."
+	;;
+raid-scrub)
+	if [ -w /sys/block/md0/md/sync_action ]; then
+		echo check > /sys/block/md0/md/sync_action || exit 1
+		echo "Started RAID-1 integrity scrub (check) on /dev/md0."
+	else
+		echo "No scrubbable RAID array (/dev/md0) active."
+		exit 1
+	fi
+	;;
 disks)
 	list_disks
 	;;
@@ -406,7 +445,7 @@ status)
 	cat /proc/mdstat 2>/dev/null || true
 	;;
 *)
-	echo "Usage: nas200-storage <start|stop|restart|status|disks|spindown|mount-usb <part>|eject-usb <1|2>|swap-on [mnt] [mb]|swap-off|format-single <dev> <ext4|ext3|vfat>|create-raid <0|1> <ext4|ext3>|check <dev>|smart <dev>|smart-test <dev> <short|long>>"
+	echo "Usage: nas200-storage <start|stop|restart|status|disks|spindown|standby-now|mount-usb <part>|eject-usb <1|2>|swap-on [mnt] [mb]|swap-off|format-single <dev> <ext4|ext3|vfat>|create-raid <0|1> <ext4|ext3>|raid-rebuild <dev>|raid-scrub|check <dev>|smart <dev>|smart-test <dev> <short|long>>"
 	exit 1
 	;;
 esac

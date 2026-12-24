@@ -91,6 +91,21 @@ EOF
 		MSG="$(/usr/sbin/nas200-ntp sync 2>&1)"
 		;;
 
+	set_time)
+		NEW_DT="$(urldecode "$(get_param manual_time "$POST_DATA")" | tr -d '\r\n')"
+		if printf '%s' "$NEW_DT" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'; then
+			if date -u -s "$NEW_DT" >/dev/null 2>&1; then
+				[ -c /dev/rtc0 ] && hwclock -w -u 2>/dev/null || true
+				printf 'MANUAL|Set manually to %s UTC\n' "$NEW_DT" > /var/run/nas200-ntp.status
+				MSG="System clock and hardware RTC updated to $NEW_DT UTC."
+			else
+				MSG="Failed to set date/time (check format YYYY-MM-DD HH:MM:SS)."
+			fi
+		else
+			MSG="Invalid date/time format (expected YYYY-MM-DD HH:MM:SS in UTC)."
+		fi
+		;;
+
 	save_admin_pass)
 		P1="$(urldecode "$(get_param admin_pass "$POST_DATA")")"
 		if [ -n "$P1" ]; then
@@ -112,12 +127,18 @@ EOF
 		fi
 		;;
 
-	save_root_pass)
+	save_user_pass|save_root_pass)
+		PU="$(urldecode "$(get_param pw_user "$POST_DATA")" | tr -cd 'a-zA-Z0-9_-')"
+		[ -z "$PU" ] && PU="root"
 		RP1="$(urldecode "$(get_param root_pass "$POST_DATA")")"
-		if [ -n "$RP1" ]; then
-			MSG="$(/usr/sbin/nas200-users passwd root "$RP1" 2>&1)"
-			touch /etc/nas200/.root_pw_set
-			/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+		if [ -n "$RP1" ] && grep -q "^${PU}:" /etc/passwd; then
+			MSG="$(/usr/sbin/nas200-users passwd "$PU" "$RP1" 2>&1)"
+			if [ "$PU" = "root" ]; then
+				touch /etc/nas200/.root_pw_set
+				/usr/sbin/nas200-config save >/dev/null 2>&1 || true
+			fi
+		else
+			MSG="Invalid user or empty password."
 		fi
 		;;
 
@@ -207,6 +228,7 @@ EOF
 		RE="$(urldecode "$(get_param rsyncd_enable "$POST_DATA")" | tr -cd '01')"
 		RP="$(urldecode "$(get_param rsyncd_port "$POST_DATA")" | tr -cd '0-9')"
 		[ -z "$RP" ] || [ "$RP" -lt 1 ] || [ "$RP" -gt 65535 ] && RP=873
+		RALLOW="$(urldecode "$(get_param rsyncd_allow "$POST_DATA")" | tr -cd '0-9./ ')"
 		RCONF="$(urldecode "$(get_param rsyncd_conf "$POST_DATA")" | tr -d '\r')"
 		if printf '%s\n' "$RCONF" | grep -qiE '^[[:space:]]*(pre-xfer|post-xfer|early)[[:space:]]+exec[[:space:]]*='; then
 			MSG="Rejected rsyncd.conf: exec hook directives are disabled for security."
@@ -214,8 +236,16 @@ EOF
 			cat > /etc/nas200/rsyncd.conf <<EOF
 RSYNCD_ENABLE=${RE:-0}
 RSYNCD_PORT=${RP:-873}
+RSYNCD_ALLOW="${RALLOW:-192.168.0.0/16 10.0.0.0/8 172.16.0.0/12}"
 EOF
 			[ -n "$RCONF" ] && printf '%s\n' "$RCONF" > /etc/rsyncd.conf
+			if [ -n "$RALLOW" ] && [ -f /etc/rsyncd.conf ]; then
+				if grep -q '^hosts allow' /etc/rsyncd.conf; then
+					sed -i "s|^hosts allow.*|hosts allow = ${RALLOW}|" /etc/rsyncd.conf
+				else
+					sed -i "1i hosts allow = ${RALLOW}" /etc/rsyncd.conf
+				fi
+			fi
 			/etc/init.d/S52rsyncd restart >/dev/null 2>&1 || true
 			/usr/sbin/nas200-config save >/dev/null 2>&1 || true
 			MSG="Rsync daemon configuration saved."
@@ -304,6 +334,10 @@ EOF
 		MSG="Health check completed."
 		;;
 
+	test_alert_email)
+		MSG="$(/usr/sbin/nas200-health test-email 2>&1)"
+		;;
+
 	hw_test)
 		CMD="$(urldecode "$(get_param hw_cmd "$POST_DATA")" | tr -cd 'a-z0-9_')"
 		/usr/bin/nas200-ctl "$CMD" >/dev/null 2>&1 || true
@@ -344,6 +378,61 @@ EOF
 	storage_remount)
 		/usr/sbin/nas200-storage restart >/dev/null 2>&1 || true
 		MSG="Storage volumes rescanned and mounted."
+		;;
+
+	standby_now)
+		MSG="$(/usr/sbin/nas200-storage standby-now 2>&1)"
+		;;
+
+	raid_rebuild)
+		RDEV="$(urldecode "$(get_param dev "$POST_DATA")")"
+		if valid_block_dev "$RDEV"; then
+			MSG="$(/usr/sbin/nas200-storage raid-rebuild "$RDEV" 2>&1)"
+		else
+			MSG="Invalid replacement block device."
+		fi
+		;;
+
+	raid_scrub)
+		MSG="$(/usr/sbin/nas200-storage raid-scrub 2>&1)"
+		;;
+
+	create_folder)
+		FBASE="$(urldecode "$(get_param folder_base "$POST_DATA")" | tr -cd 'a-zA-Z0-9/_-')"
+		FNAME="$(urldecode "$(get_param folder_name "$POST_DATA")" | tr -cd 'a-zA-Z0-9_.-')"
+		FOWN="$(urldecode "$(get_param folder_owner "$POST_DATA")" | tr -cd 'a-zA-Z0-9_-')"
+		FMOD="$(urldecode "$(get_param folder_mode "$POST_DATA")" | tr -cd '0-7')"
+		case "$FBASE" in /mnt/nas/raid|/mnt/nas/volume[1-9]) ;; *) FBASE="" ;; esac
+		case "$FNAME" in ""|"."|".."|*".."*) FNAME="" ;; esac
+		case "$FMOD" in 0700|0755|0770|0775|0777) ;; *) FMOD="0775" ;; esac
+		[ -n "$FOWN" ] && grep -q "^${FOWN}:" /etc/passwd || FOWN="root"
+		if [ -n "$FBASE" ] && [ -n "$FNAME" ] && mountpoint -q "$FBASE" 2>/dev/null; then
+			FPATH="${FBASE}/${FNAME}"
+			mkdir -p "$FPATH" && chown "${FOWN}:${FOWN}" "$FPATH" 2>/dev/null || chown "${FOWN}" "$FPATH" 2>/dev/null || true
+			chmod "$FMOD" "$FPATH" 2>/dev/null || true
+			MSG="Saved shared folder $FPATH (owner=$FOWN, mode=$FMOD)."
+		else
+			MSG="Invalid folder name or target volume is not mounted."
+		fi
+		;;
+
+	del_folder)
+		FDEL="$(urldecode "$(get_param folder_path "$POST_DATA")" | tr -cd 'a-zA-Z0-9/_.-')"
+		case "$FDEL" in
+			/mnt/nas/raid/*|/mnt/nas/volume[1-9]/*)
+				case "$FDEL" in
+					*".."*|*/.nas200.swap) MSG="Refused to remove protected path." ;;
+					*)
+						if [ -d "$FDEL" ] && rmdir "$FDEL" 2>/dev/null; then
+							MSG="Removed empty folder $FDEL."
+						else
+							MSG="Cannot remove $FDEL (folder must be empty)."
+						fi
+						;;
+				esac
+				;;
+			*) MSG="Invalid folder path." ;;
+		esac
 		;;
 
 	eject_usb)
@@ -644,6 +733,10 @@ EOF
     <button type="submit">Rescan &amp; Mount All</button>
   </form>
   <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
+    <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="standby_now">
+    <button type="submit" class="secondary">Spin Down Drives Now</button>
+  </form>
+  <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
     <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="eject_usb"><input type="hidden" name="usb_port" value="1">
     <button type="submit" class="secondary">Eject USB 1</button>
   </form>
@@ -722,6 +815,88 @@ EOF
     </form>
   </div>
 </div>
+<div class="grid">
+  <div class="card">
+    <h2>Shared Folders &amp; Permissions</h2>
+    <div class="note">Create or update folder ownership &amp; permissions under mounted NAS volumes (helpful for non-root SFTP users and <code>root_squash</code> NFSv3 clients).</div>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="create_folder">
+      <div class="row">
+        <div>
+          <label>Volume</label>
+          <select name="folder_base">
+            <option value="/mnt/nas/volume1">/mnt/nas/volume1</option>
+            <option value="/mnt/nas/volume2">/mnt/nas/volume2</option>
+            <option value="/mnt/nas/raid">/mnt/nas/raid</option>
+          </select>
+        </div>
+        <div>
+          <label>Folder Name (e.g. media, backups)</label>
+          <input type="text" name="folder_name" required>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Owner</label>
+          <select name="folder_owner">
+EOF
+	/usr/sbin/nas200-users list | while IFS=: read -r u _ _ _; do
+		printf '<option value="%s">%s</option>\n' "$u" "$u"
+	done
+	cat <<EOF
+          </select>
+        </div>
+        <div>
+          <label>Permissions</label>
+          <select name="folder_mode">
+            <option value="0775">0775 (Owner+Group RW, Others Read)</option>
+            <option value="0755">0755 (Owner RW, Others Read)</option>
+            <option value="0770">0770 (Owner+Group RW, Private)</option>
+            <option value="0700">0700 (Owner Only)</option>
+            <option value="0777">0777 (Everyone RW &mdash; Easy NFS)</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Create / Update Folder Permissions</button>
+    </form>
+    <div class="tbl-scroll" style="margin-top:0.8rem">
+    <table>
+      <tr><th>Folder</th><th>Owner</th><th>Mode</th><th>Size</th><th>Action</th></tr>
+EOF
+	for vol in /mnt/nas/raid /mnt/nas/volume1 /mnt/nas/volume2; do
+		mountpoint -q "$vol" 2>/dev/null || continue
+		for dir in "$vol"/*; do
+			[ -d "$dir" ] || continue
+			[ "$(basename "$dir")" = "lost+found" ] && continue
+			OWN="$(stat -c '%U' "$dir" 2>/dev/null || echo root)"
+			MOD="$(stat -c '%a' "$dir" 2>/dev/null || echo 755)"
+			DSZ="$(du -sh "$dir" 2>/dev/null | awk '{print $1}')"
+			printf '<tr><td><code>%s</code></td><td>%s</td><td><code>%s</code></td><td>%s</td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_folder"><input type="hidden" name="folder_path" value="%s"><button type="submit" class="danger sm">Remove Empty</button></form></td></tr>\n' \
+				"$dir" "$OWN" "$MOD" "${DSZ:--}" "$dir"
+		done
+	done
+	cat <<EOF
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>RAID-1 Maintenance &amp; Recovery</h2>
+    <pre>$(cat /proc/mdstat 2>/dev/null | html_escape)</pre>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" onsubmit="return confirm('Partition replacement drive and add it to /dev/md0?')">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="raid_rebuild">
+      <label>Add Replacement SATA Drive to Degraded RAID-1 (/dev/md0)</label>
+      <select name="dev">
+        <option value="/dev/sda">/dev/sda (Bay 1)</option>
+        <option value="/dev/sdb">/dev/sdb (Bay 2)</option>
+      </select>
+      <button type="submit" class="secondary">Rebuild / Add Replacement Drive</button>
+    </form>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" style="display:inline">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="raid_scrub">
+      <button type="submit" class="secondary">Run RAID-1 Integrity Scrub</button>
+    </form>
+  </div>
+</div>
 EOF
 	;;
 
@@ -789,6 +964,8 @@ backup)
 	RE1=""; RE0=""; [ "${RSYNCD_ENABLE:-0}" = "1" ] && RE1="selected" || RE0="selected"
 	BD1=""; BD0=""; [ "${BACKUP_DELETE:-0}" = "1" ] && BD1="selected" || BD0="selected"
 	RCONF_ESC="$(cat /etc/rsyncd.conf 2>/dev/null | html_escape)"
+	RALLOW_CUR="$(awk -F= '/^hosts allow/ {gsub(/^ +| +$/,"",$2); print $2; exit}' /etc/rsyncd.conf 2>/dev/null)"
+	[ -z "$RALLOW_CUR" ] && RALLOW_CUR="${RSYNCD_ALLOW:-192.168.0.0/16 10.0.0.0/8 172.16.0.0/12}"
 	cat <<EOF
 <div class="grid">
   <div class="card">
@@ -806,8 +983,10 @@ backup)
           <input type="number" name="rsyncd_port" value="${RSYNCD_PORT:-873}">
         </div>
       </div>
-      <label><code>/etc/rsyncd.conf</code> (Modules &amp; LAN <code>hosts allow</code>)</label>
-      <textarea name="rsyncd_conf" rows="10">${RCONF_ESC}</textarea>
+      <label>Allowed LAN Subnets (<code>hosts allow</code>, space-separated CIDRs)</label>
+      <input type="text" name="rsyncd_allow" value="${RALLOW_CUR}">
+      <label><code>/etc/rsyncd.conf</code> (Modules &amp; Advanced Options)</label>
+      <textarea name="rsyncd_conf" rows="9">${RCONF_ESC}</textarea>
       <button type="submit">Save &amp; Restart Rsyncd</button>
     </form>
   </div>
@@ -901,13 +1080,21 @@ EOF
 </div>
 <div class="grid">
   <div class="card">
-    <h2>Change <code>root</code> SSH Password</h2>
-    <div class="note">Updates the Linux <code>root</code> password used for SSH/SCP/SFTP logins and saves it to flash.</div>
+    <h2>Change User / <code>root</code> SSH Password</h2>
+    <div class="note">Updates the Linux password used for SSH/SCP/SFTP logins for <code>root</code> or any SFTP user and saves it to flash.</div>
     <form method="post" action="/cgi-bin/nas200.cgi?tab=users">
-      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="save_root_pass">
-      <label>New <code>root</code> Password</label>
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="save_user_pass">
+      <label>Account</label>
+      <select name="pw_user">
+EOF
+	/usr/sbin/nas200-users list | while IFS=: read -r u _ _ _; do
+		printf '<option value="%s">%s</option>\n' "$u" "$u"
+	done
+	cat <<EOF
+      </select>
+      <label>New Password</label>
       <input type="password" name="root_pass" required>
-      <button type="submit">Update root Password</button>
+      <button type="submit">Update Password</button>
     </form>
   </div>
   <div class="card">
@@ -915,7 +1102,13 @@ EOF
     <form method="post" action="/cgi-bin/nas200.cgi?tab=users">
       <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="add_ssh_key">
       <label>Username</label>
-      <input type="text" name="key_user" value="root">
+      <select name="key_user">
+EOF
+	/usr/sbin/nas200-users list | while IFS=: read -r u _ _ _; do
+		printf '<option value="%s">%s</option>\n' "$u" "$u"
+	done
+	cat <<EOF
+      </select>
       <label>SSH Public Key (ssh-ed25519 / ssh-rsa ...)</label>
       <textarea name="pubkey" rows="3" required></textarea>
       <button type="submit">Add Public Key</button>
@@ -923,16 +1116,18 @@ EOF
   </div>
 </div>
 <div class="card">
-  <h2>Authorized SSH Keys (<code>root</code>)</h2>
+  <h2>Authorized SSH Keys (All Users)</h2>
   <div class="tbl-scroll">
   <table>
-    <tr><th>#</th><th>Key</th><th>Action</th></tr>
+    <tr><th>User</th><th>#</th><th>Key</th><th>Action</th></tr>
 EOF
-	/usr/sbin/nas200-users listkeys root | while IFS='|' read -r klno ktxt; do
-		[ -z "$klno" ] && continue
-		kshort="$(printf '%s' "$ktxt" | awk '{print $1 " " substr($2,1,24) "... " $3}' | html_escape)"
-		printf '<tr><td>%s</td><td><code>%s</code></td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=users" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_ssh_key"><input type="hidden" name="key_user" value="root"><input type="hidden" name="key_line" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' \
-			"$klno" "$kshort" "$klno"
+	/usr/sbin/nas200-users list | while IFS=: read -r u _ _ _; do
+		/usr/sbin/nas200-users listkeys "$u" | while IFS='|' read -r klno ktxt; do
+			[ -z "$klno" ] && continue
+			kshort="$(printf '%s' "$ktxt" | awk '{print $1 " " substr($2,1,24) "... " $3}' | html_escape)"
+			printf '<tr><td><b>%s</b></td><td>%s</td><td><code>%s</code></td><td><form method="post" action="/cgi-bin/nas200.cgi?tab=users" style="margin:0"><input type="hidden" name="csrf" value="'"$CSRF_TOKEN"'"><input type="hidden" name="action" value="del_ssh_key"><input type="hidden" name="key_user" value="%s"><input type="hidden" name="key_line" value="%s"><button type="submit" class="danger sm">Delete</button></form></td></tr>\n' \
+				"$u" "$klno" "$kshort" "$u" "$klno"
+		done
 	done
 	cat <<EOF
   </table>
@@ -1018,6 +1213,14 @@ system)
       <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="sync_ntp">
       <button type="submit" class="secondary">Sync Time Now</button>
     </form>
+    <hr style="border:0;border-top:1px solid var(--border);margin:0.8rem 0">
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=system">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="set_time">
+      <label>Manual UTC Clock Set (for air-gapped LANs without NTP)</label>
+      <input type="text" id="mtime" name="manual_time" value="$(date -u '+%Y-%m-%d %H:%M:%S')" required>
+      <button type="submit" class="secondary">Set Clock &amp; RTC</button>
+      <button type="button" class="secondary" onclick="var d=new Date(),p=function(n){return (n<10?'0':'')+n};document.getElementById('mtime').value=d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())">Use Browser UTC Time</button>
+    </form>
   </div>
   <div class="card">
     <h2>Smart Fan, Spindown, ZRAM &amp; Watchdog</h2>
@@ -1075,6 +1278,10 @@ system)
       </div>
       <button type="submit">Save Health Alert Settings</button>
     </form>
+    <form method="post" action="/cgi-bin/nas200.cgi?tab=system" style="display:inline">
+      <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="test_alert_email">
+      <button type="submit" class="secondary">Send Test Email</button>
+    </form>
   </div>
   <div class="card">
     <h2>Admin Password, Config Backup &amp; Restore</h2>
@@ -1105,6 +1312,23 @@ logs)
 <div class="card">
   <h2>Latest Health Monitor Report <form method="post" action="/cgi-bin/nas200.cgi?tab=logs" style="display:inline;float:right"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Run Health Check Now</button></form></h2>
   <pre>$(cat /var/run/nas200-health.log 2>/dev/null | html_escape || echo "Health check has not run yet.")</pre>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>System Log (<code>syslog</code>)</h2>
+    <pre>$(logread 2>/dev/null | tail -n 80 | html_escape || echo "No syslog entries yet.")</pre>
+  </div>
+  <div class="card">
+    <h2>Active Clients &amp; Services</h2>
+    <pre>NFSv3 Mounted Clients:
+$(showmount -a 127.0.0.1 2>/dev/null | html_escape || echo "None")
+
+Active TCP Connections (SSH / HTTP / Rsync / NFS):
+$(netstat -tn 2>/dev/null | awk 'NR<=2 || /:22 |:80 |:873 |:2049 /' | html_escape)
+
+Top Running Processes:
+$(ps w 2>/dev/null | grep -v '\[.*\]' | head -n 25 | html_escape)</pre>
+  </div>
 </div>
 <div class="grid">
   <div class="card">
