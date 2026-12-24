@@ -92,17 +92,6 @@ The built firmware image is written to `output/images/nas200-updated.bin`.
 
 ---
 
-## Tailscale Hardware Note
-
-Official **Tailscale (`tailscaled`)** cannot run directly on the Linksys NAS200 due to three physical hardware limits:
-1. **CPU ISA**: Go's 32-bit x86 runtime requires Pentium+ (`CMPXCHG8B`), which the RDC R3210 (`i486SX`) lacks.
-2. **Flash Size**: A compiled `tailscale` binary (~7–10 MiB compressed) exceeds the entire 6.00 MiB `mtd1` RootFS partition.
-3. **RAM**: `tailscaled` (~35–60 MiB RSS) exceeds the NAS200's 32 MiB total RAM.
-
-**Recommended workaround**: Run a **Tailscale Subnet Router** on any other LAN machine (Raspberry Pi, router, or always-on computer) with `tailscale up --advertise-routes=<your-lan-subnet>` to access the NAS200 over Tailscale with zero overhead on the NAS200.
-
----
-
 ## License
 
 - Build scripts, patches, and `nas200-tools` in `br2-nas200/` are released under **GPL-2.0-only** to remain compatible with the Linux kernel and original Linksys/Sercomm GPL release.

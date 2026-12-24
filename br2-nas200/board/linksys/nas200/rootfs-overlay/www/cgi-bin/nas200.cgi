@@ -975,8 +975,7 @@ network)
     <div class="kv"><span>MAC Address</span><span><code>${CUR_MAC}</code></span></div>
     <div class="kv"><span>mDNS Address</span><span><code>${HOSTNAME}.local</code></span></div>
     <div class="note" style="margin-top:0.8rem">
-      <b>Private LAN Only:</b> Remote WAN access (UPnP, DDNS, SSH TCP port forwarding) is disabled.
-      If you use Tailscale on your network, expose this LAN subnet from another host via <code>tailscale up --advertise-routes=&lt;lan-cidr&gt;</code>.
+      <b>Private LAN Only:</b> Remote WAN access (UPnP, DDNS, SSH TCP port forwarding) is disabled, and the Web UI is restricted to RFC1918 private LAN subnets.
     </div>
     <pre>$(ip addr show eth0 2>/dev/null | html_escape)
 
