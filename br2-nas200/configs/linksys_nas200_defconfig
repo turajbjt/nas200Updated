@@ -95,10 +95,11 @@ BR2_PACKAGE_MTD_FLASHCP=y
 # NAS200 Hardware & System Tools (LEDs, Buttons, Fan, Buzzer, Power-off)
 BR2_PACKAGE_NAS200_TOOLS=y
 
-# Interactive CLI Monitoring & Disk Usage Tools
+# Interactive CLI Monitoring, Disk Usage & Network Benchmark Tools
 BR2_PACKAGE_HTOP=y
 BR2_PACKAGE_IFTOP=y
 BR2_PACKAGE_NCDU=y
+BR2_PACKAGE_IPERF3=y
 
 # Root filesystem: ZSTD-compressed SquashFS (fast i486 decompression, max 6.00 MiB - 70B on mtd1)
 BR2_TARGET_ROOTFS_SQUASHFS=y

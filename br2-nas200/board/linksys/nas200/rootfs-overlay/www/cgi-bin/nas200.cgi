@@ -199,7 +199,7 @@ valid_whole_disk() {
 
 TAB="$(get_param tab "$QUERY_STRING" | tr -cd 'a-z_')"
 case "$TAB" in
-	status|storage|nfs|backup|users|network|system|logs|upgrade|export_cfg) ;;
+	status|storage|nfs|backup|users|network|system|logs|upgrade|export_cfg|diag_bundle) ;;
 	*) TAB="status" ;;
 esac
 
@@ -879,6 +879,83 @@ if [ "$TAB" = "export_cfg" ]; then
 	exit 0
 fi
 
+if [ "$TAB" = "diag_bundle" ]; then
+	printf "Content-Type: text/plain; charset=utf-8\r\n"
+	printf "X-Content-Type-Options: nosniff\r\n"
+	printf "Cache-Control: no-store\r\n"
+	printf "Content-Disposition: attachment; filename=\"nas200-diagnostics.txt\"\r\n\r\n"
+	cat <<EOF
+========================================================================
+Linksys NAS200 Sanitized Diagnostic Bundle
+Generated : $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+Firmware  : ${FIRMWARE_VERSION}
+Hostname  : ${HOSTNAME}
+Kernel    : $(uname -a 2>/dev/null)
+Uptime    : $(uptime 2>/dev/null)
+Note      : Passwords, /etc/shadow, /etc/httpd.conf, and SSH keys are
+            intentionally excluded from this diagnostic bundle.
+========================================================================
+
+--- TOOL VERSIONS ---
+iperf3 : $(iperf3 --version 2>/dev/null | head -n 1 || echo n/a)
+rsync  : $(rsync --version 2>/dev/null | head -n 1 || echo n/a)
+mdadm  : $(mdadm --version 2>&1 | head -n 1 || echo n/a)
+sgdisk : $(sgdisk --version 2>/dev/null | head -n 1 || echo n/a)
+
+--- MEMORY & SWAP ---
+$(free -m 2>/dev/null)
+$(cat /proc/swaps 2>/dev/null)
+
+--- FILESYSTEM USAGE ---
+$(df -h 2>/dev/null)
+
+--- MTD PARTITIONS ---
+$(cat /proc/mtd 2>/dev/null || echo "No MTD partitions")
+
+--- NETWORK INTERFACES & ROUTES ---
+$(ip addr 2>/dev/null)
+
+$(ip route 2>/dev/null)
+
+--- DETECTED DRIVES ---
+$(/usr/sbin/nas200-storage disks 2>/dev/null)
+
+--- RAID STATUS (/proc/mdstat & mdadm --detail) ---
+$(cat /proc/mdstat 2>/dev/null)
+$([ -b /dev/md0 ] && mdadm --detail /dev/md0 2>&1 || echo "No /dev/md0 array active.")
+
+--- HARDWARE LEDS / FAN ---
+$(/usr/bin/nas200-ctl status 2>/dev/null)
+
+--- HEALTH REPORT ---
+$(cat /var/run/nas200-health.status 2>/dev/null)
+$(cat /var/run/nas200-health.log 2>/dev/null)
+
+--- NTP STATUS ---
+$(cat /var/run/nas200-ntp.status 2>/dev/null)
+
+--- ACTIVE NFS EXPORTS ---
+$(exportfs -v 2>&1)
+
+--- LISTENING SOCKETS & PROCESSES ---
+$(netstat -tln 2>/dev/null)
+
+$(ps w 2>/dev/null)
+
+--- SMART (/dev/sda & /dev/sdb) ---
+$(/usr/sbin/nas200-storage smart /dev/sda 2>&1 | head -n 60)
+--- /dev/sdb ---
+$(/usr/sbin/nas200-storage smart /dev/sdb 2>&1 | head -n 60)
+
+--- SYSLOG (last 100 lines) ---
+$(logread 2>/dev/null | tail -n 100)
+
+--- DMESG (last 150 lines) ---
+$(dmesg 2>/dev/null | tail -n 150)
+EOF
+	exit 0
+fi
+
 printf "Content-Type: text/html; charset=utf-8\r\n"
 printf "X-Frame-Options: DENY\r\n"
 printf "X-Content-Type-Options: nosniff\r\n"
@@ -1262,7 +1339,8 @@ EOF
   </div>
   <div class="card">
     <h2>RAID-1 Maintenance &amp; Recovery</h2>
-    <pre>$(cat /proc/mdstat 2>/dev/null | html_escape)</pre>
+    <pre>$(cat /proc/mdstat 2>/dev/null | html_escape)
+$(if [ -b /dev/md0 ]; then echo ""; echo "--- mdadm --detail /dev/md0 ---"; mdadm --detail /dev/md0 2>&1 | html_escape; fi)</pre>
     <form method="post" action="/cgi-bin/nas200.cgi?tab=storage" onsubmit="return confirm('Partition replacement drive and add it to /dev/md0?')">
       <input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="raid_rebuild">
       <label>Add Replacement SATA Drive to Degraded RAID-1 (/dev/md0)</label>
@@ -1705,7 +1783,12 @@ EOF
 logs)
 	cat <<EOF
 <div class="card">
-  <h2>Latest Health Monitor Report <form method="post" action="/cgi-bin/nas200.cgi?tab=logs" style="display:inline;float:right"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Run Health Check Now</button></form></h2>
+  <h2>Latest Health Monitor Report
+    <span style="float:right">
+      <a class="btn secondary sm" href="/cgi-bin/nas200.cgi?tab=diag_bundle" style="text-decoration:none;margin-right:0.4rem">Download Diagnostic Bundle (.txt)</a>
+      <form method="post" action="/cgi-bin/nas200.cgi?tab=logs" style="display:inline"><input type="hidden" name="csrf" value="${CSRF_TOKEN}"><input type="hidden" name="action" value="run_health"><button type="submit" class="secondary sm">Run Health Check Now</button></form>
+    </span>
+  </h2>
   <pre>$(cat /var/run/nas200-health.log 2>/dev/null | html_escape || echo "Health check has not run yet.")</pre>
 </div>
 <div class="grid">

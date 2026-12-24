@@ -18,7 +18,7 @@
 - New `ext4` volumes are formatted with `-O 64bit,metadata_csum -m 1 -i 65536 -E lazy_itable_init=1,lazy_journal_init=1` and mounted with `noatime,nodiratime,commit=60` for maximum throughput and minimal disk thrashing on i486SX.
 - Two SATA bays can be combined into **RAID 1 (mirroring)** or **RAID 0 (striping)** using `mdadm` v1.2 metadata.
 - **Shared Folders & Permissions**: Create/manage folders under `/mnt/nas/volume1`, `/mnt/nas/volume2`, or `/mnt/nas/raid` with owner and permission presets (`0775`, `0755`, `0770`, `0700`, `0777`) and live folder sizes directly from **Storage & RAID**.
-- **RAID-1 Maintenance & Drive Spin-Down**: Add a replacement SATA drive to a degraded `/dev/md0` mirror, trigger a RAID-1 integrity scrub, or spin down idle drives immediately from **Storage & RAID**.
+- **RAID-1 Maintenance & Drive Spin-Down**: View live `/proc/mdstat` and `mdadm --detail /dev/md0` array status/rebuild progress, add a replacement SATA drive to a degraded `/dev/md0` mirror, trigger a RAID-1 integrity scrub, or spin down idle drives immediately from **Storage & RAID**.
 
 ### ZRAM & 256 MiB Disk Swapfile (Important for >2 TB `e2fsck`)
 - **ZRAM**: A **16 MiB LZO-RLE ZRAM** compressed swap device (priority `100`) is automatically active at boot, keeping day-to-day operations fast without spinning up the HDD.
@@ -78,11 +78,12 @@ Configure exports under **NFSv3 Shares** (restricted to paths under `/mnt/nas/`)
 ## 6. Monitoring, Health Alerts & CLI Tools
 
 - **Background Health Monitor (`nas200-health`)**: Runs every 15 minutes via `crond` (without waking spun-down drives) to check RAID array state, SMART overall health, drive temperatures (warn ≥ 55 °C, critical ≥ 65 °C), and volume fullness. Alerts appear on the Dashboard, trigger the buzzer on critical faults, and can email via a LAN SMTP relay (**System & Hardware**, with a one-click **Send Test Email** button).
-- **System Logs & Active Clients**: View the in-memory `syslog` (`logread`), active NFSv3 mounts (`showmount -a`), active SSH/HTTP/Rsync/NFS TCP connections, and running processes under **Logs & SMART**.
+- **System Logs, Active Clients & Diagnostic Bundle**: View the in-memory `syslog` (`logread`), active NFSv3 mounts (`showmount -a`), active SSH/HTTP/Rsync/NFS TCP connections, and running processes under **Logs & SMART**, or click **Download Diagnostic Bundle (.txt)** for a one-click sanitized troubleshooting report (passwords, `/etc/shadow`, `/etc/httpd.conf`, and SSH keys are excluded).
 - **SMART Self-Tests**: Trigger short or long SMART self-tests per drive under **Storage & RAID** and view results under **Logs & SMART**.
 - **Hardware Watchdog**: Enabled by default (`rdc321x_wdt` + BusyBox `watchdog`); automatically reboots the NAS200 if the kernel ever hangs.
 - **Config Backup & Restore**: Download `.tar.gz` config archives or upload one to restore under **System & Hardware** (or `nas200-config export` / `import` via SSH).
-- **Interactive CLI Tools** (over SSH):
+- **Interactive CLI & Benchmark Tools** (over SSH):
   - `htop` — interactive CPU, RAM/ZRAM, and process monitor
   - `iftop -i eth0` — live LAN bandwidth monitor by host/port
   - `ncdu /mnt/nas/volume1` — fast interactive disk usage analyzer
+  - `iperf3 -s` — lightweight TCP/UDP network throughput server (run `iperf3 -c nas200.local` from a LAN client)

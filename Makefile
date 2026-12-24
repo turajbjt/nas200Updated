@@ -16,7 +16,7 @@ RUN_IN_ENV =
 BR2_MAKE   = make -C $(BUILDROOT_DIR) O=$(OUTPUT_DIR) BR2_EXTERNAL=$(EXTERNAL_DIR) BR2_DL_DIR=$(DL_DIR) BR2_JLEVEL=$(NPROC)
 endif
 
-.PHONY: all builder buildroot defconfig image verify qemu-test menuconfig linux-menuconfig clean distclean
+.PHONY: all builder buildroot defconfig image verify qemu-test selftest menuconfig linux-menuconfig clean distclean
 
 all: image
 
@@ -60,6 +60,10 @@ qemu-test:
 		-append "console=ttyS0,38400 root=/dev/sda rootfstype=squashfs ro" \
 		-netdev user,id=net0,hostfwd=tcp::2222-:22,hostfwd=tcp::8080-:80 \
 		-device e1000,netdev=net0
+
+selftest:
+	@echo "Running live QEMU (i486, 32 MiB RAM) security & functional selftest..."
+	$(RUN_IN_ENV) python3 /work/scripts/qemu-selftest.py
 
 menuconfig: defconfig
 	$(CONTAINER_RUN) run --rm -it -v "$(CURDIR):/work:Z" -w /work $(CONTAINER_IMG) \

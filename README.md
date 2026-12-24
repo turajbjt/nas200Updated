@@ -35,9 +35,9 @@ The original official Linksys GPL/NASi200 firmware tree is preserved untouched i
 | **File Sharing** | `bftpd` (cleartext FTP) + Samba 3.0.22 (SMBv1) | **NFSv3** (`nfs-utils 2.8.6` + `rpcbind 1.2.8` + kernel `nfsd`, 32 KiB RPC cap, `sync`/`async` toggle), **Dropbear SSH / SCP / SFTP (`gesftpserver`)** tuned for `curve25519` + `chacha20-poly1305`, **rsync 3.4.3 / `rsyncd`**; legacy FTP & Samba removed |
 | **Storage & >2 TB** | MBR `sfdisk` (≤2 TB), XFS 2.8, `mdadm 2.4` | **4K-aligned GPT (`sgdisk`) for 3 TB–16 TB+ HDDs**, **ext4 64-bit (`metadata_csum`, `-m 1 -i 65536`, `noatime,nodiratime,commit=60`) / ext3 (`e2fsprogs 1.47.3`)**, **FAT32 / exFAT** (USB), **`mdadm 4.3`** (RAID 0/1 metadata 1.2), **16 MiB ZRAM + 256 MiB disk swapfile**, **USB hot-plug (`mdev -d`)**, `mq-deadline` SATA tuning, `hdparm`, `smartctl` |
 | **Time & Discovery** | Basic manual clock | **Boot-order NTP step-sync (`S42ntp`)** with multi-server fallback, **DHCP option 42**, dead-RTC build-epoch floor, Seiko S-35390A RTC writeback, 15-min cron watchdog, and zero-dependency **mDNS (`nas200.local`)** |
-| **Monitoring & CLI** | Minimal BusyBox | **Periodic RAID/SMART/temp health monitor** + optional LAN SMTP alerts, **RDC321x hardware watchdog**, **`htop 3.4.1`**, **`iftop 1.0pre4`**, **`ncdu 1.22`** |
-| **Web Management UI** | Closed-source 2006 CGIs + `thttpd` | **Modern sidebar BusyBox `httpd` UI**: Dashboard (health banner, RAM/Swap/Storage bars, live drive temps, NTP badge), Storage/RAID/Shared Folders & Permissions/RAID-1 Rebuild & Scrub/Swapfile/Spin-Down/SMART self-tests, NFSv3 Shares, Rsyncd (with Allowed Subnets) & Scheduled Backups, Users/All-User Passwords & SSH Keys, Network/NIC Link/mDNS, System/Manual Clock/Watchdog/Test Email/Config Backup & Restore, Logs (`syslog`, Active Clients, SMART, `dmesg`), Firmware Upgrade |
-| **Security Hardening** | Plaintext FTP/HTTP, UPnP/DDNS hooks | **Private LAN only** (RFC1918 HTTP IP ACL, no UPnP/DDNS, Dropbear TCP forwarding disabled `-j -k` + 30-min idle timeout), **CSRF protection** on all POST forms + same-origin upload checks, HTTP security headers, hardened SFTP-only shell, MD5-hashed `/etc/httpd.conf` (`0600`), `umask 077` config archives, hardened kernel `sysctl` |
+| **Monitoring & CLI** | Minimal BusyBox | **Periodic RAID/SMART/temp health monitor** + optional LAN SMTP alerts, **RDC321x hardware watchdog**, **`htop 3.4.1`**, **`iftop 1.0pre4`**, **`ncdu 1.22`**, **`iperf3 3.20`** |
+| **Web Management UI** | Closed-source 2006 CGIs + `thttpd` | **Modern sidebar BusyBox `httpd` UI**: Dashboard (health banner, RAM/Swap/Storage bars, live drive temps, NTP badge), Storage/RAID (`mdadm --detail`, Shared Folders & Permissions, RAID-1 Rebuild & Scrub, Swapfile, Spin-Down, SMART self-tests), NFSv3 Shares, Rsyncd (with Allowed Subnets) & Scheduled Backups, Users/All-User Passwords & SSH Keys, Network/NIC Link/mDNS, System/Manual Clock/Watchdog/Test Email/Config Backup & Restore, Logs (`syslog`, Active Clients, one-click sanitized Diagnostic Bundle download, SMART, `dmesg`), Firmware Upgrade |
+| **Security Hardening** | Plaintext FTP/HTTP, UPnP/DDNS hooks | **Private LAN only** (RFC1918 HTTP IP ACL, no UPnP/DDNS, Dropbear TCP forwarding disabled `-j -k` + 30-min idle timeout), **CSRF protection** on all POST forms & multipart uploads, strict server-side input filtering & HTML escaping, CSP & security headers, hardened SFTP-only shell, MD5-hashed `/etc/httpd.conf` (`0600`), allowlisted `umask 077` config archives, hardened kernel `sysctl` |
 | **Upgrade Format** | 8 MiB Sercomm `.bin` (`images/bind`) | **Exact 8 MiB Sercomm `.bin`** (`mkimage-nas200.py`) — preserves `mtd2` (Config) and `mtd3` (RedBoot + factory MAC) |
 
 ---
@@ -47,7 +47,7 @@ The original official Linksys GPL/NASi200 firmware tree is preserved untouched i
 | Partition | Flash Range | Capacity | Current Used | Free Space |
 |---|---|---|---|---|
 | `mtd0` (`Kernel`) | `0x000000–0x1c0000` | `1,835,008 B` (1.75 MiB) | `1,663,488 B` (90.7%) | `171,520 B` (167 KiB) |
-| `mtd1` (`RootFS`) | `0x1c0000–0x7c0000` | `6,291,386 B` (6.00 MiB - 70B PID) | `4,931,584 B` (78.4%) | `1,359,802 B` (1.30 MiB) |
+| `mtd1` (`RootFS`) | `0x1c0000–0x7c0000` | `6,291,386 B` (6.00 MiB - 70B PID) | `5,009,408 B` (79.6%) | `1,281,978 B` (1.22 MiB) |
 | `mtd2` (`Config`) | `0x7c0000–0x7e0000` | `131,072 B` (128 KiB) | Persistent `nas200-config` + MD5 | — |
 | `mtd3` (`RedBoot`) | `0x7e0000–0x800000` | `131,072 B` (128 KiB) | Stock RedBoot (read-only) + factory MAC | — |
 
@@ -69,7 +69,10 @@ make image
 # 3. Verify exact 8 MiB size, bzImage HdrS, SquashFS hsqs, Sercomm PID trailers, and MD5
 make verify
 
-# 4. Boot and test interactively in QEMU (-cpu 486 -m 32)
+# 4. Run the automated 78-check live QEMU security & functional selftest
+make selftest
+
+# 5. Boot and test interactively in QEMU (-cpu 486 -m 32)
 #    Web UI -> http://127.0.0.1:8080   SSH -> ssh -p 2222 root@127.0.0.1
 make qemu-test
 ```
