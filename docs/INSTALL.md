@@ -36,9 +36,13 @@ VERIFICATION PASSED: .../output/images/nas200-updated.bin
   MD5    : <32-char-md5> OK @ 0x7dffe0
 ```
 
-Optionally test the built image in QEMU (`-cpu 486 -m 32`) before touching real hardware:
+Optionally run the automated 80-check live QEMU security/functional selftest or boot interactively in QEMU (`-cpu 486 -m 32`) before touching real hardware:
 
 ```bash
+# Automated security & functional selftest in QEMU
+make selftest
+
+# Interactive QEMU session
 make qemu-test
 # Web UI: http://127.0.0.1:8080  (admin / admin)
 # SSH:    ssh -p 2222 root@127.0.0.1  (password: admin)

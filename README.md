@@ -12,7 +12,7 @@
 
 ---
 
-Modern, open-source Buildroot firmware (**v2.3.0-linux6.12**) for the **Linksys NAS200** (RDC R3210-G i486SX SoC, 32 MiB RAM, 8 MiB NOR flash), replacing the 2006 Linux 2.6.19 stack with a hardened, performance-tuned **Linux 6.12 LTS** system while preserving stock 8 MiB Sercomm Web UI upgrade compatibility and NAS200 hardware support.
+Modern, open-source Buildroot firmware (**v2.4.0-linux6.12**) for the **Linksys NAS200** (RDC R3210-G i486SX SoC, 32 MiB RAM, 8 MiB NOR flash), replacing the 2006 Linux 2.6.19 stack with a hardened, performance-tuned **Linux 6.12 LTS** system while preserving stock 8 MiB Sercomm Web UI upgrade compatibility and NAS200 hardware support.
 
 The original official Linksys GPL/NASi200 firmware tree is preserved untouched in [`nasi200-164/`](nasi200-164/).
 
@@ -20,15 +20,16 @@ The original official Linksys GPL/NASi200 firmware tree is preserved untouched i
 
 ## Documentation
 
-- **[Installation, Flashing & RedBoot Recovery](docs/INSTALL.md)** — Building, verifying, flashing via stock or updated Web UI, CLI flashing, and serial RedBoot recovery.
-- **[User & Operations Guide](docs/USAGE.md)** — >2 TB GPT drives, RAID 0/1, ZRAM & swapfile, NFSv3 mounts, SSH/SFTP, rsync/rsyncd, mDNS, NTP, USB hot-plug, health alerts, and `htop`/`iftop`/`ncdu`.
-- **[Security Model & Hardware Architecture](docs/SECURITY_AND_ARCHITECTURE.md)** — Security hardening details, flash map, GPIO/LED/fan/RTC/button pinout, and Linux 6.12 i486SX kernel patches.
+- **[Installation, Flashing & RedBoot Recovery](docs/INSTALL.md)** — Building, verifying, running `make selftest`, flashing via stock or updated Web UI, CLI flashing, and serial RedBoot recovery.
+- **[User & Operations Guide](docs/USAGE.md)** — >2 TB GPT drives, RAID 0/1, ZRAM & swapfile, NFSv3 mounts, SSH/SFTP, rsync/rsyncd, mDNS, NTP, USB hot-plug, health alerts, diagnostic bundle, and `htop`/`iftop`/`ncdu`/`iperf3`.
+- **[Security Model & Hardware Architecture](docs/SECURITY_AND_ARCHITECTURE.md)** — Security hardening details, GUI input filtering/CSP/CSRF, flash map, GPIO/LED/fan/RTC/button pinout, and Linux 6.12 i486SX kernel patches.
+- **[Changelog](CHANGELOG.md)** — Release history and full list of changes across versions.
 
 ---
 
 ## Feature Matrix
 
-| Component | Original Firmware (V3.4R62, 2006) | Updated Firmware (v2.3.0-linux6.12 Beta) |
+| Component | Original Firmware (V3.4R62, 2006) | Updated Firmware (v2.4.0-linux6.12 Beta) |
 |---|---|---|
 | **Linux Kernel** | 2.6.19 (EOL) | **Linux 6.12 LTS** (`i486SX` + `MATH_EMULATION` + `X86_RDC321X`, pure `PREEMPT_NONE`/`TINY_RCU`, `NO_HZ_IDLE`, no Spectre mitigations, XZ `bzImage` + **ZSTD SquashFS**) |
 | **Toolchain / Libc** | GCC 3.3.4 / glibc 2.3.2 | **GCC 14.3 / musl libc** (i486, size-optimized + 32 MiB RAM/TCP `sysctl` tuning) |
@@ -42,12 +43,12 @@ The original official Linksys GPL/NASi200 firmware tree is preserved untouched i
 
 ---
 
-## Flash Budget & Measured Footprint (v2.3.0-linux6.12)
+## Flash Budget & Measured Footprint (v2.4.0-linux6.12)
 
 | Partition | Flash Range | Capacity | Current Used | Free Space |
 |---|---|---|---|---|
 | `mtd0` (`Kernel`) | `0x000000–0x1c0000` | `1,835,008 B` (1.75 MiB) | `1,663,488 B` (90.7%) | `171,520 B` (167 KiB) |
-| `mtd1` (`RootFS`) | `0x1c0000–0x7c0000` | `6,291,386 B` (6.00 MiB - 70B PID) | `5,009,408 B` (79.6%) | `1,281,978 B` (1.22 MiB) |
+| `mtd1` (`RootFS`) | `0x1c0000–0x7c0000` | `6,291,386 B` (6.00 MiB - 70B PID) | `5,013,504 B` (79.7%) | `1,277,882 B` (1.22 MiB) |
 | `mtd2` (`Config`) | `0x7c0000–0x7e0000` | `131,072 B` (128 KiB) | Persistent `nas200-config` + MD5 | — |
 | `mtd3` (`RedBoot`) | `0x7e0000–0x800000` | `131,072 B` (128 KiB) | Stock RedBoot (read-only) + factory MAC | — |
 
@@ -69,7 +70,7 @@ make image
 # 3. Verify exact 8 MiB size, bzImage HdrS, SquashFS hsqs, Sercomm PID trailers, and MD5
 make verify
 
-# 4. Run the automated 78-check live QEMU security & functional selftest
+# 4. Run the automated 80-check live QEMU security & functional selftest
 make selftest
 
 # 5. Boot and test interactively in QEMU (-cpu 486 -m 32)

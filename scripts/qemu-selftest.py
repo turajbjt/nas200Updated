@@ -152,6 +152,7 @@ def main():
         dhdrs_lc = {k.lower(): v for k, v in dhdrs.items()}
         check("Diagnostic bundle HTTP 200 text/plain", st == 200 and "text/plain" in dhdrs_lc.get("content-type", ""))
         check("Diagnostic bundle attachment header", "nas200-diagnostics.txt" in dhdrs_lc.get("content-disposition", ""))
+        check("Diagnostic bundle reports v2.4.0-linux6.12", "2.4.0-linux6.12" in dbody, dbody[:300])
         check("Diagnostic bundle contains iperf3 version", "iperf 3." in dbody, dbody[:400])
         check("Diagnostic bundle contains kernel & memory sections", "--- MEMORY & SWAP ---" in dbody and "--- DMESG" in dbody)
         check("Diagnostic bundle excludes password hashes & private keys",
