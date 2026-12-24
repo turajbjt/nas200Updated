@@ -16,6 +16,9 @@ if [ "$1" = "test-email" ]; then
 		echo "Please configure both LAN SMTP Relay and Alert Recipient Email first."
 		exit 1
 	fi
+	case "$ALERT_SMTP:$ALERT_FROM:$ALERT_EMAIL" in
+		-*|*:-*) echo "Invalid alert email/SMTP parameter (leading '-' not allowed)."; exit 1 ;;
+	esac
 	if {
 		printf 'From: %s\nTo: %s\nSubject: [TEST] Linksys NAS200 (%s) Health Alert\n\n' \
 			"${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" "${HOSTNAME:-nas200}"
@@ -121,15 +124,20 @@ else
 	fi
 	# Optional SMTP email alert (rate-limited to once per 6 hours)
 	if [ -n "$ALERT_EMAIL" ] && [ -n "$ALERT_SMTP" ]; then
-		NOW="$(date +%s)"
-		LAST="$(cat "$ALERT_STAMP" 2>/dev/null || echo 0)"
-		if [ $((NOW - LAST)) -ge 21600 ]; then
-			{
-				printf 'From: %s\nTo: %s\nSubject: [%s] NAS200 (%s) Health Alert\n\n' \
-					"${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" "$LEVEL" "${HOSTNAME:-nas200}"
-				cat "$LOG_FILE"
-			} | sendmail -S "$ALERT_SMTP" -f "${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" 2>/dev/null && \
-				echo "$NOW" > "$ALERT_STAMP" || true
-		fi
+		case "$ALERT_SMTP:$ALERT_FROM:$ALERT_EMAIL" in
+			-*|*:-*) ;;
+			*)
+				NOW="$(date +%s)"
+				LAST="$(cat "$ALERT_STAMP" 2>/dev/null || echo 0)"
+				if [ $((NOW - LAST)) -ge 21600 ]; then
+					{
+						printf 'From: %s\nTo: %s\nSubject: [%s] NAS200 (%s) Health Alert\n\n' \
+							"${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" "$LEVEL" "${HOSTNAME:-nas200}"
+						cat "$LOG_FILE"
+					} | sendmail -S "$ALERT_SMTP" -f "${ALERT_FROM:-nas200@local}" "$ALERT_EMAIL" 2>/dev/null && \
+						echo "$NOW" > "$ALERT_STAMP" || true
+				fi
+				;;
+		esac
 	fi
 fi

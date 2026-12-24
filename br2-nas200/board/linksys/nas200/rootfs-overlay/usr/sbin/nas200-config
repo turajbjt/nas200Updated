@@ -92,8 +92,21 @@ export)
 import)
 	[ -f "$2" ] || { echo "Usage: nas200-config import <file.tgz>"; exit 1; }
 	LIST="$(tar -tzf "$2" 2>/dev/null)" || { echo "Invalid tar.gz archive"; exit 1; }
+	[ -n "$LIST" ] || { echo "Empty tar.gz archive"; exit 1; }
 	if printf '%s\n' "$LIST" | grep -qE '(^/|\.\.)'; then
 		echo "Unsafe path detected in archive; aborting restore."
+		exit 1
+	fi
+	# Allowlist only expected NAS200 configuration paths
+	BAD_PATH="$(printf '%s\n' "$LIST" | grep -vE '^(etc/nas200(/.*)?|etc/dropbear(/.*)?|etc/httpd\.conf|etc/passwd|etc/shadow|etc/group|etc/mdadm\.conf|etc/exports|etc/rsyncd\.conf|root/\.ssh(/.*)?)$' | head -n 1)"
+	if [ -n "$BAD_PATH" ]; then
+		echo "Disallowed file path in config archive: $BAD_PATH"
+		exit 1
+	fi
+	# Reject symlinks, hardlinks, FIFOs, and device nodes
+	VLIST="$(tar -tvzf "$2" 2>/dev/null)" || { echo "Invalid tar.gz archive"; exit 1; }
+	if printf '%s\n' "$VLIST" | grep -qE '^[^d-]'; then
+		echo "Unsafe non-regular file entry (symlink/device) in config archive; aborting."
 		exit 1
 	fi
 	tar -xzf "$2" -C / || exit 1

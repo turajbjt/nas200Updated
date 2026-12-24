@@ -11,6 +11,7 @@
 
 #define MAX_UPLOAD (9 * 1024 * 1024)
 #define OUT_PATH   "/tmp/firmware.bin"
+#define CSRF_PATH  "/var/run/nas200-csrf.token"
 
 static void html_header(void)
 {
@@ -18,11 +19,70 @@ static void html_header(void)
 	       "X-Frame-Options: DENY\r\n"
 	       "X-Content-Type-Options: nosniff\r\n"
 	       "Referrer-Policy: no-referrer\r\n"
+	       "Content-Security-Policy: default-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'\r\n"
 	       "Cache-Control: no-store\r\n\r\n");
 	printf("<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
 	       "<title>NAS200 Firmware Upgrade</title>"
 	       "<link rel=\"stylesheet\" href=\"/style.css\"></head><body>"
 	       "<div class=\"wrap\"><h1>Firmware Upgrade</h1><div class=\"card\"><pre>");
+}
+
+static void fputs_html_escaped(const char *s, FILE *fp)
+{
+	for (; *s; s++) {
+		switch (*s) {
+		case '&': fputs("&amp;", fp); break;
+		case '<': fputs("&lt;", fp); break;
+		case '>': fputs("&gt;", fp); break;
+		case '"': fputs("&quot;", fp); break;
+		case '\'': fputs("&#39;", fp); break;
+		default: fputc(*s, fp); break;
+		}
+	}
+}
+
+static int check_csrf_token(void)
+{
+	const char *qs = getenv("QUERY_STRING");
+	char expected[64] = {0};
+	char got[64] = {0};
+	FILE *f = fopen(CSRF_PATH, "r");
+	if (!f || !qs) {
+		if (f) fclose(f);
+		return 0;
+	}
+	if (!fgets(expected, sizeof(expected), f)) {
+		fclose(f);
+		return 0;
+	}
+	fclose(f);
+	size_t elen = strcspn(expected, "\r\n");
+	expected[elen] = '\0';
+	if (elen != 32)
+		return 0;
+
+	const char *p = qs;
+	while (*p) {
+		if (strncmp(p, "csrf=", 5) == 0) {
+			p += 5;
+			size_t i = 0;
+			while (p[i] && p[i] != '&' && i + 1 < sizeof(got)) {
+				got[i] = p[i];
+				i++;
+			}
+			got[i] = '\0';
+			break;
+		}
+		p = strchr(p, '&');
+		if (!p) break;
+		p++;
+	}
+	if (strlen(got) != elen)
+		return 0;
+	unsigned char diff = 0;
+	for (size_t i = 0; i < elen; i++)
+		diff |= (unsigned char)(expected[i] ^ got[i]);
+	return diff == 0;
 }
 
 static int check_same_origin(void)
@@ -79,22 +139,32 @@ int main(void)
 	umask(0077);
 	html_header();
 
-	if (!check_same_origin()) {
-		printf("ERROR: Cross-origin upload rejected (CSRF protection).\n");
+	const char *method = getenv("REQUEST_METHOD");
+	if (!method || strcmp(method, "POST") != 0) {
+		printf("ERROR: POST method required.\n");
 		html_footer();
 		return 0;
 	}
 
-	if (!ctype || !clen_s) {
+	if (!check_same_origin() || !check_csrf_token()) {
+		printf("ERROR: Security check failed (invalid CSRF token or cross-origin upload).\n");
+		html_footer();
+		return 0;
+	}
+
+	if (!ctype || !clen_s || !*clen_s) {
 		printf("ERROR: Missing Content-Type or Content-Length.\n");
 		html_footer();
 		return 0;
 	}
-	clen = strtol(clen_s, NULL, 10);
-	if (clen <= 0 || clen > MAX_UPLOAD) {
-		printf("ERROR: Upload size out of range (%ld bytes).\n", clen);
-		html_footer();
-		return 0;
+	{
+		char *endptr = NULL;
+		clen = strtol(clen_s, &endptr, 10);
+		if (!endptr || *endptr != '\0' || clen <= 0 || clen > MAX_UPLOAD) {
+			printf("ERROR: Upload size out of range.\n");
+			html_footer();
+			return 0;
+		}
 	}
 
 	bpos = strstr(ctype, "boundary=");
@@ -113,6 +183,11 @@ int main(void)
 			*sc = '\0';
 	}
 	blen = strlen(boundary);
+	if (blen <= 4) {
+		printf("ERROR: Invalid multipart boundary.\n");
+		html_footer();
+		return 0;
+	}
 
 	out = fopen(OUT_PATH, "wb");
 	if (!out) {
@@ -190,7 +265,7 @@ int main(void)
 	if (p) {
 		char line[256];
 		while (fgets(line, sizeof(line), p))
-			fputs(line, stdout);
+			fputs_html_escaped(line, stdout);
 		int rc = pclose(p);
 		if (rc != 0) {
 			printf("\nVerification FAILED. Flash was NOT modified.\n");
